@@ -3,6 +3,9 @@ name: Build MusicFree APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,31 +14,87 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Extract source and locate project
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -o MusicFree-LiquidGlass-source.zip -d source
+
+          PACKAGE_JSON="$(find source -type f -name package.json -not -path '*/node_modules/*' -print -quit)"
+          if [ -z "$PACKAGE_JSON" ]; then
+            echo "ERREUR : aucun package.json n'a été trouvé dans le ZIP."
+            echo "Contenu extrait :"
+            find source -maxdepth 4 -type f | head -n 100
+            exit 1
+          fi
+
+          PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
+          if [ ! -d "$PROJECT_DIR/android" ]; then
+            echo "ERREUR : le dossier android est absent de $PROJECT_DIR."
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Projet trouvé dans : $PROJECT_DIR"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
 
-      - name: Extract source ZIP
-        run: |
-          unzip -o MusicFree-LiquidGlass-source.zip -d source
-          find source -name package.json -print
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
 
-      - name: Install dependencies
-        run: |
-          cd source
-          npm install
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Build Android APK
+      - name: Install Android SDK packages
         run: |
-          cd source
-          npx expo prebuild --platform android
-          cd android
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "platforms;android-36" \
+            "platforms;android-37" \
+            "build-tools;35.0.0" \
+            "build-tools;36.0.0" \
+            "build-tools;37.0.0" \
+            "ndk;27.1.12297006" \
+            "cmake;3.31.6"
+
+      - name: Restore TagLib submodule
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          if [ -f .gitmodules ] && grep -q 'cpp/taglib-engine/third_party/taglib' .gitmodules; then
+            mkdir -p cpp/taglib-engine/third_party
+            rm -rf cpp/taglib-engine/third_party/taglib
+            git clone --depth 1 https://github.com/taglib/taglib.git cpp/taglib-engine/third_party/taglib
+          fi
+
+      - name: Install JavaScript dependencies
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          if [ -f package-lock.json ]; then
+            HUSKY=0 npm ci
+          else
+            HUSKY=0 npm install
+          fi
+
+      - name: Build release APK
+        run: |
+          cd "$PROJECT_DIR/android"
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew --no-daemon assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MusicFree-APK
-          path: source/android/app/build/outputs/apk/release/*.apk
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
