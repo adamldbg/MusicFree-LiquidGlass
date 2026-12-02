@@ -1,1 +1,43 @@
 
+name: Build MusicFree APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Extract source ZIP
+        run: |
+          unzip -o MusicFree-LiquidGlass-source.zip -d source
+          find source -name package.json -print
+
+      - name: Install dependencies
+        run: |
+          cd source
+          npm install
+
+      - name: Build Android APK
+        run: |
+          cd source
+          npx expo prebuild --platform android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicFree-APK
+          path: source/android/app/build/outputs/apk/release/*.apk
