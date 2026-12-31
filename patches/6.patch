@@ -1,0 +1,175 @@
+diff --git a/src/pages/musicDetail/components/PlayControls.tsx b/src/pages/musicDetail/components/PlayControls.tsx
+index de35253..ea66a48 100644
+--- a/src/pages/musicDetail/components/PlayControls.tsx
++++ b/src/pages/musicDetail/components/PlayControls.tsx
+@@ -12,6 +12,7 @@ import {
+     player,
+     usePlaybackState,
+     useRepeatMode,
++    useShuffleEnabled,
+ } from '@/core/player';
+ import { pressScale, useColors } from '@/design';
+ import { useT } from '@/i18n';
+@@ -32,12 +33,10 @@ import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+ const REPEAT_ICON: Record<RepeatMode, IconName> = {
+     [RepeatMode.Queue]: 'repeat',
+     [RepeatMode.Single]: 'repeat-1',
+-    [RepeatMode.Shuffle]: 'shuffle',
+ };
+-const REPEAT_KEY: Record<RepeatMode, 'queue' | 'loop' | 'shuffle'> = {
++const REPEAT_KEY: Record<RepeatMode, 'queue' | 'loop'> = {
+     [RepeatMode.Queue]: 'queue',
+     [RepeatMode.Single]: 'loop',
+-    [RepeatMode.Shuffle]: 'shuffle',
+ };
+ 
+ /**
+@@ -130,7 +129,7 @@ function PlayButton({
+     );
+ }
+ 
+-/** 播放控制：循环 · 上一首 · 播放/暂停 · 下一首 · 队列 */
++/** 播放控制：随机 · 循环 · 上一首 · 播放/暂停 · 下一首 · 队列 */
+ export const PlayControls = memo(function PlayControlsBase({
+     scale = 'regular',
+ }: {
+@@ -140,10 +139,11 @@ export const PlayControls = memo(function PlayControlsBase({
+     const t = useT();
+     const state = usePlaybackState();
+     const repeatMode = useRepeatMode();
++    const shuffleEnabled = useShuffleEnabled();
+     /**
+-     * 五个键都是定尺寸、RN 默认不收缩，行宽不够就会横向溢出。极窄窗口（320dp 宽再带
+-     * 横屏刘海）确实放不下五个，故自量行宽、不够就收掉循环键——它是五个里唯一在别处
+-     * 还有入口的（播放队列面板头部）。自量而非由调用方传：这一行在五个形态里都出现，
++     * 六个键都是定尺寸、RN 默认不收缩，行宽不够就会横向溢出。极窄窗口（320dp 宽再带
++     * 横屏刘海）确实放不下六个，故自量行宽、不够就收掉随机与循环两键——它们是六个里
++     * 唯一在别处还有入口的（播放队列面板头部）。自量而非由调用方传：这一行在五个形态里都出现，
+      * 各自算一遍宽度会散成五份账，而这里只关心「我自己这一行够不够」
+      */
+     const [rowWidth, setRowWidth] = useState(0);
+@@ -165,58 +165,76 @@ export const PlayControls = memo(function PlayControlsBase({
+     return (
+         <GlassSurface style={styles.glass}>
+             <View style={styles.row} onLayout={onRowLayout}>
+-            {tight ? null : (
++                {tight ? null : (
++                    <>
++                        <IconButton
++                            icon="shuffle"
++                            size="lg"
++                            tone={
++                                shuffleEnabled
++                                    ? 'coverAccentStrong'
++                                    : 'coverTextSecondary'
++                            }
++                            checked={shuffleEnabled}
++                            edgeAlign="start"
++                            accessibilityLabel={t('media.repeatMode.shuffle')}
++                            onPress={() =>
++                                player.toggleShuffle().catch(() => {})
++                            }
++                        />
++                        <IconButton
++                            icon={REPEAT_ICON[repeatMode]}
++                            size="lg"
++                            tone="coverTextSecondary"
++                            accessibilityLabel={t(
++                                `media.repeatMode.${REPEAT_KEY[repeatMode]}`,
++                            )}
++                            onPress={() =>
++                                player.toggleRepeatMode().catch(() => {})
++                            }
++                        />
++                    </>
++                )}
+                 <IconButton
+-                    icon={REPEAT_ICON[repeatMode]}
++                    icon="skip-back"
+                     size="lg"
+-                    tone="coverTextSecondary"
+-                    edgeAlign="start"
+-                    accessibilityLabel={t(
+-                        `media.repeatMode.${REPEAT_KEY[repeatMode]}`,
+-                    )}
+-                    onPress={() => player.toggleRepeatMode().catch(() => {})}
++                    tone="coverText"
++                    edgeAlign={tight ? 'start' : undefined}
++                    accessibilityLabel={t('musicDetail.a11y.previous')}
++                    onPress={() => player.skipToPrevious().catch(() => {})}
+                 />
+-            )}
+-            <IconButton
+-                icon="skip-back"
+-                size="lg"
+-                tone="coverText"
+-                edgeAlign={tight ? 'start' : undefined}
+-                accessibilityLabel={t('musicDetail.a11y.previous')}
+-                onPress={() => player.skipToPrevious().catch(() => {})}
+-            />
+-            <PlayButton
+-                inPlayback={inPlayback}
+-                busy={busy}
+-                scale={scale}
+-                label={
+-                    inPlayback
+-                        ? t('musicDetail.a11y.pause')
+-                        : t('musicDetail.a11y.play')
+-                }
+-                onPress={() => {
+-                    if (inPlayback) {
+-                        player.pause().catch(() => {});
+-                    } else {
+-                        player.play().catch(() => {});
++                <PlayButton
++                    inPlayback={inPlayback}
++                    busy={busy}
++                    scale={scale}
++                    label={
++                        inPlayback
++                            ? t('musicDetail.a11y.pause')
++                            : t('musicDetail.a11y.play')
+                     }
+-                }}
+-            />
+-            <IconButton
+-                icon="skip-forward"
+-                size="lg"
+-                tone="coverText"
+-                accessibilityLabel={t('musicDetail.a11y.next')}
+-                onPress={() => player.skipToNext().catch(() => {})}
+-            />
+-            <IconButton
+-                icon="list-music"
+-                size="lg"
+-                tone="coverTextSecondary"
+-                edgeAlign="end"
+-                accessibilityLabel={t('musicDetail.a11y.queue')}
+-                onPress={() => showPlayQueuePanel()}
+-            />
++                    onPress={() => {
++                        if (inPlayback) {
++                            player.pause().catch(() => {});
++                        } else {
++                            player.play().catch(() => {});
++                        }
++                    }}
++                />
++                <IconButton
++                    icon="skip-forward"
++                    size="lg"
++                    tone="coverText"
++                    accessibilityLabel={t('musicDetail.a11y.next')}
++                    onPress={() => player.skipToNext().catch(() => {})}
++                />
++                <IconButton
++                    icon="list-music"
++                    size="lg"
++                    tone="coverTextSecondary"
++                    edgeAlign="end"
++                    accessibilityLabel={t('musicDetail.a11y.queue')}
++                    onPress={() => showPlayQueuePanel()}
++                />
+             </View>
+         </GlassSurface>
+     );
