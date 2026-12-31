@@ -13,12 +13,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Apply patch
+      - name: Apply patches
         shell: bash
         run: |
           set -euo pipefail
-          git apply --check shuffle.patch
-          git apply shuffle.patch
+          for f in patches/1.patch patches/2.patch patches/3.patch patches/4.patch patches/5.patch patches/6.patch patches/7.patch; do
+            echo "applying $f"
+            git apply "$f"
+          done
           git status --short
 
       - name: Commit and push
@@ -27,6 +29,6 @@ jobs:
           set -euo pipefail
           git config user.name "adamldbg"
           git config user.email "adamoualach1@gmail.com"
-          git add -A
+          git add src
           git commit -m "feat(player): separate shuffle from repeat mode"
           git push origin HEAD:main
