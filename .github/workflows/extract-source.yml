@@ -1,0 +1,43 @@
+name: Extract source files to repo root
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Extract source zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$(find . -maxdepth 1 -name '*-source.zip' -print -quit)"
+          if [ -z "$ZIP" ]; then echo "no source zip found"; ls -la; exit 1; fi
+          echo "zip: $ZIP"
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          unzip -q "$ZIP" -d /tmp/extract
+          PKG="$(find /tmp/extract -maxdepth 3 -type f -name package.json -not -path '*/node_modules/*' -print -quit)"
+          if [ -z "$PKG" ]; then echo "no package.json"; find /tmp/extract -maxdepth 3 -type d; exit 1; fi
+          SRC="$(dirname "$PKG")"
+          echo "source dir: $SRC"
+          rsync -a --exclude '.github' --exclude 'node_modules' --exclude '*.zip' "$SRC"/ ./
+          ls -la | head -n 30
+
+      - name: Commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "adamldbg"
+          git config user.email "adamoualach1@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "chore: extract real source files from the source zip"
+          git push origin HEAD:main
