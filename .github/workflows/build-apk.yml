@@ -99,8 +99,9 @@ jobs:
           cd "$PROJECT_DIR"
           mkdir -p cpp/taglib-engine/third_party
           rm -rf cpp/taglib-engine/third_party/taglib
-          git clone --depth 1 --branch v2.3.2 https://github.com/taglib/taglib.git \
-            cpp/taglib-engine/third_party/taglib
+          git clone --depth 1 --branch v2.3.2 --recurse-submodules --shallow-submodules \
+            https://github.com/taglib/taglib.git cpp/taglib-engine/third_party/taglib
+          test -f cpp/taglib-engine/third_party/taglib/3rdparty/utfcpp/CMakeLists.txt
 
       - name: Install JavaScript dependencies
         shell: bash
@@ -128,10 +129,12 @@ jobs:
           import pathlib, re
           log = pathlib.Path("/tmp/gradle.log").read_text(errors="replace")
           m = re.search(r"\* What went wrong:(.*?)(\n\* Try:|\nBUILD FAILED)", log, re.S)
-          excerpt = m.group(1).strip() if m else log[-4000:]
-          lines = [l for l in excerpt.splitlines() if l.strip()][:10]
-          for line in lines:
-              print("::error::" + line.strip()[:900])
+          excerpt = m.group(1).strip() if m else log[-6000:]
+          lines = [l.strip() for l in excerpt.splitlines() if l.strip()]
+          hits = [l for l in lines if re.search(r"(?i)error|fatal|not found|cannot|could not|missing", l)]
+          out = hits[:6] + ["--- fin du journal ---"] + lines[-6:]
+          for line in out[:14]:
+              print("::error::" + line[:900])
           PY
             exit "$code"
           fi
