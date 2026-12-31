@@ -77,14 +77,23 @@ describe('PlayerSession · 循环模式与随机开关', () => {
         expect(storeData[PLAYER_PERSIST_KEYS.shuffle]).toBe(true);
     });
 
-    it('旧会话的 SHUFFLE 优先于缺失或非布尔的 shuffle 键', () => {
+    it('旧会话的 SHUFFLE 在新键缺失时迁移为随机开启', () => {
         storeData[PLAYER_PERSIST_KEYS.repeatMode] = 'SHUFFLE';
-        storeData[PLAYER_PERSIST_KEYS.shuffle] = undefined;
 
         const restored = new PlayerSession().read();
 
         expect(restored.repeatMode).toBe(RepeatMode.Queue);
         expect(restored.shuffleEnabled).toBe(true);
+    });
+
+    it('旧键 SHUFFLE 残留时，新键已写 false 则随机关闭', () => {
+        storeData[PLAYER_PERSIST_KEYS.repeatMode] = 'SHUFFLE';
+        storeData[PLAYER_PERSIST_KEYS.shuffle] = false;
+
+        const restored = new PlayerSession().read();
+
+        expect(restored.repeatMode).toBe(RepeatMode.Queue);
+        expect(restored.shuffleEnabled).toBe(false);
     });
 
     it('无法识别的 repeatMode 与 shuffle 值回落为默认，不抛错', () => {

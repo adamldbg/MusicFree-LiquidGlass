@@ -105,7 +105,8 @@ jobs:
           node --version
           java -version
           set +e
-          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a 2>&1 | tee /tmp/gradle.log
+          # 生成包含 32 位与 64 位 ARM 的通用 APK，避免 32 位设备解析失败
+          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a 2>&1 | tee /tmp/gradle.log
           code=${PIPESTATUS[0]}
           set -e
           if [ "$code" -ne 0 ]; then
@@ -129,9 +130,18 @@ jobs:
           set -euo pipefail
           find "$PROJECT_DIR/android/app/build/outputs/apk" -type f -name '*.apk' -exec ls -lh {} +
 
+      - name: Select universal APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR/android/app/build/outputs/apk/release"
+          test -f app-universal-release.apk
+          cp app-universal-release.apk "$PROJECT_DIR/MusicFree-universal-release.apk"
+          ls -lh "$PROJECT_DIR/MusicFree-universal-release.apk"
+
       - name: Upload APK
         uses: actions/upload-artifact@v5
         with:
           name: MusicFree-APK
-          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/release/*.apk
+          path: ${{ env.PROJECT_DIR }}/MusicFree-universal-release.apk
           if-no-files-found: error

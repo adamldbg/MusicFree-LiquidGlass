@@ -254,13 +254,19 @@ export class PlayerSession {
                 this.#mmkv,
                 PLAYER_PERSIST_KEYS.repeatMode,
             );
-            if (rawRepeat === LEGACY_SHUFFLE_MODE) {
-                return { repeatMode: RepeatMode.Queue, shuffleEnabled: true };
-            }
             const rawShuffle = getObject<unknown>(
                 this.#mmkv,
                 PLAYER_PERSIST_KEYS.shuffle,
             );
+            if (rawRepeat === LEGACY_SHUFFLE_MODE) {
+                // 迁移只在旧键还在且新键未写过时生效；新键已落盘则以新键为准，
+                // 否则用户关掉随机后重启又会因旧键仍是 SHUFFLE 被重新开启
+                return {
+                    repeatMode: RepeatMode.Queue,
+                    shuffleEnabled:
+                        typeof rawShuffle === 'boolean' ? rawShuffle : true,
+                };
+            }
             return {
                 repeatMode: isRepeatMode(rawRepeat)
                     ? rawRepeat
