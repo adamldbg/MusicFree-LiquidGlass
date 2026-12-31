@@ -11,6 +11,9 @@ jobs:
   fix:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
       - name: Download built APK artifact
         uses: actions/download-artifact@v5
         with:
