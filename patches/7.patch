@@ -1,0 +1,99 @@
+diff --git a/src/pages/musicDetail/lib/layout.test.ts b/src/pages/musicDetail/lib/layout.test.ts
+index 2fe0ac1..62a8e71 100644
+--- a/src/pages/musicDetail/lib/layout.test.ts
++++ b/src/pages/musicDetail/lib/layout.test.ts
+@@ -425,12 +425,12 @@ describe('分栏尺寸与右栏降级', () => {
+     });
+ 
+     /**
+-     * 条带档标题的宽度门槛 332 = 控件行 200（5 × 44 命中壳 − 两端各外推 10）
++     * 条带档标题的宽度门槛 376 = 控件行 244（6 × 44 命中壳 − 两端各外推 10）
+      * + 间距 12 + 一段能读的标题 120。栏内宽 = 可用宽 − 栏内左右内距 32（封面已退场）
+      */
+     it('条带档栏内宽装不下「控件 + 标题」时标题整块让位', () => {
+-        expect(playerPanesMetricsFor(332 + 32, 176).showIdentity).toBe(true);
+-        expect(playerPanesMetricsFor(332 + 31, 176).showIdentity).toBe(false);
++        expect(playerPanesMetricsFor(376 + 32, 176).showIdentity).toBe(true);
++        expect(playerPanesMetricsFor(376 + 31, 176).showIdentity).toBe(false);
+     });
+ 
+     it('封面退场后右栏必装得下 200dp 的控件行（Android 多窗口最窄 320 宽也够）', () => {
+diff --git a/src/pages/musicDetail/lib/layout.ts b/src/pages/musicDetail/lib/layout.ts
+index d28fccc..500c4e5 100644
+--- a/src/pages/musicDetail/lib/layout.ts
++++ b/src/pages/musicDetail/lib/layout.ts
+@@ -117,17 +117,17 @@ export const PLAYER_PLAY_SIZE_REGULAR = 64;
+ export const PLAYER_PLAY_SIZE_COMPACT = 56;
+ export const PLAYER_PLAY_SIZE_DENSE = layout.hitTarget;
+ /**
+- * 控件行的最小外宽（dp）：五个 44 命中壳，两端各向外拉一个壳内留白
+- * 五个都是定尺寸、RN 默认不收缩 → 行宽低于此值控件会横向溢出
++ * 控件行的最小外宽（dp）：六个 44 命中壳（随机 · 循环 · 上一首 · 播放 · 下一首 · 队列），
++ * 两端各向外拉一个壳内留白；六个都是定尺寸、RN 默认不收缩 → 行宽低于此值控件会横向溢出
+  */
+ export const playControlsMinWidth = (playSize: number) =>
+-    4 * layout.hitTarget + playSize - 2 * iconButtonShellPad('lg');
++    5 * layout.hitTarget + playSize - 2 * iconButtonShellPad('lg');
+ /**
+- * 收窄档的控件行最小外宽（dp）：循环键让位后只剩四个
++ * 收窄档的控件行最小外宽（dp）：随机与循环两键让位后只剩四个（上一首 · 播放 · 下一首 · 队列）
+  *
+  * 320dp 窗口若还带 59dp 的横屏刘海（横屏分屏可以给出这种窗口），可用宽只有 227、
+- * 栏内宽 195，装不下五键的 212。那时收掉**循环**——它是五个里唯一在别处还有入口的
+- * （播放队列面板的头部就有一个），队列 / 上一首 / 播放 / 下一首都留住
++ * 栏内宽 195，装不下六键的 256。那时收掉**随机与循环**——它们是六个里唯一在别处还有入口的
++ * （播放队列面板的头部各有一个），队列 / 上一首 / 播放 / 下一首都留住
+  */
+ export const playControlsTightWidth = (playSize: number) =>
+     3 * layout.hitTarget + playSize - 2 * iconButtonShellPad('lg');
+diff --git a/src/widgets/overlays/PlayQueuePanel.tsx b/src/widgets/overlays/PlayQueuePanel.tsx
+index cbd9bb5..8b6e8e6 100644
+--- a/src/widgets/overlays/PlayQueuePanel.tsx
++++ b/src/widgets/overlays/PlayQueuePanel.tsx
+@@ -27,6 +27,7 @@ import {
+     usePlaybackState,
+     useQueue,
+     useRepeatMode,
++    useShuffleEnabled,
+ } from '@/core/player';
+ import { borderWidth, layout, space, useColors } from '@/design';
+ import { useOrientation } from '@/hooks/useOrientation';
+@@ -42,13 +43,11 @@ import type { MusicItem } from '@/types';
+ const REPEAT_ICON: Record<RepeatMode, IconName> = {
+     [RepeatMode.Queue]: 'repeat',
+     [RepeatMode.Single]: 'repeat-1',
+-    [RepeatMode.Shuffle]: 'shuffle',
+ };
+ /** 循环模式 → media.repeatMode.* 文案键 */
+-const REPEAT_LABEL: Record<RepeatMode, 'queue' | 'loop' | 'shuffle'> = {
++const REPEAT_LABEL: Record<RepeatMode, 'queue' | 'loop'> = {
+     [RepeatMode.Queue]: 'queue',
+     [RepeatMode.Single]: 'loop',
+-    [RepeatMode.Shuffle]: 'shuffle',
+ };
+ 
+ /** 竖屏内容区高度占窗口高的比例：给虚拟列表有界高度，同时留出上方内容与背景可见 */
+@@ -156,6 +155,7 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
+     const queue = useQueue();
+     const current = useCurrentMusic();
+     const repeatMode = useRepeatMode();
++    const shuffleEnabled = useShuffleEnabled();
+     const playbackState = usePlaybackState();
+     const landscape = orientation === 'landscape';
+     // 仅「引擎实际在播」才让律动条跳动；缓冲 / 暂停 / 停止都静止
+@@ -226,6 +226,15 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
+                         {t('media.songCount', { count: queue.length })}
+                     </Text>
+                 </Box>
++                <IconButton
++                    icon="shuffle"
++                    size="xs"
++                    compact
++                    checked={shuffleEnabled}
++                    tone={shuffleEnabled ? 'primary' : 'textSecondary'}
++                    accessibilityLabel={t('media.repeatMode.shuffle')}
++                    onPress={() => player.toggleShuffle().catch(() => {})}
++                />
+                 <Button
+                     variant="ghost"
+                     size="sm"
