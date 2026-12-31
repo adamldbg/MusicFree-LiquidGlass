@@ -1,0 +1,32 @@
+name: Apply pending patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Apply patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check shuffle.patch
+          git apply shuffle.patch
+          git status --short
+
+      - name: Commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "adamldbg"
+          git config user.email "adamoualach1@gmail.com"
+          git add -A
+          git commit -m "feat(player): separate shuffle from repeat mode"
+          git push origin HEAD:main
