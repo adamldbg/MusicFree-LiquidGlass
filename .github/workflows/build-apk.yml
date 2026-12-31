@@ -105,8 +105,8 @@ jobs:
           node --version
           java -version
           set +e
-          # 生成包含 32 位与 64 位 ARM 的通用 APK，避免 32 位设备解析失败
-          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a 2>&1 | tee /tmp/gradle.log
+          # 生成包含 arm32、arm64、x86、x86_64 的通用 APK
+          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64 2>&1 | tee /tmp/gradle.log
           code=${PIPESTATUS[0]}
           set -e
           if [ "$code" -ne 0 ]; then
