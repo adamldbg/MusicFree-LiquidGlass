@@ -13,6 +13,7 @@ import {
     progressAtom,
     queueAtom,
     repeatModeAtom,
+    shuffleEnabledAtom,
 } from './store';
 
 import type { RepeatMode } from './types';
@@ -63,6 +64,11 @@ export function useQueue(): readonly MusicItem[] {
 
 export function useRepeatMode(): RepeatMode {
     return useAtomValue(repeatModeAtom);
+}
+
+/** 随机播放开关（独立于循环模式） */
+export function useShuffleEnabled(): boolean {
+    return useAtomValue(shuffleEnabledAtom);
 }
 
 export function usePreferredQuality(): QualityKey {

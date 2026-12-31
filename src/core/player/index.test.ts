@@ -56,18 +56,21 @@ jest.mock('./slots', () => ({
         resume = jest.fn(async () => undefined);
         reloadCurrentWithPreferredQuality = mockReload;
         updateCurrentMeta = (item: unknown) => mockSlotUpdateMeta(item);
+        refreshNext = jest.fn(async () => undefined);
     },
 }));
 
-const mockSessionRead = jest.fn(() => ({
-    queue: [],
-    queueOriginalOrder: undefined,
-    currentMusic: null,
+const defaultSession = () => ({
+    queue: [] as MusicItem[],
+    queueOriginalOrder: undefined as number[] | undefined,
+    currentMusic: null as MusicItem | null,
     position: 0,
     duration: 0,
-    repeatMode: 'queue',
+    repeatMode: 'QUEUE',
+    shuffleEnabled: false,
     playbackRate: 1,
-}));
+});
+const mockSessionRead = jest.fn(defaultSession);
 jest.mock('./session', () => ({
     PlayerSession: class {
         read = mockSessionRead;
@@ -76,6 +79,7 @@ jest.mock('./session', () => ({
         savePosition = jest.fn((s: number) => s);
         saveDuration = jest.fn((s: number) => s);
         saveRepeatMode = jest.fn();
+        saveShuffle = jest.fn();
         savePlaybackRate = jest.fn();
     },
 }));
@@ -85,6 +89,7 @@ jest.mock('./store', () => ({
     setCurrentMusic: jest.fn(),
     setQueue: jest.fn(),
     setRepeatMode: jest.fn(),
+    setShuffleEnabled: jest.fn(),
     // 包一层惰性调用：工厂在 import 提升后立刻执行，此时外层 const 还没赋值
     setPreferredQuality: (quality: string) => mockPublishQuality(quality),
     setPlaybackState: jest.fn(),
@@ -96,7 +101,7 @@ jest.mock('./store', () => ({
 
 import { LOCAL_MEDIA_PLATFORM } from '@/utils/media';
 
-import { Player } from '.';
+import { Player, RepeatMode } from '.';
 
 import type { IConfig } from '@/core/config';
 import type { IMediaMeta } from '@/core/mediaMeta';
@@ -555,5 +560,139 @@ describe('内嵌封面回填', () => {
         hooks().onEmbeddedArtwork(item, 'file:///cache/embeddedArtwork/x.jpg');
 
         expect(storeMock.setCurrentMusic).not.toHaveBeenCalled();
+    });
+});
+
+describe('随机播放与循环模式分离', () => {
+    const storeMock = jest.requireMock('./store') as {
+        setRepeatMode: jest.Mock;
+        setShuffleEnabled: jest.Mock;
+    };
+    const item = (id: string): MusicItem =>
+        ({ platform: 'demo', id, title: id } as MusicItem);
+    const items = [item('a'), item('b'), item('c'), item('d')];
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+        mockSessionRead.mockImplementation(defaultSession);
+    });
+
+    it('循环切换只在列表循环与单曲循环之间，不产生 SHUFFLE', async () => {
+        const { player } = makePlayer();
+        await player.setup();
+        // setup 恢复会话时发布过初始值，清掉后再看切换产生的调用
+        storeMock.setRepeatMode.mockClear();
+        expect(player.getRepeatMode()).toBe(RepeatMode.Queue);
+
+        await player.toggleRepeatMode();
+        expect(player.getRepeatMode()).toBe(RepeatMode.Single);
+        await player.toggleRepeatMode();
+        expect(player.getRepeatMode()).toBe(RepeatMode.Queue);
+
+        expect(storeMock.setRepeatMode.mock.calls.map(call => call[0])).toEqual(
+            [RepeatMode.Single, RepeatMode.Queue],
+        );
+    });
+
+    it('随机开关独立打乱与还原队列，不改循环模式', async () => {
+        jest.spyOn(Math, 'random').mockReturnValue(0);
+        const { player } = makePlayer();
+        await player.setup();
+        storeMock.setRepeatMode.mockClear();
+        await player.replaceQueueAndPlay(items[0]!, items);
+        const original = player.getQueue().map(it => it.id);
+
+        await player.setShuffle(true);
+        expect(player.getShuffleEnabled()).toBe(true);
+        expect(player.getRepeatMode()).toBe(RepeatMode.Queue);
+        expect(storeMock.setShuffleEnabled).toHaveBeenLastCalledWith(true);
+        expect(player.getQueue().map(it => it.id)).not.toEqual(original);
+
+        await player.toggleShuffle();
+        expect(player.getShuffleEnabled()).toBe(false);
+        expect(storeMock.setShuffleEnabled).toHaveBeenLastCalledWith(false);
+        expect(player.getQueue().map(it => it.id)).toEqual(original);
+        expect(storeMock.setRepeatMode).not.toHaveBeenCalled();
+    });
+
+    it('随机与单曲循环可以同时开启，互不覆盖', async () => {
+        const { player } = makePlayer();
+        await player.setup();
+
+        await player.setShuffle(true);
+        await player.toggleRepeatMode();
+
+        expect(player.getShuffleEnabled()).toBe(true);
+        expect(player.getRepeatMode()).toBe(RepeatMode.Single);
+    });
+
+    it('重复设置相同值不重复发布', async () => {
+        const { player } = makePlayer();
+        await player.setup();
+        storeMock.setRepeatMode.mockClear();
+        storeMock.setShuffleEnabled.mockClear();
+
+        await player.setShuffle(false);
+        await player.setRepeatMode(RepeatMode.Queue);
+
+        expect(storeMock.setShuffleEnabled).not.toHaveBeenCalled();
+        expect(storeMock.setRepeatMode).not.toHaveBeenCalled();
+    });
+
+    it('开启随机时 playAll 重洗牌，关闭后队列还原原始顺序', async () => {
+        jest.spyOn(Math, 'random').mockReturnValue(0);
+        const { player } = makePlayer();
+        await player.setup();
+        await player.setShuffle(true);
+
+        await player.playAll(items);
+        const shuffled = player.getQueue().map(it => it.id);
+        expect(shuffled).not.toEqual(items.map(it => it.id));
+        expect(mockSlotPlay.mock.calls.at(-1)?.[0]).toMatchObject({
+            id: shuffled[0],
+        });
+
+        await player.toggleShuffle();
+        expect(player.getQueue().map(it => it.id)).toEqual(
+            items.map(it => it.id),
+        );
+    });
+
+    it('恢复会话时保留随机开关与乱序队列', async () => {
+        mockSessionRead.mockReturnValueOnce({
+            queue: [items[1]!, items[0]!],
+            queueOriginalOrder: [1, 0],
+            currentMusic: null,
+            position: 0,
+            duration: 0,
+            repeatMode: RepeatMode.Single,
+            shuffleEnabled: true,
+            playbackRate: 1,
+        });
+        const { player } = makePlayer();
+        await player.setup();
+
+        expect(player.getShuffleEnabled()).toBe(true);
+        expect(player.getRepeatMode()).toBe(RepeatMode.Single);
+        expect(player.getQueue().map(it => it.id)).toEqual(['b', 'a']);
+        expect(storeMock.setShuffleEnabled).toHaveBeenCalledWith(true);
+    });
+
+    it('随机关闭时恢复乱序队列会就地归位', async () => {
+        mockSessionRead.mockReturnValueOnce({
+            queue: [items[1]!, items[0]!, items[2]!],
+            queueOriginalOrder: [1, 0, 2],
+            currentMusic: null,
+            position: 0,
+            duration: 0,
+            repeatMode: RepeatMode.Queue,
+            shuffleEnabled: false,
+            playbackRate: 1,
+        });
+        const { player } = makePlayer();
+        await player.setup();
+
+        expect(player.getShuffleEnabled()).toBe(false);
+        expect(player.getQueue().map(it => it.id)).toEqual(['a', 'b', 'c']);
     });
 });

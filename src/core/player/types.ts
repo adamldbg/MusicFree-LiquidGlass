@@ -10,16 +10,15 @@ import type {
 import type { MediaRef, MusicItem, QualityKey } from '@/types';
 
 /**
- * 循环模式
+ * 循环模式（仅列表循环 / 单曲循环；随机播放是独立开关，见 `IPlayer.setShuffle`）
  * 字符串值是 App.PersistStatus `music.repeatMode` 的持久化 wire，冻结不可改（沿用 legacy）
+ * legacy 的 `SHUFFLE` 值不再属于枚举：会话恢复时迁移为 Queue + 随机开启
  */
 export enum RepeatMode {
     /** 列表循环：到底回到队首 */
     Queue = 'QUEUE',
     /** 单曲循环 */
     Single = 'SINGLE',
-    /** 随机播放 */
-    Shuffle = 'SHUFFLE',
 }
 
 /**
@@ -134,9 +133,13 @@ export interface IPlayer {
 
     // —— 模式 / 音质 / 倍率 ——
 
-    /** 循环模式循环切换：Queue → Shuffle → Single → Queue */
+    /** 循环模式循环切换：Queue → Single → Queue（随机是独立开关，不在此循环里） */
     toggleRepeatMode(): Promise<void>;
     setRepeatMode(mode: RepeatMode): Promise<void>;
+    /** 随机播放开关切换（独立于循环模式）：开启打乱队列、关闭还原原始顺序；持久化 */
+    toggleShuffle(): Promise<void>;
+    /** 设置随机播放开关；与循环模式互不影响 */
+    setShuffle(enabled: boolean): Promise<void>;
     /**
      * 播完当前曲即停：置位则当前曲自然结束后暂停在下一首、不继续出声
      * 一次性——本曲结束即自动清零；优先于 RepeatMode.Single（放完这一遍就停，不再循环）
@@ -167,6 +170,8 @@ export interface IPlayer {
     getCurrentIndex(): number;
     /** 当前循环模式 */
     getRepeatMode(): RepeatMode;
+    /** 随机播放是否开启 */
+    getShuffleEnabled(): boolean;
     /** 当前首选音质 */
     getPreferredQuality(): QualityKey;
     /** 当前播放倍率 */

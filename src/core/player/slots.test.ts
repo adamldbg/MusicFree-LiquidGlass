@@ -335,15 +335,10 @@ describe('SlotController · 连续失败的节奏', () => {
         expect(hooks.onError).toHaveBeenCalledTimes(2);
     });
 
-    it.each([RepeatMode.Queue, RepeatMode.Shuffle, RepeatMode.Single])(
+    it.each([RepeatMode.Queue, RepeatMode.Single])(
         '%s 从队列中间开始，绕回队首尝试剩余歌曲后才停止',
         async mode => {
             const queue = makeQueue([A, B, track('c'), track('d')]);
-            if (mode === RepeatMode.Shuffle) {
-                const random = jest.spyOn(Math, 'random').mockReturnValue(0);
-                queue.shuffle();
-                random.mockRestore();
-            }
             const order = [...queue.items.slice(2), ...queue.items.slice(0, 2)];
             const { controller } = makeController(mode, {}, queue);
             await controller.setup();
@@ -604,11 +599,7 @@ describe('SlotController · 连续失败的节奏', () => {
 
     it('切入再退出随机模式只改变顺序，不清空失败记录', async () => {
         const queue = makeQueue([A, B, track('c')]);
-        const { controller, hooks } = makeController(
-            RepeatMode.Queue,
-            {},
-            queue,
-        );
+        const { controller } = makeController(RepeatMode.Queue, {}, queue);
         await controller.setup();
         await controller.play(A);
         capturedError()({ code: 'E_RESOLVE', item: lastSetAudio().item });
@@ -616,14 +607,12 @@ describe('SlotController · 连续失败的节奏', () => {
         const random = jest.spyOn(Math, 'random').mockReturnValue(0);
         queue.shuffle();
         random.mockRestore();
-        hooks.getRepeatMode = () => RepeatMode.Shuffle;
         await controller.refreshNext();
         await finishAutoSkip();
         expect(lastSetAudio().item.id).toBe(B.id);
         capturedError()({ code: 'E_RESOLVE', item: lastSetAudio().item });
         await flush();
         queue.restoreOrder();
-        hooks.getRepeatMode = () => RepeatMode.Queue;
         await controller.refreshNext();
         await finishAutoSkip();
         expect(lastSetAudio().item.id).toBe('c');

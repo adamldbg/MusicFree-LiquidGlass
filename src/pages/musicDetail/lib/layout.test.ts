@@ -425,12 +425,12 @@ describe('分栏尺寸与右栏降级', () => {
     });
 
     /**
-     * 条带档标题的宽度门槛 332 = 控件行 200（5 × 44 命中壳 − 两端各外推 10）
+     * 条带档标题的宽度门槛 376 = 控件行 244（6 × 44 命中壳 − 两端各外推 10）
      * + 间距 12 + 一段能读的标题 120。栏内宽 = 可用宽 − 栏内左右内距 32（封面已退场）
      */
     it('条带档栏内宽装不下「控件 + 标题」时标题整块让位', () => {
-        expect(playerPanesMetricsFor(332 + 32, 176).showIdentity).toBe(true);
-        expect(playerPanesMetricsFor(332 + 31, 176).showIdentity).toBe(false);
+        expect(playerPanesMetricsFor(376 + 32, 176).showIdentity).toBe(true);
+        expect(playerPanesMetricsFor(376 + 31, 176).showIdentity).toBe(false);
     });
 
     it('封面退场后右栏必装得下 200dp 的控件行（Android 多窗口最窄 320 宽也够）', () => {

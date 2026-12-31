@@ -25,10 +25,15 @@ export const PLAYER_PERSIST_KEYS = {
     position: 'music.progress',
     duration: 'music.duration',
     repeatMode: 'music.repeatMode',
+    /** 随机播放开关（新键）：旧会话的随机状态存在 repeatMode = 'SHUFFLE' 里，读取时迁移 */
+    shuffle: 'music.shuffle',
     queue: 'music.playList',
     queueOriginalOrder: 'music.playListOrder',
     playbackRate: 'music.rate',
 } as const;
+
+/** legacy 会话里「随机播放」写进 repeatMode 键的值：读到时迁移为 Queue + 随机开启 */
+const LEGACY_SHUFFLE_MODE = 'SHUFFLE';
 
 /** rate 的 wire 编码倍率：真实倍率 ×100 后按整数存储（沿用 legacy） */
 const RATE_WIRE_SCALE = 100;
@@ -57,6 +62,8 @@ export interface RestoredSession {
     /** 上次已知的曲目时长（秒）；引擎恢复暂停态尚未 tick 时用它显示总时长，无则 0 */
     duration: number;
     repeatMode: RepeatMode;
+    /** 随机播放是否开启（独立于 repeatMode） */
+    shuffleEnabled: boolean;
     /** 真实倍率（1.0 表示正常速率）；wire 按 ×100 存储 */
     playbackRate: number;
 }
@@ -72,13 +79,15 @@ export class PlayerSession {
     read(): RestoredSession {
         const { items: queue, originalOrder } = this.#readQueue();
         const currentMusic = this.#readCurrent(queue);
+        const { repeatMode, shuffleEnabled } = this.#readModes();
         return {
             queue,
             queueOriginalOrder: originalOrder,
             currentMusic,
             position: currentMusic ? this.#readPosition() : 0,
             duration: currentMusic ? this.#readDuration() : 0,
-            repeatMode: this.#readRepeatMode(),
+            repeatMode,
+            shuffleEnabled,
             playbackRate: this.#readPlaybackRate(),
         };
     }
@@ -115,6 +124,10 @@ export class PlayerSession {
 
     saveRepeatMode(mode: RepeatMode): void {
         this.#write(PLAYER_PERSIST_KEYS.repeatMode, mode);
+    }
+
+    saveShuffle(enabled: boolean): void {
+        this.#write(PLAYER_PERSIST_KEYS.shuffle, enabled);
     }
 
     /** 真实倍率 ×100 取整落盘（离散档位，与 legacy 整数 wire 一致）；非有限 / 非正回落到 1.0 */
@@ -231,15 +244,31 @@ export class PlayerSession {
         }
     }
 
-    #readRepeatMode(): RepeatMode {
+    /**
+     * 读取循环模式与随机开关，兼容旧会话：旧版把「随机播放」存成 repeatMode = 'SHUFFLE'，
+     * 读到时迁移为 repeatMode = Queue + shuffleEnabled = true，不报错也不丢随机状态
+     */
+    #readModes(): { repeatMode: RepeatMode; shuffleEnabled: boolean } {
         try {
-            const raw = getObject<unknown>(
+            const rawRepeat = getObject<unknown>(
                 this.#mmkv,
                 PLAYER_PERSIST_KEYS.repeatMode,
             );
-            return isRepeatMode(raw) ? raw : RepeatMode.Queue;
+            if (rawRepeat === LEGACY_SHUFFLE_MODE) {
+                return { repeatMode: RepeatMode.Queue, shuffleEnabled: true };
+            }
+            const rawShuffle = getObject<unknown>(
+                this.#mmkv,
+                PLAYER_PERSIST_KEYS.shuffle,
+            );
+            return {
+                repeatMode: isRepeatMode(rawRepeat)
+                    ? rawRepeat
+                    : RepeatMode.Queue,
+                shuffleEnabled: rawShuffle === true,
+            };
         } catch {
-            return RepeatMode.Queue;
+            return { repeatMode: RepeatMode.Queue, shuffleEnabled: false };
         }
     }
 

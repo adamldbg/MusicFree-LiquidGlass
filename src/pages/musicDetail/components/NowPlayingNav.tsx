@@ -218,7 +218,11 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     glassSheen: {
-        ...StyleSheet.absoluteFillObject,
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
         borderTopWidth: 1,
         borderTopColor: 'rgba(255,255,255,0.20)',
         backgroundColor: 'rgba(255,255,255,0.025)',

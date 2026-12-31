@@ -1,6 +1,6 @@
+import { BlurView } from 'expo-blur';
 import { memo, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { BlurView } from 'expo-blur';
 
 interface GlassSurfaceProps {
     children: ReactNode;
@@ -16,7 +16,12 @@ export const GlassSurface = memo(function GlassSurface({
 }: GlassSurfaceProps) {
     return (
         <View style={[styles.surface, style]}>
-            <BlurView intensity={intensity} tint="dark" pointerEvents="none" style={StyleSheet.absoluteFill} />
+            <BlurView
+                intensity={intensity}
+                tint="dark"
+                pointerEvents="none"
+                style={StyleSheet.absoluteFill}
+            />
             <View pointerEvents="none" style={styles.tint} />
             <View pointerEvents="none" style={styles.sheen} />
             {children}
@@ -34,7 +39,11 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255,255,255,0.055)',
     },
     tint: {
-        ...StyleSheet.absoluteFillObject,
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
         backgroundColor: 'rgba(255,255,255,0.025)',
     },
     sheen: {

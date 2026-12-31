@@ -24,6 +24,7 @@ const INITIAL_PROGRESS: Progress = { position: 0, duration: 0, buffered: 0 };
 export const currentMusicAtom = atom<MusicItem | null>(null);
 export const queueAtom = atom<readonly MusicItem[]>([]);
 export const repeatModeAtom = atom<RepeatMode>(RepeatMode.Queue);
+export const shuffleEnabledAtom = atom<boolean>(false);
 export const preferredQualityAtom = atom<QualityKey>('standard');
 export const playbackStateAtom = atom<PlaybackState>(PlaybackState.Idle);
 export const progressAtom = atom<Progress>(INITIAL_PROGRESS);
@@ -39,6 +40,10 @@ export function setQueue(items: readonly MusicItem[]): void {
 
 export function setRepeatMode(mode: RepeatMode): void {
     publishToUi(repeatModeAtom, mode);
+}
+
+export function setShuffleEnabled(enabled: boolean): void {
+    publishToUi(shuffleEnabledAtom, enabled);
 }
 
 export function setPreferredQuality(quality: QualityKey): void {

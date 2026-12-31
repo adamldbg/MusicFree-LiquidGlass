@@ -27,6 +27,7 @@ import {
     usePlaybackState,
     useQueue,
     useRepeatMode,
+    useShuffleEnabled,
 } from '@/core/player';
 import { borderWidth, layout, space, useColors } from '@/design';
 import { useOrientation } from '@/hooks/useOrientation';
@@ -42,13 +43,11 @@ import type { MusicItem } from '@/types';
 const REPEAT_ICON: Record<RepeatMode, IconName> = {
     [RepeatMode.Queue]: 'repeat',
     [RepeatMode.Single]: 'repeat-1',
-    [RepeatMode.Shuffle]: 'shuffle',
 };
 /** 循环模式 → media.repeatMode.* 文案键 */
-const REPEAT_LABEL: Record<RepeatMode, 'queue' | 'loop' | 'shuffle'> = {
+const REPEAT_LABEL: Record<RepeatMode, 'queue' | 'loop'> = {
     [RepeatMode.Queue]: 'queue',
     [RepeatMode.Single]: 'loop',
-    [RepeatMode.Shuffle]: 'shuffle',
 };
 
 /** 竖屏内容区高度占窗口高的比例：给虚拟列表有界高度，同时留出上方内容与背景可见 */
@@ -156,6 +155,7 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
     const queue = useQueue();
     const current = useCurrentMusic();
     const repeatMode = useRepeatMode();
+    const shuffleEnabled = useShuffleEnabled();
     const playbackState = usePlaybackState();
     const landscape = orientation === 'landscape';
     // 仅「引擎实际在播」才让律动条跳动；缓冲 / 暂停 / 停止都静止
@@ -226,6 +226,15 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
                         {t('media.songCount', { count: queue.length })}
                     </Text>
                 </Box>
+                <IconButton
+                    icon="shuffle"
+                    size="xs"
+                    compact
+                    checked={shuffleEnabled}
+                    tone={shuffleEnabled ? 'primary' : 'textSecondary'}
+                    accessibilityLabel={t('media.repeatMode.shuffle')}
+                    onPress={() => player.toggleShuffle().catch(() => {})}
+                />
                 <Button
                     variant="ghost"
                     size="sm"
