@@ -2,9 +2,6 @@ name: Build MusicFree APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: read
@@ -61,10 +58,13 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager --install \
             "platform-tools" \
-            "platforms;android-37" \
+            "platforms;android-37.0" \
             "build-tools;37.0.0" \
             "ndk;27.1.12297006" \
             "cmake;3.31.6"
+
+          sdkmanager --list_installed | head -n 60
+          ls -1 "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms"
 
       - name: Patch extracted project for CI
         shell: bash
