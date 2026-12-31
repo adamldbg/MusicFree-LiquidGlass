@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           cd "$PROJECT_DIR"
 
-          # Gradle wrapper : distribution officielle au lieu du miroir Tencent.
+          # Gradle wrapper : utiliser la distribution officielle au lieu du miroir Tencent.
           sed -i 's#^distributionUrl=.*#distributionUrl=https\\://services.gradle.org/distributions/gradle-9.4.1-bin.zip#' \
             android/gradle/wrapper/gradle-wrapper.properties
 
@@ -116,11 +116,25 @@ jobs:
       - name: Build release APK
         shell: bash
         run: |
-          set -euo pipefail
           cd "$PROJECT_DIR/android"
           node --version
           java -version
-          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a
+          set +e
+          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a 2>&1 | tee /tmp/gradle.log
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -ne 0 ]; then
+            python3 - <<'PY'
+          import pathlib, re
+          log = pathlib.Path("/tmp/gradle.log").read_text(errors="replace")
+          m = re.search(r"\* What went wrong:(.*?)(\n\* Try:|\nBUILD FAILED)", log, re.S)
+          excerpt = m.group(1).strip() if m else log[-4000:]
+          lines = [l for l in excerpt.splitlines() if l.strip()][:10]
+          for line in lines:
+              print("::error::" + line.strip()[:900])
+          PY
+            exit "$code"
+          fi
 
       - name: List APK outputs
         shell: bash
