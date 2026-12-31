@@ -15,27 +15,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Extract source and locate project
+      - name: Locate project
         shell: bash
         run: |
           set -euo pipefail
-          unzip -o MusicFree-LiquidGlass-source.zip -d source
-
-          PACKAGE_JSON="$(find source -type f -name package.json -not -path '*/node_modules/*' -print -quit)"
-          if [ -z "$PACKAGE_JSON" ]; then
-            echo "ERREUR : aucun package.json n'a été trouvé dans le ZIP."
-            find source -maxdepth 4 -type f | head -n 100
-            exit 1
-          fi
-
-          PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
-          if [ ! -d "$PROJECT_DIR/android" ]; then
-            echo "ERREUR : le dossier android est absent de $PROJECT_DIR."
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Projet trouvé dans : $PROJECT_DIR"
+          test -f package.json
+          test -d android
+          echo "PROJECT_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
@@ -62,11 +48,9 @@ jobs:
             "build-tools;37.0.0" \
             "ndk;27.1.12297006" \
             "cmake;3.31.6"
-
-          sdkmanager --list_installed | head -n 60
           ls -1 "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms"
 
-      - name: Patch extracted project for CI
+      - name: Patch project for CI
         shell: bash
         run: |
           set -euo pipefail
