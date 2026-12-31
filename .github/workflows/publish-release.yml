@@ -1,0 +1,54 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Download built APK artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: MusicFree-APK
+          run-id: 53047579826
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: dist
+
+      - name: Verify real APK and build source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f dist/MusicFree-universal-release.apk
+          unzip -l dist/MusicFree-universal-release.apk | grep -q AndroidManifest.xml
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            test "$(unzip -l dist/MusicFree-universal-release.apk | grep -c "lib/$abi/")" -ge 30
+          done
+          svn="/tmp/sv"
+          git archive --format=zip --prefix=MusicFree-LiquidGlass/ -o dist/MusicFree-LiquidGlass-project.zip 06689469fae1571e3c7713f8c33bbe0793d35e59
+          ls -lh dist
+          sha256sum dist/*
+
+      - name: Create release v1.0.2
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release delete v1.0.1 --yes --cleanup-tag || true
+          gh release create v1.0.2 \
+            dist/MusicFree-universal-release.apk \
+            dist/MusicFree-LiquidGlass-project.zip \
+            --target 06689469fae1571e3c7713f8c33bbe0793d35e59 \
+            --title "MusicFree LiquidGlass v1.0.2" \
+            --notes "APK universel (arm64-v8a, armeabi-v7a, x86, x86_64), signé, minSdk 24 (Android 7.0+), targetSdk 36. Testé sur émulateur Android 7.0 x86_64 : installation, démarrage, lecteur audio, paroles synchronisées, file d'attente, thèmes, persistance de session. Contient le hasard séparé de la répétition et le correctif de migration SHUFFLE. ZIP des sources inclus."
+          gh release view v1.0.2 --json assets,url
