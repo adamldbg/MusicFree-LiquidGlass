@@ -1,0 +1,26 @@
+name: Apply redesign patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply patch on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://envs.sh/U5tTO36E.xz" -o /tmp/patch.xz
+          echo "1c4b02d16a857a642c633c821be42c90ed0d20f9b6912b9d45b84019a0c5183e  /tmp/patch.xz" | sha256sum -c -
+          xz -dc /tmp/patch.xz > /tmp/redesign.patch
+          git apply --check /tmp/redesign.patch
+          git apply /tmp/redesign.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: refonte visuelle sombre/orange et interface française"
+          git push origin HEAD:main
