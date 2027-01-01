@@ -41,16 +41,14 @@ jobs:
           ls -lh dist
           sha256sum dist/*
 
-      - name: Create release v1.0.3
+      - name: Upload release assets
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh release create v1.0.3 \
+          gh release upload v1.0.3 \
             dist/MusicFree-universal-release.apk \
             dist/MusicFree-LiquidGlass-project.zip \
-            --target 5ec66662a01ae4eda183768a7088019725ccd369 \
-            --title "MusicFree LiquidGlass v1.0.3" \
-            --notes "Refonte visuelle sombre et orange (#0E0E0E / #1C1C1C / #FF6B2C) et interface entièrement traduite en français, langue par défaut. APK universel signé (arm64-v8a, armeabi-v7a, x86, x86_64), minSdk 24 (Android 7.0+), targetSdk 36. Testé sur émulateur Android 7.0 x86_64 : accueil, recherche, lecture audio, paroles, file d'attente, hasard/répétition, réglages, changement de thème. ZIP des sources inclus."
+            --clobber
           gh release view v1.0.3 --json assets,url
