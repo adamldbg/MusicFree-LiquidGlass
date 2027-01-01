@@ -1,0 +1,30 @@
+name: apply-v110-fix2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Apply drawer fix patch and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://envs.sh/eLzUwyUM.xz" -o /tmp/v110-fix2.patch.xz
+          echo "96cb68fa2454f0ee797cb3dfc738a11d8b64b3c8349260211a4aba6bd4a2c567  /tmp/v110-fix2.patch.xz" | sha256sum -c -
+          xz -dc /tmp/v110-fix2.patch.xz > /tmp/v110-fix2.patch
+          git apply --binary /tmp/v110-fix2.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: garder le tiroir ouvert sous les panneaux de playlist (créer / menu)"
+          git push origin HEAD:main
