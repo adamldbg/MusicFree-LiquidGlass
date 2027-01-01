@@ -22,7 +22,7 @@ import type {
 import type { MusicItem } from '@/types';
 
 const DEFAULT_LIMIT = 12;
-const DEFAULT_RECENT_WINDOW = 8;
+const DEFAULT_RECENT_WINDOW = 3;
 /** En dessous de ce nombre de titres, les suggestions sont dites limitées */
 const MIN_COMFORTABLE = 8;
 const JITTER_AMPLITUDE = 3;

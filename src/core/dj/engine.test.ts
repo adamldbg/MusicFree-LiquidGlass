@@ -373,6 +373,21 @@ describe('moteur Votre DJ — recommandations locales', () => {
         expect(keys(result.items).sort()).toEqual(['h8', 'h9']);
     });
 
+    it('reste utilisable avec un petit historique grâce à la fenêtre récente par défaut', () => {
+        const history = Array.from({ length: 5 }, (_, index) =>
+            makeItem(`h${index}`, {
+                artist: `Artiste ${index}`,
+                title: `Titre ${index}`,
+            }),
+        );
+        const result = generateDjRecommendations(emptyLibrary({ history }), {
+            mood: 'mix',
+            limit: 10,
+        });
+        expect(keys(result.items).sort()).toEqual(['h3', 'h4']);
+        expect(result.limited).toBe(true);
+    });
+
     it('ne propose en découverte que des titres jamais écoutés', () => {
         const played = makeItem('played', { artist: 'A' });
         const freshLiked = makeItem('freshLiked', { artist: 'B' });
