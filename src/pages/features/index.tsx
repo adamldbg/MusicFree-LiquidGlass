@@ -149,22 +149,23 @@ export default function FeaturesScreen() {
                                         }
                                     />
                                 </View>
-                                <View style={styles.cardText}>
-                                    <View style={styles.titleRow}>
-                                        <Text
-                                            size="md"
-                                            weight="bold"
-                                            numberOfLines={1}
-                                            style={styles.flex}
-                                        >
-                                            {card.title}
-                                        </Text>
-                                        {card.upcoming ? (
-                                            <Tag
-                                                label={t('features.nextPhase')}
-                                            />
-                                        ) : null}
+                                {card.upcoming ? (
+                                    <View
+                                        style={styles.tagSlot}
+                                        pointerEvents="none"
+                                    >
+                                        <Tag label={t('features.nextPhase')} />
                                     </View>
+                                ) : null}
+                                <View style={styles.cardText}>
+                                    <Text
+                                        size="md"
+                                        weight="bold"
+                                        numberOfLines={1}
+                                        style={styles.flex}
+                                    >
+                                        {card.title}
+                                    </Text>
                                     <Text
                                         size="sm"
                                         color="textSecondary"
@@ -255,9 +256,9 @@ const styles = StyleSheet.create({
         flex: 1,
         gap: space.xs,
     },
-    titleRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.xs,
+    tagSlot: {
+        position: 'absolute',
+        top: space.md,
+        right: space.md,
     },
 });
