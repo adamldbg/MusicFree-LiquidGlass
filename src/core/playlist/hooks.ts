@@ -15,6 +15,7 @@ import {
     starredKeysAtom,
     starredPlaylistsAtom,
 } from './store';
+import { FAVORITE_PLAYLIST_ID } from './types';
 
 import type {
     LocalPlaylist,
@@ -22,7 +23,10 @@ import type {
     PlaylistStatus,
     StarredPlaylist,
 } from './types';
-import type { MediaRef } from '@/types';
+import type { MediaRef, MusicItem } from '@/types';
+
+/** 空收藏列表：未加载 / 无曲目时复用同一引用，避免下游无谓重渲 */
+const EMPTY_FAVORITE: readonly MusicItem[] = Object.freeze([]);
 
 /** Local 歌单摘要列表（favorite 恒居首，只读） */
 export function useLocalPlaylists(): readonly LocalPlaylist[] {
@@ -46,6 +50,18 @@ export function useLoadedPlaylistDetail(
 }
 
 /** 曲目是否在 favorite 中；只在该曲目收藏态翻转时重渲（按 mediaKey 派生，避免整表订阅的扇出） */
+export function useFavoriteMusic(): readonly MusicItem[] {
+    const selector = useMemo(
+        () =>
+            selectAtom(
+                loadedDetailsAtom,
+                details => details.get(FAVORITE_PLAYLIST_ID)?.musicList,
+            ),
+        [],
+    );
+    return useAtomValue(selector) ?? EMPTY_FAVORITE;
+}
+
 export function useIsFavorite(ref: MediaRef): boolean {
     const key = mediaKey(ref);
     const selector = useMemo(

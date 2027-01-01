@@ -10,8 +10,6 @@ import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
-import { BottomTabBar } from '@/widgets/BottomTabBar';
-import { MusicBar } from '@/widgets/MusicBar';
 
 import { SettingsNavPane } from './components/SettingsNavPane';
 import {
@@ -89,8 +87,6 @@ export default function SettingsScreen() {
                         <active.Component />
                     </ScrollView>
                 </View>
-                <MusicBar bottomInset={false} />
-                <BottomTabBar active="settings" />
             </Screen>
         );
     }
@@ -111,8 +107,6 @@ export default function SettingsScreen() {
                     <section.Component key={section.key} />
                 ))}
             </ScrollView>
-            <MusicBar bottomInset={false} />
-            <BottomTabBar active="settings" />
         </Screen>
     );
 }

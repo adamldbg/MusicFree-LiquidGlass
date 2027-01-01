@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 
 import { Screen } from '@/components/layout/Screen';
 import { claim } from '@/infra/stash';
-import { MusicBar } from '@/widgets/MusicBar';
 import { MusicCollectionDetail } from '@/widgets/musicCollectionDetail/MusicCollectionDetail';
 
 import { usePluginPlaylistSource } from './hooks/usePluginPlaylistSource';
@@ -39,7 +38,6 @@ export default function PluginPlaylistDetailScreen() {
     return (
         <Screen edges={[]} statusBar={false}>
             <MusicCollectionDetail source={source} />
-            <MusicBar />
         </Screen>
     );
 }

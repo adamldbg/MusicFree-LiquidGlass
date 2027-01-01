@@ -83,10 +83,12 @@ export type ThemeColorOverride = Readonly<
 export interface Colors {
     /** 页面底 */
     background: string;
-    /** 抬升容器：卡片/浮层/菜单/底栏 */
+    /** 抬升容器：barres / panneaux (barre latérale, lecteur, en-tête) */
     surface: string;
-    /** 内陷/次级表面：输入框底、选中行底 */
+    /** 内陷/次级表面：输入框底、选中行底、cartes surélevées */
     surfaceVariant: string;
+    /** Cartes posées sur le fond de page (#1E1E1E en sombre) */
+    card: string;
     /**
      * 模态浮层面：Dialog / Panel / Toast
      * 取值是 `surface` 压在页面底（`background`）上的实际颜色（合成期覆写），下方底表里的
@@ -155,6 +157,7 @@ export const lightColors: Colors = {
     background: palette.neutral50,
     surface: palette.neutral0,
     surfaceVariant: palette.neutral150,
+    card: palette.neutral0,
     overlaySurface: palette.neutral0,
     text: palette.neutral750,
     textSecondary: palette.neutral600,
@@ -181,10 +184,11 @@ export const lightColors: Colors = {
 };
 
 export const darkColors: Colors = {
-    background: palette.neutral950,
-    surface: palette.neutral850,
-    surfaceVariant: palette.neutral800,
-    overlaySurface: palette.neutral850,
+    background: palette.pageDark,
+    surface: palette.panelDark,
+    surfaceVariant: palette.raisedDark,
+    card: palette.cardDark,
+    overlaySurface: palette.panelDark,
     text: palette.textDark,
     textSecondary: palette.textSecondaryDark,
     textDisabled: palette.neutral600,

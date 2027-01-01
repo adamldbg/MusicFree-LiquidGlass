@@ -12,11 +12,10 @@ import { Screen } from '@/components/layout/Screen';
 import { Input } from '@/components/ui/Input';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
-import { BottomTabBar } from '@/widgets/BottomTabBar';
-import { MusicBar } from '@/widgets/MusicBar';
 
 import { SearchHistorySection } from './components/SearchHistorySection';
 import { SearchResultsPane } from './components/SearchResultsPane';
+import { SearchSuggestions } from './components/SearchSuggestions';
 import { addSearchHistory } from './lib/history';
 import { draftQueryAtom, phaseAtom, submittedQueryAtom } from './store';
 
@@ -90,12 +89,14 @@ export default function SearchPage() {
                 ]}
             />
             {phase === 'editing' ? (
-                <SearchHistorySection onPick={submit} />
+                draftQuery.trim().length > 0 ? (
+                    <SearchSuggestions query={draftQuery} onSubmit={submit} />
+                ) : (
+                    <SearchHistorySection onPick={submit} />
+                )
             ) : (
                 <SearchResultsPane query={submittedQuery} />
             )}
-            <MusicBar bottomInset={false} />
-            <BottomTabBar active="search" />
         </Screen>
     );
 }

@@ -1,7 +1,8 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
+import { useEffect } from 'react';
 
 import { Screen } from '@/components/layout/Screen';
-import { MusicBar } from '@/widgets/MusicBar';
+import { markPlaylistOpened } from '@/core/playlist';
 import { MusicCollectionDetail } from '@/widgets/musicCollectionDetail/MusicCollectionDetail';
 
 import { useLocalPlaylistSource } from './hooks/useLocalPlaylistSource';
@@ -18,12 +19,15 @@ export default function PlaylistDetailScreen() {
                 'PlaylistDetail'
             >
         >();
-    const source = useLocalPlaylistSource(route.params.id);
-    // edges 空：top 由 ImmersiveAppBar 独占（封面沉浸伸到状态栏下）；bottom 交给 MusicBar（在流内自承接安全区，缺席时由列表底部 padding 兜底）
+    const id = route.params.id;
+    const source = useLocalPlaylistSource(id);
+    // Activité réelle de la playlist : alimente le tri « Dernière écoute » de la bibliothèque
+    useEffect(() => {
+        markPlaylistOpened(id);
+    }, [id]);
     return (
         <Screen edges={[]} statusBar={false}>
             <MusicCollectionDetail source={source} />
-            <MusicBar />
         </Screen>
     );
 }

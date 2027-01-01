@@ -11,7 +11,6 @@ import { chromeIsDarkAtom } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
 import { claim } from '@/infra/stash';
-import { MusicBar } from '@/widgets/MusicBar';
 
 import { ArtistWorksScaffold } from './components/ArtistWorksScaffold';
 import { useArtistDetailSource } from './hooks/useArtistDetailSource';
@@ -51,7 +50,6 @@ export default function ArtistDetailScreen() {
                 item={matched?.item}
                 pending={!matched}
             />
-            <MusicBar />
         </Screen>
     );
 }

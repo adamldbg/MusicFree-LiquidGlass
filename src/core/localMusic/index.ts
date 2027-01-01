@@ -1228,6 +1228,7 @@ export {
     useAddDownloadsToLibrary,
     useCollectionMusic,
     useHasLibrarySnapshot,
+    useLocalCollectionAddedAt,
     useLocalCollections,
     useLocalMusicList,
     useLocalSort,

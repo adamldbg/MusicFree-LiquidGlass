@@ -55,6 +55,8 @@ import LocateFixedIcon from '@/assets/icons/locate-fixed.svg';
 import LogOutIcon from '@/assets/icons/log-out.svg';
 import MenuIcon from '@/assets/icons/menu.svg';
 import MessageCircleIcon from '@/assets/icons/message-circle.svg';
+import MicVocalIcon from '@/assets/icons/mic-vocal.svg';
+import MonitorSpeakerIcon from '@/assets/icons/monitor-speaker.svg';
 import MoonIcon from '@/assets/icons/moon.svg';
 import PaletteIcon from '@/assets/icons/palette.svg';
 import PauseIcon from '@/assets/icons/pause.svg';
@@ -75,13 +77,17 @@ import ShuffleIcon from '@/assets/icons/shuffle.svg';
 import SkipBackIcon from '@/assets/icons/skip-back.svg';
 import SkipForwardIcon from '@/assets/icons/skip-forward.svg';
 import SlidersVerticalIcon from '@/assets/icons/sliders-vertical.svg';
+import SparklesIcon from '@/assets/icons/sparkles.svg';
 import SunIcon from '@/assets/icons/sun.svg';
 import SunMoonIcon from '@/assets/icons/sun-moon.svg';
 import Trash2Icon from '@/assets/icons/trash-2.svg';
 import TriangleAlertIcon from '@/assets/icons/triangle-alert.svg';
 import TrophyIcon from '@/assets/icons/trophy.svg';
 import UserRoundIcon from '@/assets/icons/user-round.svg';
+import UsersIcon from '@/assets/icons/users.svg';
 import VariableIcon from '@/assets/icons/variable.svg';
+import Volume2Icon from '@/assets/icons/volume-2.svg';
+import VolumeXIcon from '@/assets/icons/volume-x.svg';
 import XIcon from '@/assets/icons/x.svg';
 
 export type IconName =
@@ -138,6 +144,8 @@ export type IconName =
     | 'log-out'
     | 'menu'
     | 'message-circle'
+    | 'mic-vocal'
+    | 'monitor-speaker'
     | 'moon'
     | 'palette'
     | 'pause'
@@ -158,13 +166,17 @@ export type IconName =
     | 'skip-back'
     | 'skip-forward'
     | 'sliders-vertical'
+    | 'sparkles'
     | 'sun'
     | 'sun-moon'
     | 'trash-2'
     | 'triangle-alert'
     | 'trophy'
     | 'user-round'
+    | 'users'
     | 'variable'
+    | 'volume-2'
+    | 'volume-x'
     | 'x';
 
 export const iconMap: Record<IconName, FC<SvgProps>> = {
@@ -221,6 +233,8 @@ export const iconMap: Record<IconName, FC<SvgProps>> = {
     'log-out': LogOutIcon,
     menu: MenuIcon,
     'message-circle': MessageCircleIcon,
+    'mic-vocal': MicVocalIcon,
+    'monitor-speaker': MonitorSpeakerIcon,
     moon: MoonIcon,
     palette: PaletteIcon,
     pause: PauseIcon,
@@ -241,12 +255,16 @@ export const iconMap: Record<IconName, FC<SvgProps>> = {
     'skip-back': SkipBackIcon,
     'skip-forward': SkipForwardIcon,
     'sliders-vertical': SlidersVerticalIcon,
+    sparkles: SparklesIcon,
     sun: SunIcon,
     'sun-moon': SunMoonIcon,
     'trash-2': Trash2Icon,
     'triangle-alert': TriangleAlertIcon,
     trophy: TrophyIcon,
     'user-round': UserRoundIcon,
+    users: UsersIcon,
     variable: VariableIcon,
+    'volume-2': Volume2Icon,
+    'volume-x': VolumeXIcon,
     x: XIcon,
 };

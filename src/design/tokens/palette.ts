@@ -45,5 +45,11 @@ export const palette = {
     /** Texte principal du thème sombre (blanc cassé) */
     textDark: '#f5f5f5',
     /** Texte secondaire du thème sombre */
-    textSecondaryDark: '#9a9a9a',
+    textSecondaryDark: '#b3b3b3',
+
+    /* Thème sombre Adtify (façon Spotify Desktop) : fond, barres, cartes */
+    pageDark: '#121212',
+    panelDark: '#181818',
+    cardDark: '#1e1e1e',
+    raisedDark: '#242424',
 } as const;

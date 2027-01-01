@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useCallback, useMemo } from 'react';
 import {
     Platform,
@@ -6,37 +6,39 @@ import {
     ScrollView,
     StyleSheet,
     View,
+    useWindowDimensions,
 } from 'react-native';
-import Animated from 'react-native-reanimated';
 
-import { usePressAnimation } from '@/components/hooks/usePressAnimation';
+import { Icon } from '@/components/ui/Icon';
+import { IconButton } from '@/components/ui/IconButton';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
-import { isDownloadSupported, useDownloadedList } from '@/core/download';
+import { isDownloadSupported } from '@/core/download';
 import { useHistory } from '@/core/history';
-import { useLocalMusicList } from '@/core/localMusic';
-import { player } from '@/core/player';
-import { useLocalPlaylists } from '@/core/playlist';
-import { layout, radius, space } from '@/design';
+import { useLocalCollections, useLocalMusicList } from '@/core/localMusic';
+import {
+    PlaybackState,
+    player,
+    useCurrentMusic,
+    usePlaybackState,
+} from '@/core/player';
+import { FAVORITE_PLAYLIST_ID, useLocalPlaylists } from '@/core/playlist';
+import { layout, radius, space, useColors } from '@/design';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
 import { firstNonBlank } from '@/utils/text';
+import { useLocalMusicCover } from '@/widgets/hooks/useLocalMusicCover';
+import { usePlaylistActions } from '@/widgets/hooks/usePlaylistActions';
+import { useProfileName } from '@/widgets/hooks/useProfileName';
+import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
+import { promptImportMediaFromPlugins } from '@/widgets/overlays/importMedia';
+import { showProfilePanel } from '@/widgets/overlays/ProfilePanel';
 
 import type { IconName } from '@/components/ui/icons.generated';
+import type { MediaRef, MusicItem } from '@/types';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const RECENT_LIMIT = 10;
-const MIX_LIMIT = 8;
-
-interface DiscoverCard {
-    key: string;
-    title: string;
-    subtitle: string;
-    artwork?: string;
-    fallbackIcon: IconName;
-    onPress: () => void;
-    accessibilityLabel?: string;
-}
+/** Nombre maximum de cartes playlist dans le rail horizontal */
+const PLAYLIST_LIMIT = 12;
 
 function SectionHeading({
     title,
@@ -62,7 +64,7 @@ function SectionHeading({
                     onPress={onAction}
                     accessibilityRole="button"
                     accessibilityLabel={actionLabel}
-                    hitSlop={12}
+                    hitSlop={10}
                     style={styles.seeAll}
                 >
                     <Text size="sm" weight="medium" color="textSecondary">
@@ -74,237 +76,703 @@ function SectionHeading({
     );
 }
 
-function CardItem({ card, width }: { card: DiscoverCard; width: number }) {
-    const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(0.96);
+function Shortcut({
+    label,
+    artwork,
+    fallbackIcon,
+    size,
+    onPress,
+}: {
+    label: string;
+    artwork?: string;
+    fallbackIcon: IconName;
+    size: number;
+    onPress: () => void;
+}) {
     return (
-        <AnimatedPressable
-            onPress={card.onPress}
-            onPressIn={onPressIn}
-            onPressOut={onPressOut}
+        <Pressable
+            onPress={onPress}
             accessibilityRole="button"
-            accessibilityLabel={
-                card.accessibilityLabel ?? `${card.title}, ${card.subtitle}`
-            }
-            style={[styles.card, { width }, animatedStyle]}
+            accessibilityLabel={label}
+            style={({ pressed }) => [
+                styles.shortcut,
+                { width: size + 12 },
+                pressed ? styles.pressed : null,
+            ]}
         >
             <MediaCover
-                source={card.artwork}
-                fallbackIcon={card.fallbackIcon}
-                size={width}
-                radius={radius.lg}
+                source={artwork}
+                fallbackIcon={fallbackIcon}
+                size={size}
+                round
             />
             <Text
-                size="md"
-                weight="bold"
+                size="xs"
+                weight="medium"
                 numberOfLines={2}
-                style={styles.cardTitle}
+                style={styles.shortcutLabel}
             >
-                {card.title}
+                {label}
             </Text>
-            <Text size="sm" color="textSecondary" numberOfLines={1}>
-                {card.subtitle}
-            </Text>
-        </AnimatedPressable>
+        </Pressable>
     );
 }
 
-function CardRow({
-    cards,
-    width,
-}: {
-    cards: readonly DiscoverCard[];
-    width: number;
-}) {
-    return (
-        <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.rowContent}
-            style={styles.rowScroll}
-        >
-            {cards.map(card => (
-                <CardItem key={card.key} card={card} width={width} />
-            ))}
-        </ScrollView>
-    );
+interface PlaylistCardData {
+    key: string;
+    id: string;
+    title: string;
+    description?: string;
+    artwork?: string;
+    count: number;
+    fallbackIcon: IconName;
 }
 
 /**
- * Accueil façon Spotify : salutation, « Récemment joué » et « Mix pour vous ».
- * Les cartes reprennent les entrées existantes (musique locale, téléchargements,
- * classements, recommandations, favoris, playlists) pour ne rien retirer.
+ * Accueil immersif style Spotify Desktop : en-tête personnalisé (pseudo réel),
+ * « Reprendre l'écoute » branché sur l'historique/le lecteur, carte « Votre DJ »,
+ * raccourcis circulaires, « Vos playlists » et section « Explorer » (entrées existantes).
  */
 export function HomeDiscover() {
     const t = useT();
+    const colors = useColors();
     const navigation = useNavigation();
     const layoutClass = useLayoutClass();
+    const wideSidebar = layoutClass === 'tabletLandscape';
+    const { width } = useWindowDimensions();
+    const isPhone = layoutClass === 'phone' && width < 600;
+    const profileName = useProfileName();
+    const initial = profileName.trim().charAt(0).toUpperCase() || '?';
     const history = useHistory();
-    const localMusic = useLocalMusicList();
-    const downloaded = useDownloadedList();
+    const current = useCurrentMusic();
+    const state = usePlaybackState();
     const localPlaylists = useLocalPlaylists();
-    const cardWidth = layoutClass === 'phone' ? 148 : 168;
+    const localMusic = useLocalMusicList();
+    const albums = useLocalCollections('albums');
+    const artists = useLocalCollections('artists');
+    const { createPlaylist } = usePlaylistActions();
 
-    const recent = useMemo<DiscoverCard[]>(() => {
-        if (history.length === 0) {
-            return [
-                {
-                    key: 'recent-empty',
-                    title: t('history.empty'),
-                    subtitle: t('home.recentEmptyHint'),
-                    fallbackIcon: 'history',
-                    onPress: () => navigation.navigate('History'),
-                    accessibilityLabel: `${t('history.title')}, ${t(
-                        'home.recentEmptyHint',
-                    )}`,
-                },
-            ];
+    // Dernier morceau écouté : historique d'abord (vraie reprise), sinon morceau courant
+    const lastItem: MusicItem | null = history[0] ?? current;
+    const inPlayback =
+        state === PlaybackState.Playing ||
+        state === PlaybackState.Buffering ||
+        state === PlaybackState.Loading;
+    const lastIsCurrent =
+        lastItem != null &&
+        current != null &&
+        current.platform === lastItem.platform &&
+        current.id === lastItem.id;
+    const lastTitle = lastItem
+        ? firstNonBlank(lastItem.title) ?? t('media.unknownTitle')
+        : '';
+    const lastArtist = lastItem
+        ? firstNonBlank(lastItem.artist) ??
+          firstNonBlank(lastItem.album) ??
+          t('media.unknownArtist')
+        : '';
+
+    const resume = useCallback(() => {
+        if (!lastItem) {
+            navigation.navigate('SearchPage', { fromTab: true });
+            return;
         }
-        return history.slice(0, RECENT_LIMIT).map(item => {
-            const title = firstNonBlank(item.title) ?? t('media.unknownTitle');
-            const artist =
-                firstNonBlank(item.artist) ??
-                firstNonBlank(item.album) ??
-                t('media.unknownArtist');
-            return {
-                key: `recent-${item.platform}-${item.id}`,
-                title,
-                subtitle: artist,
-                artwork: firstNonBlank(item.artwork),
-                fallbackIcon: 'disc-3',
-                onPress: () => {
-                    player.play(item).catch(() => {});
-                },
-                accessibilityLabel: `${t('home.recentA11y', {
-                    title,
-                })}, ${artist}`,
-            };
-        });
-    }, [history, navigation, t]);
+        if (lastIsCurrent && inPlayback) {
+            player.pause().catch(() => {});
+            return;
+        }
+        if (lastIsCurrent) {
+            player.play().catch(() => {});
+            return;
+        }
+        player.play(lastItem).catch(() => {});
+    }, [inPlayback, lastIsCurrent, lastItem, navigation]);
 
-    const mix = useMemo<DiscoverCard[]>(() => {
-        const cards: DiscoverCard[] = [];
-        const favorite = localPlaylists.find(p => p.kind === 'favorite');
-        const favoriteCount = favorite?.musicCount ?? 0;
-        const localCover = localMusic
+    const openResumeCard = useCallback(() => {
+        if (!lastItem) {
+            return;
+        }
+        if (lastIsCurrent) {
+            navigation.navigate('MusicDetail');
+        } else {
+            player.play(lastItem).catch(() => {});
+        }
+    }, [lastIsCurrent, lastItem, navigation]);
+
+    const favorite = useMemo(
+        () => localPlaylists.find(p => p.kind === 'favorite'),
+        [localPlaylists],
+    );
+
+    const coverRefs = useMemo(() => {
+        const album = albums[0];
+        const artist = artists[0];
+        return {
+            album:
+                album && 'coverRef' in album
+                    ? (album.coverRef as MediaRef | undefined)
+                    : undefined,
+            artist:
+                artist && 'coverRef' in artist
+                    ? (artist.coverRef as MediaRef | undefined)
+                    : undefined,
+        };
+    }, [albums, artists]);
+    const albumArtwork = useLocalMusicCover(coverRefs.album);
+    const artistArtwork = useLocalMusicCover(coverRefs.artist);
+
+    const shortcutCoverArtwork = useMemo(() => {
+        return localPlaylists
             .map(item => firstNonBlank(item.artwork))
             .find(Boolean);
+    }, [localPlaylists]);
 
-        if (Platform.OS === 'android') {
-            cards.push({
-                key: 'mix-local',
-                title: t('home.mix.local'),
-                subtitle:
-                    localMusic.length > 0
-                        ? `${t('media.songCount', {
-                              count: localMusic.length,
-                          })} · ${t('home.mix.localHint')}`
-                        : t('home.mix.localHint'),
-                artwork: localCover,
-                fallbackIcon: 'folder-open',
-                onPress: () => navigation.navigate('LocalMusic'),
-            });
-        }
-        cards.push({
-            key: 'mix-favorites',
-            title: t('home.mix.favorite'),
-            subtitle:
-                favoriteCount > 0
-                    ? t('media.songCount', { count: favoriteCount })
-                    : t('home.mix.favoriteHint'),
-            artwork: favorite?.artwork,
-            fallbackIcon: 'heart',
-            onPress: () =>
-                navigation.navigate('PlaylistDetail', { id: 'favorite' }),
-        });
-        cards.push({
-            key: 'mix-discover',
-            title: t('home.mix.discover'),
-            subtitle: t('home.mix.discoverHint'),
-            fallbackIcon: 'trophy',
-            onPress: () => navigation.navigate('TopList'),
-        });
-        if (isDownloadSupported) {
-            cards.push({
-                key: 'mix-downloads',
-                title: t('home.mix.downloads'),
-                subtitle:
-                    downloaded.length > 0
-                        ? t('media.songCount', { count: downloaded.length })
-                        : t('home.mix.downloadsHint'),
-                artwork: firstNonBlank(downloaded[0]?.item.artwork),
-                fallbackIcon: 'download',
-                onPress: () => navigation.navigate('DownloadManager'),
-            });
-        }
-        cards.push({
-            key: 'mix-recommend',
-            title: t('home.mix.recommend'),
-            subtitle: t('home.mix.recommendHint'),
-            fallbackIcon: 'flame',
-            onPress: () => navigation.navigate('RecommendPlaylists'),
-        });
-        for (const playlist of localPlaylists) {
-            if (cards.length >= MIX_LIMIT) {
-                break;
-            }
-            if (playlist.kind !== 'user') {
-                continue;
-            }
-            const title = playlist.title.trim() || t('media.unknownTitle');
-            cards.push({
-                key: `mix-playlist-${playlist.id}`,
-                title,
-                subtitle: `${t('library.types.playlist')} · ${t(
-                    'media.songCount',
-                    { count: playlist.musicCount },
-                )}`,
-                artwork: playlist.artwork,
-                fallbackIcon: 'list-music',
-                onPress: () =>
-                    navigation.navigate('PlaylistDetail', { id: playlist.id }),
-            });
-        }
-        return cards;
-    }, [downloaded, localMusic, localPlaylists, navigation, t]);
+    const playlists = useMemo<PlaylistCardData[]>(() => {
+        return localPlaylists.slice(0, PLAYLIST_LIMIT).map(item => ({
+            key: item.id,
+            id: item.id,
+            title:
+                item.kind === 'favorite'
+                    ? t('media.favoritePlaylist')
+                    : item.title.trim() || t('media.unknownTitle'),
+            description: firstNonBlank(item.description),
+            artwork: firstNonBlank(item.artwork),
+            count: item.musicCount,
+            fallbackIcon: item.kind === 'favorite' ? 'heart' : 'list-music',
+        }));
+    }, [localPlaylists, t]);
 
-    const openHistory = useCallback(
-        () => navigation.navigate('History'),
-        [navigation],
-    );
+    const openPlaylistOverflow = useCallback(() => {
+        showActionSheetPanel({
+            items: [
+                {
+                    icon: 'list-checks',
+                    label: t('home.playlists.batchManage'),
+                    onPress: () =>
+                        navigation.navigate('PlaylistEditor', {
+                            tab: 'local',
+                        }),
+                },
+                {
+                    icon: 'import',
+                    label: t('importMedia.music'),
+                    separatorBefore: true,
+                    onPress: () => promptImportMediaFromPlugins('music'),
+                },
+                {
+                    icon: 'import',
+                    label: t('importMedia.playlist'),
+                    onPress: () => promptImportMediaFromPlugins('playlist'),
+                },
+            ],
+        });
+    }, [navigation, t]);
+
+    const cardWidth = isPhone ? 148 : 168;
+    const shortcutSize = isPhone ? 68 : 78;
+    const gutter = layout.screenGutter;
 
     return (
         <View style={styles.root}>
-            <View style={styles.greeting}>
-                <Text
-                    size="sm"
-                    weight="bold"
-                    color="primary"
-                    style={styles.brand}
+            {/* En-tête immersif : menu (téléphone), profil, salutation, amis, réglages */}
+            <View style={styles.header}>
+                <View style={styles.headerRow}>
+                    {!wideSidebar ? (
+                        <IconButton
+                            icon="menu"
+                            tone="text"
+                            accessibilityLabel={t('home.a11y.openDrawer')}
+                            onPress={() =>
+                                navigation.dispatch(DrawerActions.openDrawer())
+                            }
+                        />
+                    ) : null}
+                    <Pressable
+                        onPress={() => showProfilePanel()}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('profile.a11yOpen')}
+                        style={[
+                            styles.avatar,
+                            { backgroundColor: colors.surfaceVariant },
+                        ]}
+                    >
+                        <Text size="md" weight="bold" color="primary">
+                            {initial}
+                        </Text>
+                    </Pressable>
+                    <View style={styles.greeting}>
+                        <Text
+                            size={isPhone ? 'xl' : '2xl'}
+                            weight="bold"
+                            lineHeight="tight"
+                            numberOfLines={1}
+                        >
+                            {t('home.greetingWithName', { name: profileName })}
+                        </Text>
+                        <Text size="sm" color="textSecondary" numberOfLines={1}>
+                            {t('home.greetingSubtitle')}
+                        </Text>
+                    </View>
+                    <IconButton
+                        icon="users"
+                        tone="textSecondary"
+                        accessibilityLabel={t('home.friendsA11y')}
+                        onPress={() => navigation.navigate('Friends')}
+                    />
+                    <IconButton
+                        icon="settings"
+                        tone="textSecondary"
+                        accessibilityLabel={t('home.settingsA11y')}
+                        onPress={() =>
+                            navigation.navigate('Settings', { fromTab: true })
+                        }
+                    />
+                </View>
+            </View>
+
+            {/* Reprendre l'écoute */}
+            <View style={styles.section}>
+                <SectionHeading title={t('home.resumeTitle')} />
+                {lastItem ? (
+                    <Pressable
+                        onPress={openResumeCard}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('home.resumePlay', {
+                            title: lastTitle,
+                        })}
+                        style={({ pressed }) => [
+                            styles.resumeCard,
+                            {
+                                backgroundColor: colors.card,
+                                borderColor: colors.border,
+                                marginHorizontal: gutter,
+                                opacity: pressed ? 0.92 : 1,
+                            },
+                        ]}
+                    >
+                        <MediaCover
+                            source={firstNonBlank(lastItem.artwork)}
+                            fallbackIcon="disc-3"
+                            size={isPhone ? 76 : 92}
+                            radius={radius.lg}
+                        />
+                        <View style={styles.resumeText}>
+                            <Text
+                                size="xs"
+                                weight="bold"
+                                color="primary"
+                                numberOfLines={1}
+                            >
+                                {t('home.resumeHint')}
+                            </Text>
+                            <Text
+                                size={isPhone ? 'lg' : 'xl'}
+                                weight="bold"
+                                numberOfLines={1}
+                            >
+                                {lastTitle}
+                            </Text>
+                            <Text
+                                size="sm"
+                                color="textSecondary"
+                                numberOfLines={1}
+                            >
+                                {lastArtist}
+                            </Text>
+                        </View>
+                        <Pressable
+                            onPress={resume}
+                            accessibilityRole="button"
+                            accessibilityLabel={
+                                lastIsCurrent && inPlayback
+                                    ? t('playerBar.pause')
+                                    : t('home.resumePlay', { title: lastTitle })
+                            }
+                            hitSlop={8}
+                            style={[
+                                styles.resumePlay,
+                                { backgroundColor: colors.primary },
+                            ]}
+                        >
+                            <Icon
+                                name={
+                                    lastIsCurrent && inPlayback
+                                        ? 'pause'
+                                        : 'play'
+                                }
+                                size="lg"
+                                color="onPrimary"
+                            />
+                        </Pressable>
+                    </Pressable>
+                ) : (
+                    <Pressable
+                        onPress={resume}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('home.resumeEmptyTitle')}
+                        style={({ pressed }) => [
+                            styles.resumeCard,
+                            {
+                                backgroundColor: colors.card,
+                                borderColor: colors.border,
+                                marginHorizontal: gutter,
+                                opacity: pressed ? 0.92 : 1,
+                            },
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.resumeEmptyIcon,
+                                { backgroundColor: colors.surfaceVariant },
+                            ]}
+                        >
+                            <Icon
+                                name="history"
+                                size="xl"
+                                color="textSecondary"
+                            />
+                        </View>
+                        <View style={styles.resumeText}>
+                            <Text size="md" weight="bold">
+                                {t('home.resumeEmptyTitle')}
+                            </Text>
+                            <Text size="sm" color="textSecondary">
+                                {t('home.resumeEmptyHint')}
+                            </Text>
+                        </View>
+                    </Pressable>
+                )}
+            </View>
+
+            {/* Votre DJ */}
+            <View style={styles.section}>
+                <Pressable
+                    onPress={() => navigation.navigate('Dj')}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.djOpen')}
+                    style={({ pressed }) => [
+                        styles.djCard,
+                        {
+                            backgroundColor: colors.card,
+                            borderColor: colors.border,
+                            marginHorizontal: gutter,
+                            opacity: pressed ? 0.92 : 1,
+                        },
+                    ]}
                 >
-                    adtify
-                </Text>
-                <Text size="3xl" weight="bold" lineHeight="tight">
-                    {t('home.greeting')}
-                </Text>
-                <Text size="sm" color="textSecondary">
-                    {t('home.greetingSubtitle')}
-                </Text>
+                    <View
+                        style={[
+                            styles.djIcon,
+                            { backgroundColor: colors.primarySoft },
+                        ]}
+                    >
+                        <Icon name="sparkles" size="xl" color="primary" />
+                    </View>
+                    <View style={styles.resumeText}>
+                        <Text size="lg" weight="bold" numberOfLines={1}>
+                            {t('home.djTitle')}
+                        </Text>
+                        <Text size="sm" color="textSecondary" numberOfLines={2}>
+                            {t('home.djSubtitle')}
+                        </Text>
+                    </View>
+                    <Icon
+                        name="chevron-right"
+                        size="lg"
+                        color="textSecondary"
+                    />
+                </Pressable>
             </View>
 
+            {/* Raccourcis circulaires */}
             <View style={styles.section}>
-                <SectionHeading
-                    title={t('home.sections.recent')}
-                    actionLabel={t('home.seeAll')}
-                    onAction={openHistory}
-                />
-                <CardRow cards={recent} width={cardWidth} />
+                <SectionHeading title={t('home.shortcutsTitle')} />
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.shortcutsContent}
+                >
+                    <Shortcut
+                        label={t('home.shortcutLiked')}
+                        artwork={firstNonBlank(favorite?.artwork)}
+                        fallbackIcon="heart"
+                        size={shortcutSize}
+                        onPress={() =>
+                            navigation.navigate('PlaylistDetail', {
+                                id: FAVORITE_PLAYLIST_ID,
+                            })
+                        }
+                    />
+                    <Shortcut
+                        label={t('home.shortcutRecentPlaylists')}
+                        artwork={shortcutCoverArtwork}
+                        fallbackIcon="list-music"
+                        size={shortcutSize}
+                        onPress={() =>
+                            navigation.navigate('Library', {
+                                fromTab: true,
+                                filter: 'playlists',
+                            })
+                        }
+                    />
+                    <Shortcut
+                        label={t('home.shortcutAlbums')}
+                        artwork={albumArtwork}
+                        fallbackIcon="disc-3"
+                        size={shortcutSize}
+                        onPress={() =>
+                            navigation.navigate('Library', {
+                                fromTab: true,
+                                filter: 'albums',
+                            })
+                        }
+                    />
+                    <Shortcut
+                        label={t('home.shortcutArtists')}
+                        artwork={artistArtwork}
+                        fallbackIcon="user-round"
+                        size={shortcutSize}
+                        onPress={() =>
+                            navigation.navigate('Library', {
+                                fromTab: true,
+                                filter: 'artists',
+                            })
+                        }
+                    />
+                    <Shortcut
+                        label={t('home.shortcutMixes')}
+                        artwork={shortcutCoverArtwork}
+                        fallbackIcon="audio-lines"
+                        size={shortcutSize}
+                        onPress={() => navigation.navigate('Mixes')}
+                    />
+                </ScrollView>
             </View>
 
+            {/* Vos playlists */}
             <View style={styles.section}>
-                <SectionHeading title={t('home.sections.mix')} />
-                <CardRow cards={mix} width={cardWidth} />
+                <View style={styles.playlistHeading}>
+                    <View style={styles.playlistHeadingText}>
+                        <Text size="xl" weight="bold" numberOfLines={1}>
+                            {t('home.sections.playlists')}
+                        </Text>
+                    </View>
+                    <IconButton
+                        icon="plus"
+                        tone="textSecondary"
+                        accessibilityLabel={t('home.a11y.createPlaylist')}
+                        onPress={createPlaylist}
+                    />
+                    <IconButton
+                        icon="ellipsis-vertical"
+                        tone="textSecondary"
+                        accessibilityLabel={t('common.more')}
+                        onPress={openPlaylistOverflow}
+                    />
+                </View>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.playlistRail}
+                >
+                    <Pressable
+                        onPress={createPlaylist}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('home.createPlaylistA11y')}
+                        style={({ pressed }) => [
+                            styles.playlistCard,
+                            { width: cardWidth, opacity: pressed ? 0.9 : 1 },
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.createTile,
+                                {
+                                    width: cardWidth,
+                                    height: cardWidth,
+                                    backgroundColor: colors.card,
+                                    borderColor: colors.border,
+                                },
+                            ]}
+                        >
+                            <Icon
+                                name="plus"
+                                size="2xl"
+                                color="textSecondary"
+                            />
+                        </View>
+                        <Text
+                            size="md"
+                            weight="bold"
+                            numberOfLines={1}
+                            style={styles.playlistTitle}
+                        >
+                            {t('home.playlists.createPlaylist')}
+                        </Text>
+                    </Pressable>
+                    {playlists.length === 0 ? (
+                        <View
+                            style={[
+                                styles.emptyPlaylists,
+                                {
+                                    width: cardWidth,
+                                    height: cardWidth,
+                                    backgroundColor: colors.card,
+                                    borderColor: colors.border,
+                                },
+                            ]}
+                        >
+                            <Icon
+                                name="list-music"
+                                size="xl"
+                                color="textDisabled"
+                            />
+                            <Text
+                                size="xs"
+                                color="textSecondary"
+                                numberOfLines={2}
+                                style={styles.emptyPlaylistsText}
+                            >
+                                {t('home.playlists.empty')}
+                            </Text>
+                        </View>
+                    ) : (
+                        playlists.map(item => (
+                            <Pressable
+                                key={item.key}
+                                onPress={() =>
+                                    navigation.navigate('PlaylistDetail', {
+                                        id: item.id,
+                                    })
+                                }
+                                accessibilityRole="button"
+                                accessibilityLabel={t('home.openPlaylistA11y', {
+                                    name: item.title,
+                                })}
+                                style={({ pressed }) => [
+                                    styles.playlistCard,
+                                    {
+                                        width: cardWidth,
+                                        opacity: pressed ? 0.9 : 1,
+                                    },
+                                ]}
+                            >
+                                <MediaCover
+                                    source={item.artwork}
+                                    fallbackIcon={item.fallbackIcon}
+                                    size={cardWidth}
+                                    radius={radius.lg}
+                                />
+                                <Text
+                                    size="md"
+                                    weight="bold"
+                                    numberOfLines={1}
+                                    style={styles.playlistTitle}
+                                >
+                                    {item.title}
+                                </Text>
+                                {item.description ? (
+                                    <Text
+                                        size="xs"
+                                        color="textSecondary"
+                                        numberOfLines={1}
+                                    >
+                                        {item.description}
+                                    </Text>
+                                ) : null}
+                                <Text
+                                    size="xs"
+                                    color="textSecondary"
+                                    numberOfLines={1}
+                                >
+                                    {t('media.songCount', {
+                                        count: item.count,
+                                    })}
+                                </Text>
+                            </Pressable>
+                        ))
+                    )}
+                </ScrollView>
             </View>
+
+            {/* Explorer : entrées existantes conservées */}
+            <View style={styles.section}>
+                <SectionHeading title={t('home.exploreTitle')} />
+                <View
+                    style={[styles.exploreGrid, { paddingHorizontal: gutter }]}
+                >
+                    {Platform.OS === 'android' ? (
+                        <ExploreTile
+                            icon="folder-open"
+                            label={t('home.exploreLocal')}
+                            onPress={() => navigation.navigate('LocalMusic')}
+                        />
+                    ) : null}
+                    {isDownloadSupported ? (
+                        <ExploreTile
+                            icon="download"
+                            label={t('home.exploreDownloads')}
+                            onPress={() =>
+                                navigation.navigate('DownloadManager')
+                            }
+                        />
+                    ) : null}
+                    <ExploreTile
+                        icon="trophy"
+                        label={t('home.exploreTopList')}
+                        onPress={() => navigation.navigate('TopList')}
+                    />
+                    <ExploreTile
+                        icon="flame"
+                        label={t('home.exploreRecommend')}
+                        onPress={() =>
+                            navigation.navigate('RecommendPlaylists')
+                        }
+                    />
+                </View>
+            </View>
+
+            {localMusic.length === 0 && albums.length === 0 ? (
+                <View style={styles.footerSpace} />
+            ) : null}
         </View>
+    );
+}
+
+function ExploreTile({
+    icon,
+    label,
+    onPress,
+}: {
+    icon: IconName;
+    label: string;
+    onPress: () => void;
+}) {
+    const colors = useColors();
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            style={({ pressed }) => [
+                styles.exploreTile,
+                {
+                    backgroundColor: colors.card,
+                    borderColor: colors.border,
+                    opacity: pressed ? 0.88 : 1,
+                },
+            ]}
+        >
+            <Icon name={icon} size="md" color="primary" />
+            <Text
+                size="sm"
+                weight="medium"
+                numberOfLines={1}
+                style={styles.flex}
+            >
+                {label}
+            </Text>
+        </Pressable>
     );
 }
 
@@ -312,12 +780,30 @@ const styles = StyleSheet.create({
     root: {
         gap: space.xl,
     },
-    greeting: {
-        paddingHorizontal: layout.screenGutter,
+    flex: {
+        flex: 1,
+        minWidth: 0,
+    },
+    header: {
+        paddingHorizontal: space.sm,
+        paddingTop: space.sm,
+    },
+    headerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
         gap: space.xs,
     },
-    brand: {
-        letterSpacing: 0.4,
+    avatar: {
+        width: 38,
+        height: 38,
+        borderRadius: radius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    greeting: {
+        flex: 1,
+        minWidth: 0,
+        paddingLeft: space.xs,
     },
     section: {
         gap: space.md,
@@ -337,18 +823,117 @@ const styles = StyleSheet.create({
         minHeight: 32,
         justifyContent: 'center',
     },
-    rowScroll: {
-        flexGrow: 0,
+    pressed: {
+        opacity: 0.85,
     },
-    rowContent: {
+    resumeCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        padding: space.md,
+        borderRadius: radius.xl,
+        borderWidth: StyleSheet.hairlineWidth,
+    },
+    resumeText: {
+        flex: 1,
+        minWidth: 0,
+        gap: 3,
+    },
+    resumePlay: {
+        width: 48,
+        height: 48,
+        borderRadius: radius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    resumeEmptyIcon: {
+        width: 76,
+        height: 76,
+        borderRadius: radius.lg,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    djCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        padding: space.lg,
+        borderRadius: radius.xl,
+        borderWidth: StyleSheet.hairlineWidth,
+    },
+    djIcon: {
+        width: 48,
+        height: 48,
+        borderRadius: radius.lg,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    shortcutsContent: {
         paddingHorizontal: layout.screenGutter,
         gap: space.md,
-        paddingBottom: space.xs,
     },
-    card: {
+    shortcut: {
+        alignItems: 'center',
         gap: space.xs,
     },
-    cardTitle: {
+    shortcutLabel: {
+        textAlign: 'center',
+    },
+    playlistHeading: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingLeft: layout.screenGutter,
+        paddingRight: space.sm,
+    },
+    playlistHeadingText: {
+        flex: 1,
+        minWidth: 0,
+    },
+    playlistRail: {
+        paddingHorizontal: layout.screenGutter,
+        gap: space.md,
+    },
+    playlistCard: {
+        gap: 2,
+    },
+    playlistTitle: {
         marginTop: space.xs,
+    },
+    createTile: {
+        borderRadius: radius.lg,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    emptyPlaylists: {
+        borderRadius: radius.lg,
+        borderWidth: StyleSheet.hairlineWidth,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: space.xs,
+        padding: space.md,
+    },
+    emptyPlaylistsText: {
+        textAlign: 'center',
+    },
+    exploreGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: space.sm,
+    },
+    exploreTile: {
+        flexGrow: 1,
+        flexBasis: '46%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.sm,
+        minHeight: 48,
+        paddingHorizontal: space.md,
+        borderRadius: radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
+    },
+    footerSpace: {
+        height: space.md,
     },
 });

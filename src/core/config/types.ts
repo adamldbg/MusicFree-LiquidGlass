@@ -22,6 +22,10 @@ import type { FloatingLyricMode, QualityKey } from '@/types';
 export interface ConfigSchema {
     /** 界面语言；未设 = 跟随 i18n 默认（fr-FR） */
     'app.language': Locale;
+    /** Profil : pseudo local affiché dans l'interface (chaîne vide = nom par défaut) */
+    'profile.nickname': string;
+    /** Lecture : volume de sortie linéaire 0–1, appliqué au moteur audio */
+    'player.volume': number;
     /** 插件订阅源列表（干净数组存储；读时兼容 legacy 双重编码字符串，见 core/plugin getSubscriptions） */
     'plugin.subscribeUrl': { name: string; url: string }[];
     /** 允许旧版本插件覆盖新版本插件（关 = 已装版本更新时拒装）；legacy 冻结键，其原意即此 */
@@ -176,6 +180,8 @@ export interface IConfig {
  * 无合理默认的项（如 plugin.subscribeUrl）不列，读时回 undefined
  */
 export const configDefaults: Partial<ConfigSchema> = {
+    'profile.nickname': '',
+    'player.volume': 1,
     'basic.autoUpdatePlugin': false,
     'basic.notCheckPluginVersion': false,
     'plugin.ignoreAppVersion': false,
@@ -232,6 +238,8 @@ const isUnitInterval = numberInRange(0, 1);
  */
 export const configRules = {
     'app.language': oneOf('fr-FR', 'zh-CN', 'zh-TW', 'en-US'),
+    'profile.nickname': stringMatching(/^[\s\S]{0,40}$/),
+    'player.volume': numberInRange(0, 1),
     'plugin.subscribeUrl': (
         value: unknown,
     ): value is ConfigSchema['plugin.subscribeUrl'] =>

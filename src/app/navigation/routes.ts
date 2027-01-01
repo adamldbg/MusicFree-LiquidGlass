@@ -22,6 +22,10 @@ type RootStackParamList = {
     Home: undefined;
     SearchPage: { fromTab?: boolean } | undefined;
     Library: LibraryParams;
+    Friends: undefined;
+    Dj: undefined;
+    Devices: undefined;
+    Mixes: undefined;
     History: undefined;
     LocalMusic: undefined;
     LocalCollectionDetail: LocalCollectionDetailParams;
@@ -30,7 +34,8 @@ type RootStackParamList = {
     PluginManager: undefined;
     PluginSubscriptions: undefined;
     DownloadManager: undefined;
-    MusicDetail: undefined;
+    /** view : ouvre directement l'onglet paroles (bouton paroles du lecteur) */
+    MusicDetail: { view?: 'cover' | 'lyric' } | undefined;
     MusicComments: MusicCommentsParams;
     PlaylistDetail: PlaylistDetailParams;
     PlaylistEditor: PlaylistEditorParams;

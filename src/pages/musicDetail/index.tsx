@@ -1,3 +1,4 @@
+import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import PagerView, {
@@ -69,11 +70,22 @@ function navLeadingSpacer(width: number) {
  */
 export default function MusicDetailScreen() {
     const layoutClass = useLayoutClass();
-    // 每次进入按配置定初值（是「默认显示」不是「记住上次」）
+    const route =
+        useRoute<
+            RouteProp<
+                { MusicDetail: { view?: NowPlayingMode } | undefined },
+                'MusicDetail'
+            >
+        >();
+    // 每次进入按配置定初值（是「默认显示」不是「记住上次」）；
+    // 路由参数 view（bouton paroles du lecteur）prime sur la préférence.
     // 取快照而非订阅：设置页改动不该把正开着的页面顶回默认屏
     // 状态放在常驻的外层：横竖屏往返会重挂翻页版，用户临时切到的页不该被顶回默认
     const [mode, setMode] = useState<NowPlayingMode>(
-        () => config.get('musicDetail.defaultView') ?? 'cover',
+        () =>
+            route.params?.view ??
+            config.get('musicDetail.defaultView') ??
+            'cover',
     );
     if (layoutClass === 'tabletLandscape') {
         return <NowPlayingWide />;

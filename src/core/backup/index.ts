@@ -211,6 +211,8 @@ const SETTINGS_WHITELIST: readonly Exclude<
     ConfigKey,
     `webdav.${string}` | 'basic.downloadPath'
 >[] = [
+    'profile.nickname',
+    'player.volume',
     'basic.autoUpdatePlugin',
     'basic.notCheckPluginVersion',
     'plugin.ignoreAppVersion',

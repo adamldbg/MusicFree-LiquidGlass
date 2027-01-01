@@ -323,6 +323,42 @@ export function collectionCoverRef(
     return index.byArtist.get(key)?.coverRef;
 }
 
+/**
+ * Date d'ajout la plus récente de chaque collection (albums / artistes) : max des addedAt
+ * des fichiers membres. Sert au tri « Récemment ajoutés » de la bibliothèque.
+ */
+export function collectionAddedAt(
+    library: LocalLibrary,
+    view: 'albums' | 'artists',
+): ReadonlyMap<string, number> {
+    const index = getIndex(library);
+    const out = new Map<string, number>();
+    const latestOf = (paths: readonly string[]): number => {
+        let latest = 0;
+        for (const path of paths) {
+            const added = library.files[path]?.addedAt;
+            if (
+                typeof added === 'number' &&
+                Number.isFinite(added) &&
+                added > latest
+            ) {
+                latest = added;
+            }
+        }
+        return latest;
+    };
+    if (view === 'albums') {
+        for (const [key, group] of index.byAlbum) {
+            out.set(key, latestOf(group.paths));
+        }
+    } else {
+        for (const [artist, group] of index.byArtist) {
+            out.set(artist, latestOf(group.paths));
+        }
+    }
+    return out;
+}
+
 /** 全部曲目按全局排序（按 sortKey 缓存复用） */
 export function sortedMusicList(
     library: LocalLibrary,

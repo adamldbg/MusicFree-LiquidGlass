@@ -1,4 +1,4 @@
-import { StackActions, useNavigation } from '@react-navigation/native';
+import { StackActions } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,10 +8,10 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { borderWidth, layout, space, useColors } from '@/design';
 import { useT } from '@/i18n';
+import { navigationRef } from '@/infra/navigation';
 
+import type { MainTab } from './navigationState';
 import type { IconName } from '@/components/ui/icons.generated';
-
-export type MainTab = 'home' | 'search' | 'library' | 'settings';
 
 interface TabDefinition {
     key: MainTab;
@@ -86,24 +86,20 @@ function TabButton({
 }
 
 /**
- * Barre de navigation basse à 4 onglets (Accueil, Recherche, Bibliothèque,
- * Réglages). Les onglets remplacent l'écran courant dans la pile racine
- * (POP_TO) pour garder une navigation plate et éviter les doublons.
+ * Navigation basse simplifiée (téléphone) : Accueil, Recherche, Bibliothèque, Réglages.
+ * Rendue par la coque globale, au-dessus du lecteur permanent. Les onglets remplacent
+ * l'écran courant dans la pile racine (POP_TO) pour garder une navigation plate.
  */
 export function BottomTabBar({ active }: { active: MainTab }) {
     const colors = useColors();
     const insets = useSafeAreaInsets();
-    const navigation = useNavigation();
 
     const jump = (tab: TabDefinition) => {
-        if (tab.key === active) {
+        if (tab.key === active || !navigationRef.isReady()) {
             return;
         }
-        // Depuis l'accueil (écran imbriqué dans le tiroir), on remonte à la
-        // pile racine pour remplacer l'onglet courant.
-        const root = navigation.getParent() ?? navigation;
         const params = tab.key === 'home' ? undefined : { fromTab: true };
-        root.dispatch(StackActions.popTo(tab.route, params));
+        navigationRef.dispatch(StackActions.popTo(tab.route, params));
     };
 
     return (
@@ -111,7 +107,7 @@ export function BottomTabBar({ active }: { active: MainTab }) {
             style={[
                 styles.root,
                 {
-                    backgroundColor: colors.background,
+                    backgroundColor: colors.surface,
                     borderTopColor: colors.border,
                     paddingBottom: insets.bottom,
                 },
@@ -145,7 +141,7 @@ const styles = StyleSheet.create({
     },
     tab: {
         flex: 1,
-        minHeight: 56,
+        minHeight: 54,
         alignItems: 'center',
         justifyContent: 'center',
         gap: 3,

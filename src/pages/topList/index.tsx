@@ -4,7 +4,6 @@ import { AppBar } from '@/components/layout/AppBar';
 import { Screen } from '@/components/layout/Screen';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
-import { MusicBar } from '@/widgets/MusicBar';
 import { PluginSourcePager } from '@/widgets/PluginSourcePager';
 
 import { TopListSourceView } from './components/TopListSourceView';
@@ -27,7 +26,6 @@ export default function TopListScreen() {
                 methods={TOPLIST_METHODS}
                 renderSource={renderSource}
             />
-            <MusicBar />
         </Screen>
     );
 }

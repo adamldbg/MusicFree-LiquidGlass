@@ -10,7 +10,6 @@ import { useLocalMusicList, useScanStatus } from '@/core/localMusic';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
-import { MusicBar } from '@/widgets/MusicBar';
 
 import { LocalMusicLibrary } from './components/LocalMusicLibrary';
 import { PermissionGate } from './components/PermissionGate';
@@ -167,7 +166,6 @@ export default function LocalMusicScreen() {
                     </View>
                 </>
             )}
-            <MusicBar />
         </Screen>
     );
 }

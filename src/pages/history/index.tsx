@@ -15,7 +15,6 @@ import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { mediaKey } from '@/utils/media';
-import { MusicBar } from '@/widgets/MusicBar';
 import { MusicRow } from '@/widgets/MusicRow';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
 import { showConfirmDialog } from '@/widgets/overlays/ConfirmDialog';
@@ -146,7 +145,6 @@ export default function HistoryScreen() {
                     contentContainerStyle={contentContainerStyle}
                 />
             </PaperPane>
-            <MusicBar />
         </Screen>
     );
 }

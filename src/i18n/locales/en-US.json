@@ -36,18 +36,11 @@
         "hex": "Hex",
         "hue": "Hue",
         "alpha": "Alpha",
-        "a11y": {
-            "preview": "Color preview",
-            "hexValue": "Hex color value"
-        }
+        "a11y": { "preview": "Color preview", "hexValue": "Hex color value" }
     },
-    "colorPickerPanel": {
-        "restoreDefault": "Restore default"
-    },
+    "colorPickerPanel": { "restoreDefault": "Restore default" },
     "mediaList": {
-        "a11y": {
-            "locate": "Scroll to the currently playing song"
-        }
+        "a11y": { "locate": "Scroll to the currently playing song" }
     },
     "media": {
         "playbackRate": "Playback speed",
@@ -88,10 +81,7 @@
         "unknownArtist": "Unknown Artist",
         "unknownAlbum": "Unknown Album",
         "favoritePlaylist": "Favorites",
-        "songCount": {
-            "one": "{count} song",
-            "other": "{count} songs"
-        }
+        "songCount": { "one": "{count} song", "other": "{count} songs" }
     },
     "feedback": {
         "networkError": "Network error",
@@ -164,9 +154,7 @@
             "large": "Large",
             "xlarge": "Extra large"
         },
-        "a11y": {
-            "group": "Lyric font size"
-        }
+        "a11y": { "group": "Lyric font size" }
     },
     "lyricOffsetPanel": {
         "title": "Offset",
@@ -276,11 +264,7 @@
         },
         "locked": "Locked",
         "quickPosition": "Quick position",
-        "position": {
-            "top": "Top",
-            "middle": "Middle",
-            "bottom": "Bottom"
-        },
+        "position": { "top": "Top", "middle": "Middle", "bottom": "Bottom" },
         "positionFine": "Fine tune",
         "fontSize": "Font size",
         "textColor": "Text color",
@@ -347,14 +331,8 @@
         "title": "Sleep timer",
         "subtitle": "Pick a duration; playback stops when it runs out",
         "off": "Off",
-        "minutes": {
-            "one": "{count} minute",
-            "other": "{count} minutes"
-        },
-        "hours": {
-            "one": "{count} hour",
-            "other": "{count} hours"
-        },
+        "minutes": { "one": "{count} minute", "other": "{count} minutes" },
+        "hours": { "one": "{count} hour", "other": "{count} hours" },
         "hoursMinutes": "{hours} h {minutes} min",
         "custom": "Custom…",
         "lastCustom": "Last: {duration}",
@@ -369,9 +347,7 @@
         "customPlaceholder": "Duration in minutes",
         "customInvalid": "Enter a value between {min} and {max} minutes",
         "extendCapped": "Already at the {duration} maximum",
-        "a11y": {
-            "durationGroup": "When to stop playback"
-        }
+        "a11y": { "durationGroup": "When to stop playback" }
     },
     "addToPlaylistPanel": {
         "title": "Add to playlist",
@@ -392,24 +368,17 @@
         "title": "Select category",
         "pinned": "Featured",
         "all": "All",
-        "a11y": {
-            "tag": "Category, {title}"
-        }
+        "a11y": { "tag": "Category, {title}" }
     },
     "musicCollectionDetail": {
         "addToPlaylist": "Add to playlist",
         "batchManage": "Batch manage",
         "emptyTitle": "No songs yet",
-        "a11y": {
-            "star": "Save"
-        }
+        "a11y": { "star": "Save" }
     },
     "playAllBar": {
         "playAll": "Play all",
-        "a11y": {
-            "sort": "Sort songs",
-            "batchManage": "Batch manage songs"
-        }
+        "a11y": { "sort": "Sort songs", "batchManage": "Batch manage songs" }
     },
     "playlistDetail": {
         "createdAt": "Created on {date}",
@@ -531,19 +500,13 @@
             "one": "View {count} reply",
             "other": "View {count} replies"
         },
-        "hideReplies": {
-            "one": "Hide reply",
-            "other": "Hide replies"
-        },
+        "hideReplies": { "one": "Hide reply", "other": "Hide replies" },
         "moreRepliesOmitted": {
             "one": "{count} more reply not shown",
             "other": "{count} more replies not shown"
         },
         "a11y": {
-            "likes": {
-                "one": "{count} like",
-                "other": "{count} likes"
-            },
+            "likes": { "one": "{count} like", "other": "{count} likes" },
             "comment": "Comment by {nickName}",
             "reply": "Reply by {nickName}"
         }
@@ -572,9 +535,7 @@
             "album": "Album: {value}",
             "source": "Source: {value}"
         },
-        "download": {
-            "downloaded": "Downloaded"
-        },
+        "download": { "downloaded": "Downloaded" },
         "removedFromLibrary": "Removed from library",
         "forgotDownload": "Download record removed",
         "fileDeleted": "File deleted",
@@ -594,10 +555,7 @@
             "openSettings": "Open settings",
             "denied": "Write permission is needed to delete files."
         },
-        "a11y": {
-            "unfavorite": "Unfavorite",
-            "copyHint": "Double tap to copy"
-        }
+        "a11y": { "unfavorite": "Unfavorite", "copyHint": "Double tap to copy" }
     },
     "sharePosterPanel": {
         "saveImage": "Save image",
@@ -616,19 +574,12 @@
             "title": "Queue is empty",
             "description": "Songs you add will show up here"
         },
-        "a11y": {
-            "remove": "Remove {title}"
-        }
+        "a11y": { "remove": "Remove {title}" }
     },
     "musicRow": {
-        "a11y": {
-            "more": "More actions: {title}",
-            "downloaded": "Downloaded"
-        }
+        "a11y": { "more": "More actions: {title}", "downloaded": "Downloaded" }
     },
-    "markdown": {
-        "clickToShowImage": "Tap to view image"
-    },
+    "markdown": { "clickToShowImage": "Tap to view image" },
     "search": {
         "prompt": "Search songs, albums, artists, or playlists",
         "history": "Search history",
@@ -644,15 +595,17 @@
             "searchField": "Search field",
             "searchHistory": "Search history {query}",
             "removeSearchHistory": "Remove “{query}” from search history"
-        }
+        },
+        "suggestionsTitle": "Suggestions",
+        "suggestionsHint": "Matches in your library",
+        "suggestionHistory": "Search: {query}",
+        "noSuggestions": "No local suggestions"
     },
     "searchInList": {
         "prompt": "Search songs",
         "promptNamed": "Search in “{name}”",
         "noResults": "No matching songs",
-        "a11y": {
-            "searchField": "Search songs in this list"
-        }
+        "a11y": { "searchField": "Search songs in this list" }
     },
     "errorScreen": {
         "title": "Something went wrong",
@@ -667,10 +620,7 @@
         "title": "Error log",
         "entry": "Error log",
         "empty": "No records",
-        "count": {
-            "one": "{count} record",
-            "other": "{count} records"
-        },
+        "count": { "one": "{count} record", "other": "{count} records" },
         "clear": "Clear",
         "clearTitle": "Clear the error log?",
         "copyOne": "Copy this one",
@@ -728,7 +678,32 @@
             "recommend": "Discover",
             "recommendHint": "Recommended playlists"
         },
-        "recentA11y": "Play {title}"
+        "recentA11y": "Play {title}",
+        "greetingWithName": "Hello, {name}",
+        "resumeTitle": "Keep listening",
+        "resumeHint": "Last played track",
+        "resumeEmptyTitle": "Nothing to resume",
+        "resumeEmptyHint": "Play a track to find it here.",
+        "resumePlay": "Resume {title}",
+        "resumeOpen": "Open player",
+        "djTitle": "Your DJ",
+        "djSubtitle": "Your personal recommendations arrive in the next phase.",
+        "djOpen": "Open Your DJ",
+        "shortcutsTitle": "Quick access",
+        "shortcutLiked": "Liked songs",
+        "shortcutRecentPlaylists": "Recent playlists",
+        "shortcutAlbums": "Albums",
+        "shortcutArtists": "Artists",
+        "shortcutMixes": "Custom mixes",
+        "createPlaylistA11y": "Create a playlist",
+        "openPlaylistA11y": "Open playlist {name}",
+        "exploreTitle": "Explore",
+        "exploreLocal": "Local music",
+        "exploreTopList": "Charts",
+        "exploreRecommend": "Recommended playlists",
+        "exploreDownloads": "Downloads",
+        "friendsA11y": "Open Friends",
+        "settingsA11y": "Open settings"
     },
     "importMedia": {
         "music": "Import track",
@@ -825,9 +800,7 @@
                 "one": "Currently {count} song",
                 "other": "Currently {count} songs"
             },
-            "a11y": {
-                "start": "Start scanning this device for music"
-            }
+            "a11y": { "start": "Start scanning this device for music" }
         },
         "scan": {
             "enumerating": "Getting file list…",
@@ -872,10 +845,7 @@
             }
         },
         "collections": {
-            "albumCount": {
-                "one": "{count} album",
-                "other": "{count} albums"
-            },
+            "albumCount": { "one": "{count} album", "other": "{count} albums" },
             "a11y": {
                 "folder": "Folder {name}",
                 "album": "Album {name} · {artist}",
@@ -917,13 +887,8 @@
             "actions": "Actions"
         },
         "usage": "Usage guide",
-        "alternative": {
-            "label": "Plugin Redirect",
-            "none": "Not set"
-        },
-        "variables": {
-            "label": "Variables"
-        },
+        "alternative": { "label": "Plugin Redirect", "none": "Not set" },
+        "variables": { "label": "Variables" },
         "actions": {
             "checkUpdate": "Check for updates",
             "shareSource": "Share source URL",
@@ -941,9 +906,7 @@
             "title": "Open external link",
             "message": "About to open in your browser:\n{url}\n\nStay safe and beware of phishing sites."
         },
-        "a11y": {
-            "close": "Close usage guide"
-        }
+        "a11y": { "close": "Close usage guide" }
     },
     "appearance": {
         "title": "Appearance",
@@ -990,10 +953,7 @@
             "artist": "Sample artist",
             "playing": "Now playing"
         },
-        "tab": {
-            "background": "Background",
-            "color": "Colors"
-        },
+        "tab": { "background": "Background", "color": "Colors" },
         "background": {
             "select": "Choose image",
             "replace": "Replace image",
@@ -1128,10 +1088,7 @@
             "one": "{count} follower",
             "other": "{count} followers"
         },
-        "worksCount": {
-            "one": "{count} work",
-            "other": "{count} works"
-        },
+        "worksCount": { "one": "{count} work", "other": "{count} works" },
         "empty": {
             "music": "No songs from this artist",
             "album": "No albums from this artist"
@@ -1141,9 +1098,7 @@
         "sourceMissingHint": "The plugin that provides this content was removed or disabled",
         "unsupported": "This source doesn't support artist works",
         "emptyWorks": "This artist has no works yet",
-        "a11y": {
-            "expandDescription": "Expand {name}'s bio"
-        }
+        "a11y": { "expandDescription": "Expand {name}'s bio" }
     },
     "pluginSourcePager": {
         "noSource": "No available source",
@@ -1225,10 +1180,7 @@
             }
         },
         "selecting": {
-            "title": {
-                "one": "{count} selected",
-                "other": "{count} selected"
-            },
+            "title": { "one": "{count} selected", "other": "{count} selected" },
             "confirmUninstall": {
                 "one": "Uninstall {count} plugin?",
                 "other": "Uninstall {count} plugins?"
@@ -1260,9 +1212,7 @@
     },
     "pluginSubscriptions": {
         "title": "Subscriptions",
-        "a11y": {
-            "add": "Add subscription"
-        },
+        "a11y": { "add": "Add subscription" },
         "empty": {
             "title": "No subscriptions yet",
             "description": "Add a subscription to batch-install its plugins",
@@ -1272,12 +1222,8 @@
         "deleteConfirm": "Delete subscription “{name}”?"
     },
     "pluginSubscriptionPanel": {
-        "add": {
-            "title": "Add subscription"
-        },
-        "edit": {
-            "title": "Edit subscription"
-        },
+        "add": { "title": "Add subscription" },
+        "edit": { "title": "Edit subscription" },
         "name": "Name",
         "url": "Subscription URL",
         "invalidUrl": "Enter a valid subscription URL (http or https)",
@@ -1286,9 +1232,7 @@
     "officialAccountPanel": {
         "title": "一只猫头猫",
         "scanHint": "Scan in WeChat to follow",
-        "a11y": {
-            "qr": "一只猫头猫 WeChat official account QR code"
-        }
+        "a11y": { "qr": "一只猫头猫 WeChat official account QR code" }
     },
     "developerWordsPanel": {
         "title": "A word from the developer",
@@ -1300,9 +1244,7 @@
     },
     "redistributionTermsPanel": {
         "title": "Redistribution terms",
-        "a11y": {
-            "linkHint": "Opens in another app"
-        }
+        "a11y": { "linkHint": "Opens in another app" }
     },
     "thirdPartyLicensesPanel": {
         "title": "Third-party licenses",
@@ -1558,9 +1500,7 @@
             "one": "Skipped {count} local song record from another device because its file isn't on this device.",
             "other": "Skipped {count} local song records from other devices because their files aren't on this device."
         },
-        "a11y": {
-            "row": "{section}, {status}, {detail}"
-        }
+        "a11y": { "row": "{section}, {status}, {detail}" }
     },
     "backupExportPanel": {
         "title": "Export backup",
@@ -1619,10 +1559,7 @@
                 "one": "{count} starred playlist",
                 "other": "{count} starred playlists"
             },
-            "plugins": {
-                "one": "{count} plugin",
-                "other": "{count} plugins"
-            },
+            "plugins": { "one": "{count} plugin", "other": "{count} plugins" },
             "subscriptions": {
                 "one": "{count} subscription",
                 "other": "{count} subscriptions"
@@ -1684,9 +1621,7 @@
     },
     "settings": {
         "title": "Settings",
-        "a11y": {
-            "choiceValue": "{label}: {value}"
-        },
+        "a11y": { "choiceValue": "{label}: {value}" },
         "qualityFallback": "When the preferred quality is unavailable",
         "qualityFallbackOption": {
             "asc": "Prefer higher quality",
@@ -1757,10 +1692,7 @@
         "interface": {
             "section": "Interface",
             "defaultView": "Default view on the now playing page",
-            "defaultViewOption": {
-                "cover": "Cover",
-                "lyric": "Lyrics"
-            },
+            "defaultViewOption": { "cover": "Cover", "lyric": "Lyrics" },
             "keepScreenAwake": "Keep the screen on while now playing is open"
         },
         "appWidget": {
@@ -1817,7 +1749,9 @@
             "playlists": "Playlists",
             "albums": "Albums",
             "artists": "Artists",
-            "downloaded": "Downloaded"
+            "downloaded": "Downloaded",
+            "liked": "Liked songs",
+            "history": "History"
         },
         "types": {
             "playlist": "Playlist",
@@ -1834,13 +1768,98 @@
             "artistsTitle": "No artists yet",
             "artistsDescription": "Scan your local music to show your artists.",
             "downloadedTitle": "No downloads yet",
-            "downloadedDescription": "Downloaded tracks will appear here."
-        }
+            "downloadedDescription": "Downloaded tracks will appear here.",
+            "likedTitle": "No liked songs",
+            "likedDescription": "Tap the heart on a track to find it here."
+        },
+        "sort": {
+            "label": "Sort",
+            "recent": "Recently added",
+            "alpha": "Alphabetical",
+            "creator": "Creator",
+            "lastPlayed": "Last played"
+        },
+        "a11y": {
+            "sortBy": "Sort by {label}",
+            "openDownloads": "Open downloads",
+            "openHistory": "Open history"
+        },
+        "creatorYou": "You"
     },
     "nav": {
         "home": "Home",
         "search": "Search",
         "library": "Library",
-        "settings": "Settings"
+        "settings": "Settings",
+        "friends": "Friends",
+        "dj": "Your DJ"
+    },
+    "profile": {
+        "defaultName": "Listener",
+        "editTitle": "Your profile",
+        "editMessage": "Choose the nickname shown in Adtify. It stays on this device.",
+        "nicknamePlaceholder": "Nickname",
+        "saved": "Nickname saved",
+        "a11yOpen": "Edit nickname",
+        "a11yProfile": "Profile of {name}"
+    },
+    "sidebar": {
+        "yourPlaylists": "Your playlists",
+        "noPlaylists": "No playlists yet",
+        "createPlaylist": "Create a playlist",
+        "playlistTools": "Actions for {name}",
+        "settings": "Settings",
+        "tools": "More",
+        "profileA11y": "Profile: {name}",
+        "navA11y": "Main navigation"
+    },
+    "playerBar": {
+        "progressA11y": "Playback position",
+        "openPlayer": "Open player",
+        "play": "Play",
+        "pause": "Pause",
+        "previous": "Previous track",
+        "next": "Next track",
+        "shuffle": "Shuffle",
+        "shuffleOn": "Shuffle on",
+        "repeatQueue": "Repeat queue",
+        "repeatSingle": "Repeat track",
+        "lyrics": "Lyrics",
+        "audioSettings": "Audio settings",
+        "devices": "Playback devices",
+        "volume": "Volume",
+        "volumeValue": "Volume {percent}%",
+        "current": "{title} — {artist}"
+    },
+    "dj": {
+        "title": "Your DJ",
+        "emptyTitle": "Recommendations arrive in the next phase",
+        "body": "Your DJ will analyse your listening to build custom mixes. This phase is not delivered yet: no recommendation is generated for now.",
+        "resume": "Keep listening",
+        "openLiked": "Open my liked songs"
+    },
+    "friends": {
+        "title": "Friends",
+        "emptyTitle": "Sharing with friends comes later",
+        "body": "This first phase installs the new interface. Friends and sharing will be added in a later phase."
+    },
+    "devices": {
+        "title": "Playback devices",
+        "thisDevice": "This device",
+        "thisDeviceActive": "Playing music here",
+        "noMusic": "Nothing playing",
+        "otherTitle": "No other device",
+        "otherBody": "Connecting to other devices (phone, computer, speaker) arrives in phase 12."
+    },
+    "mixes": {
+        "title": "Custom mixes",
+        "subtitle": "Queues built from your real library.",
+        "liked": "Mix Liked songs",
+        "recent": "Mix Recent",
+        "local": "Mix Local",
+        "downloads": "Mix Downloads",
+        "playA11y": "Play {name}",
+        "emptyTitle": "No mix available",
+        "emptyDescription": "Add tracks to your library to create mixes."
     }
 }

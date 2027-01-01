@@ -52,6 +52,16 @@ export class AudioEffect implements IAudioEffect {
     }
 
     async #runSetup(): Promise<void> {
+        // Volume persisté : réappliqué au moteur même si l'égaliseur n'est pas disponible
+        const storedVolume = this.#config.get('player.volume') ?? 1;
+        const initialVolume = Number.isFinite(storedVolume)
+            ? Math.min(1, Math.max(0, storedVolume))
+            : 1;
+        try {
+            await audioEngine.setVolume(initialVolume);
+        } catch {
+            // moteur pas encore prêt ou plateforme sans volume : le réglage reste persisté
+        }
         const bands = await this.#getBands();
         if (bands.length === 0) {
             return; // 设备无均衡器：available 保持 false，入口隐藏
@@ -243,6 +253,14 @@ export class AudioEffect implements IAudioEffect {
             this.#presetUnsynced = true;
             return false;
         }
+    }
+
+    async setVolume(volume: number): Promise<void> {
+        const clamped = Number.isFinite(volume)
+            ? Math.min(1, Math.max(0, volume))
+            : 1;
+        this.#config.set('player.volume', clamped);
+        await audioEngine.setVolume(clamped);
     }
 
     // —— 同步提交助手（atom 镜像 + config 落库）——

@@ -35,6 +35,8 @@ export interface IAudioEffect {
     applyEqualizerCustom(): Promise<void>;
     /** 重置所有频段增益为 0（转自定义；开关状态不变） */
     resetEqualizer(): Promise<void>;
+    /** Réglage du volume de sortie (0–1), appliqué au moteur audio et persisté */
+    setVolume(volume: number): Promise<void>;
 }
 
 /** 构造注入依赖 */

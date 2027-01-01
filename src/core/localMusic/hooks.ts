@@ -12,6 +12,7 @@ import { getOrCreateMMKV } from '@/infra/storage';
 import { safeParse } from '@/utils/json';
 
 import {
+    collectionAddedAt,
     deriveCollections,
     sortedCollectionMusic,
     sortedMusicList,
@@ -88,6 +89,18 @@ export function useLocalCollections<V extends LocalCollectionView>(
                       view,
                   ) as readonly LocalCollectionByView[V][])
                 : EMPTY,
+        [library, view],
+    );
+}
+
+/** Date d'ajout la plus récente par collection (albums / artistes) ; map vide si pas de snapshot */
+const EMPTY_ADDED_AT: ReadonlyMap<string, number> = new Map();
+export function useLocalCollectionAddedAt(
+    view: 'albums' | 'artists',
+): ReadonlyMap<string, number> {
+    const library = useLazyLibrary();
+    return useMemo(
+        () => (library ? collectionAddedAt(library, view) : EMPTY_ADDED_AT),
         [library, view],
     );
 }

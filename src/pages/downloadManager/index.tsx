@@ -10,7 +10,6 @@ import { useDownloadedCount, useDownloadSummary } from '@/core/download';
 import { useHasCurrentMusic } from '@/core/player';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
-import { MusicBar } from '@/widgets/MusicBar';
 
 import { showDownloadOverflowMenu } from './actions';
 import { ActiveDownloadPane } from './components/ActiveDownloadPane';
@@ -125,7 +124,6 @@ export default function DownloadManagerScreen() {
                     />
                 )}
             </PaperPane>
-            <MusicBar />
         </Screen>
     );
 }

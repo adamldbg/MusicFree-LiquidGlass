@@ -1638,6 +1638,7 @@ export function providePlaylist(instance: IPlaylist): void {
 }
 
 export {
+    useFavoriteMusic,
     useIsFavorite,
     useIsPlaylistStarred,
     useLoadedPlaylistDetail,
@@ -1645,6 +1646,7 @@ export {
     usePlaylistStatus,
     useStarredPlaylists,
 } from './hooks';
+export { markPlaylistOpened, usePlaylistActivity } from './activity';
 export {
     FAVORITE_PLAYLIST_ID,
     LOCAL_PLAYLIST_DESCRIPTION_MAX_LENGTH,

@@ -1,7 +1,6 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { Screen } from '@/components/layout/Screen';
-import { MusicBar } from '@/widgets/MusicBar';
 import { MusicCollectionDetail } from '@/widgets/musicCollectionDetail/MusicCollectionDetail';
 
 import { useLocalCollectionSource } from './hooks/useLocalCollectionSource';
@@ -34,7 +33,6 @@ export default function LocalCollectionDetailScreen() {
     return (
         <Screen edges={[]} statusBar={false}>
             <MusicCollectionDetail source={source} />
-            <MusicBar />
         </Screen>
     );
 }
