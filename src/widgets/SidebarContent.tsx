@@ -344,10 +344,7 @@ export function SidebarContent({
                             compact
                             tone="textSecondary"
                             accessibilityLabel={t('home.createPlaylistA11y')}
-                            onPress={() => {
-                                onBeforeNavigate?.();
-                                createPlaylist();
-                            }}
+                            onPress={createPlaylist}
                         />
                     </View>
                     {userPlaylists.length === 0 ? (
@@ -364,10 +361,7 @@ export function SidebarContent({
                                 key={item.id}
                                 item={item}
                                 onOpen={() => openPlaylist(item)}
-                                onMenu={() => {
-                                    onBeforeNavigate?.();
-                                    openPlaylistMenu(item);
-                                }}
+                                onMenu={() => openPlaylistMenu(item)}
                             />
                         ))
                     )}
