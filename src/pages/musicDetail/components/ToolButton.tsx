@@ -28,6 +28,8 @@ interface ToolButtonProps {
     accentColor?: 'coverAccent' | 'success';
     /** 前置条件未满足时置灰禁点（如无译文时的翻译） */
     disabled?: boolean;
+    /** Libellé sur une seule ligne (réduit la police si besoin) pour les mots longs */
+    singleLine?: boolean;
     /** 开关型工具的当前开启态：给了才按 togglebutton + checked 语义读屏（如翻译） */
     selected?: boolean;
     accessibilityLabel: string;
@@ -42,6 +44,7 @@ export function ToolButton({
     accentColor = 'coverAccent',
     disabled = false,
     selected,
+    singleLine = false,
     accessibilityLabel,
 }: ToolButtonProps) {
     const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(
@@ -78,7 +81,7 @@ export function ToolButton({
                 <Text
                     size="xs"
                     color={showAccent ? accentColor : 'coverTextSecondary'}
-                    numberOfLines={2}
+                    numberOfLines={singleLine ? 1 : 2}
                     adjustsFontSizeToFit
                     minimumFontScale={0.82}
                     style={styles.label}

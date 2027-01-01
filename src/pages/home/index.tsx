@@ -206,6 +206,6 @@ const styles = StyleSheet.create({
     },
     empty: {
         flex: 0,
-        paddingVertical: space['3xl'],
+        paddingVertical: space.md,
     },
 });

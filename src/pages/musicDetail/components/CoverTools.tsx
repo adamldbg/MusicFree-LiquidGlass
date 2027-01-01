@@ -73,71 +73,72 @@ export const CoverTools = memo(function CoverToolsBase() {
     return (
         <GlassSurface style={styles.glass}>
             <View style={styles.row}>
-            <ToolButton
-                icon={isFavorited ? 'heart-filled' : 'heart'}
-                label={t('musicDetail.tools.favorite')}
-                accent={isFavorited}
-                selected={isFavorited}
-                accessibilityLabel={t('musicDetail.tools.favorite')}
-                onPress={toggleFavorite}
-            />
-            <ToolButton
-                icon={downloaded ? 'circle-check' : 'cloud-download'}
-                label={
-                    downloaded
-                        ? t('musicDetail.tools.downloaded')
-                        : t('common.download')
-                }
-                disabled={!canDownload}
-                accessibilityLabel={
-                    downloaded
-                        ? t('musicDetail.tools.downloaded')
-                        : t('common.download')
-                }
-                onPress={startDownload}
-            />
-            <ToolButton
-                icon="message-circle"
-                label={t('musicDetail.tools.comment')}
-                accessibilityLabel={t('musicDetail.tools.comment')}
-                disabled={!supportsComment}
-                onPress={viewComments}
-            />
-            <ToolButton
-                icon="audio-lines"
-                label={qualityLabel}
-                accent={quality !== 'standard'}
-                // 本地来源的歌直接放盘上那份文件，没有音质档可选
-                disabled={isLocal}
-                accessibilityLabel={t('musicDetail.a11y.quality', {
-                    value: qualityLabel,
-                })}
-                onPress={openQualityPicker}
-            />
-            {eqAvailable ? (
                 <ToolButton
-                    icon="sliders-vertical"
-                    label={t('equalizerPanel.title')}
-                    accessibilityLabel={t('equalizerPanel.title')}
-                    onPress={() => showEqualizerPanel()}
+                    icon={isFavorited ? 'heart-filled' : 'heart'}
+                    label={t('musicDetail.tools.favorite')}
+                    accent={isFavorited}
+                    selected={isFavorited}
+                    accessibilityLabel={t('musicDetail.tools.favorite')}
+                    onPress={toggleFavorite}
                 />
-            ) : (
                 <ToolButton
-                    icon="gauge"
-                    label={rateLabel}
-                    accent={rate !== 1}
-                    accessibilityLabel={t('musicDetail.a11y.playbackRate', {
-                        value: rateLabel,
+                    icon={downloaded ? 'circle-check' : 'cloud-download'}
+                    label={
+                        downloaded
+                            ? t('musicDetail.tools.downloaded')
+                            : t('common.download')
+                    }
+                    disabled={!canDownload}
+                    singleLine
+                    accessibilityLabel={
+                        downloaded
+                            ? t('musicDetail.tools.downloaded')
+                            : t('common.download')
+                    }
+                    onPress={startDownload}
+                />
+                <ToolButton
+                    icon="message-circle"
+                    label={t('musicDetail.tools.comment')}
+                    accessibilityLabel={t('musicDetail.tools.comment')}
+                    disabled={!supportsComment}
+                    onPress={viewComments}
+                />
+                <ToolButton
+                    icon="audio-lines"
+                    label={qualityLabel}
+                    accent={quality !== 'standard'}
+                    // 本地来源的歌直接放盘上那份文件，没有音质档可选
+                    disabled={isLocal}
+                    accessibilityLabel={t('musicDetail.a11y.quality', {
+                        value: qualityLabel,
                     })}
-                    onPress={() => showPlaybackRatePicker(rate)}
+                    onPress={openQualityPicker}
                 />
-            )}
-            <ToolButton
-                icon="ellipsis-vertical"
-                label={t('common.more')}
-                accessibilityLabel={t('common.more')}
-                onPress={openMore}
-            />
+                {eqAvailable ? (
+                    <ToolButton
+                        icon="sliders-vertical"
+                        label={t('equalizerPanel.title')}
+                        accessibilityLabel={t('equalizerPanel.title')}
+                        onPress={() => showEqualizerPanel()}
+                    />
+                ) : (
+                    <ToolButton
+                        icon="gauge"
+                        label={rateLabel}
+                        accent={rate !== 1}
+                        accessibilityLabel={t('musicDetail.a11y.playbackRate', {
+                            value: rateLabel,
+                        })}
+                        onPress={() => showPlaybackRatePicker(rate)}
+                    />
+                )}
+                <ToolButton
+                    icon="ellipsis-vertical"
+                    label={t('common.more')}
+                    accessibilityLabel={t('common.more')}
+                    onPress={openMore}
+                />
             </View>
         </GlassSurface>
     );
