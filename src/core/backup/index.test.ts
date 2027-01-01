@@ -5,6 +5,7 @@ import { createTextFileWriter } from '@/infra/fileWriter';
 import { saveToDownloads } from '@/infra/sharedStorage';
 import { TimeoutError } from '@/infra/timer';
 import { createWebdavStore, WebdavRequestError } from '@/infra/webdav';
+import { GLASS_PRESETS } from '@/utils/glassPresets';
 
 import {
     classifyRestoreResult,
@@ -27,6 +28,19 @@ import type { PluginsRestoreResult } from '@/core/plugin';
 import type { TextFileWriter } from '@/infra/fileWriter';
 
 // —— 依赖 mock：Backup 只直接 import 这三处（端口经构造注入，用 fake）——
+jest.mock('@/infra/storage', () => ({
+    getObject: () => undefined,
+    getOrCreateMMKV: () => ({
+        getString: () => undefined,
+        getNumber: () => 0,
+        set: () => undefined,
+        remove: () => undefined,
+        addOnValueChangedListener: () => ({ remove: () => undefined }),
+    }),
+    getStoreVersion: () => 1,
+    setObject: () => true,
+    setStoreVersion: () => undefined,
+}));
 jest.mock('@/infra/device', () => ({ os: 'android', appVersion: '1.2.3' }));
 jest.mock('@/infra/installationId', () => ({
     getInstallationId: () => 'install-xyz',
@@ -157,6 +171,8 @@ const snapshotMediaMeta = jest.fn();
 const configGet = jest.fn();
 const configGetStored = jest.fn();
 const configIsValid = jest.fn();
+const snapshotLiquidGlass = jest.fn();
+const restoreLiquidGlass = jest.fn();
 
 // 类型化 fake：satisfies BackupDeps 锁住端口契约（未用到的 restore/set/subscribe 也须在场）
 const deps = {
@@ -186,6 +202,10 @@ const deps = {
             key: K,
             value: unknown,
         ): value is ConfigSchema[K] => configIsValid(key, value) as boolean,
+    },
+    liquidGlass: {
+        snapshotLiquidGlass,
+        restoreLiquidGlass,
     },
 } satisfies BackupDeps;
 
@@ -221,6 +241,17 @@ beforeEach(() => {
     configGet.mockReturnValue(undefined);
     configIsValid.mockReturnValue(true);
     configGetStored.mockReturnValue(undefined);
+    snapshotLiquidGlass.mockReturnValue({
+        settings: {},
+        selection: { kind: 'custom-settings' },
+        customThemes: [],
+    });
+    restoreLiquidGlass.mockReturnValue({
+        settingsApplied: true,
+        themesAdded: 0,
+        themesSkipped: 0,
+        themesRemoved: 0,
+    });
 });
 
 describe('createBackup', () => {
@@ -3392,6 +3423,7 @@ describe('classifyRestoreResult', () => {
         plugins: plugins(),
         mediaMeta: absent,
         settings: absent,
+        liquidGlass: absent,
         localMediaIgnored: 0,
         ...over,
     });
@@ -3454,5 +3486,265 @@ describe('classifyRestoreResult', () => {
         expect(classifyRestoreResult(make({ localMediaIgnored: 4 }))).toBe(
             'clean',
         );
+    });
+});
+
+describe('section Liquid Glass (sauvegarde et restauration)', () => {
+    const transfer = {
+        settings: { ...GLASS_PRESETS.liquidDark.settings },
+        selection: { kind: 'preset' as const, id: 'liquidNeon' as const },
+        customThemes: [
+            {
+                id: 'theme-1',
+                name: 'Mon thème',
+                settings: { ...GLASS_PRESETS.liquidDark.settings },
+                createdAt: 10,
+                updatedAt: 20,
+            },
+        ],
+    };
+
+    it('exporte la section quand elle est sélectionnée et respecte la sélection', async () => {
+        snapshotLiquidGlass.mockReturnValue(transfer);
+
+        const env = await makeBackup().createBackup(['liquidGlass']);
+
+        expect(env.sections.liquidGlass).toEqual(transfer);
+        expect(env.sections.musicSheets).toBeUndefined();
+        expect(snapshotLiquidGlass).toHaveBeenCalledTimes(1);
+        expect(snapshotLocalPlaylists).not.toHaveBeenCalled();
+    });
+
+    it('ne lit pas Liquid Glass quand la section n’est pas sélectionnée', async () => {
+        const env = await makeBackup().createBackup(['settings']);
+        expect(env.sections.liquidGlass).toBeUndefined();
+        expect(snapshotLiquidGlass).not.toHaveBeenCalled();
+    });
+
+    it('parse et normalise la section (bornes, thèmes invalides, doublons, sélection)', () => {
+        const parsed = makeBackup().parseBackup(
+            JSON.stringify({
+                format: 'musicfree-backup',
+                version: 2,
+                sections: {
+                    liquidGlass: {
+                        settings: {
+                            transparency: 999,
+                            blur: -4,
+                            glassColor: 'blue',
+                        },
+                        selection: { kind: 'custom', id: 'absent' },
+                        customThemes: [
+                            null,
+                            { id: '', name: 'Sans id', settings: {} },
+                            {
+                                id: 't1',
+                                name: '  Valide  ',
+                                settings: { transparency: 10 },
+                                createdAt: 5,
+                            },
+                            { id: 't1', name: 'Doublon', settings: {} },
+                            { id: 't2', name: '   ', settings: {} },
+                        ],
+                    },
+                },
+            }),
+        );
+        expect(parsed.ok).toBe(true);
+        if (!parsed.ok) {
+            return;
+        }
+        const lg = parsed.sections.liquidGlass!;
+        expect(lg.settings.transparency).toBe(100);
+        expect(lg.settings.blur).toBe(0);
+        expect(lg.settings.glassColor).toBe('blue');
+        expect(lg.customThemes).toHaveLength(1);
+        expect(lg.customThemes[0]).toMatchObject({
+            id: 't1',
+            name: 'Valide',
+            createdAt: 5,
+            updatedAt: 5,
+        });
+        // Sélection orpheline → réglages personnalisés
+        expect(lg.selection).toEqual({ kind: 'custom-settings' });
+    });
+
+    it('déduit la sélection preset et conserve une sélection custom valide', () => {
+        const withPreset = makeBackup().parseBackup(
+            JSON.stringify({
+                format: 'musicfree-backup',
+                version: 2,
+                sections: {
+                    liquidGlass: {
+                        settings: { ...{} },
+                        selection: { kind: 'preset', id: 'liquidNeon' },
+                        customThemes: [],
+                    },
+                },
+            }),
+        );
+        expect(withPreset.ok).toBe(true);
+        if (withPreset.ok) {
+            expect(withPreset.sections.liquidGlass?.selection).toEqual({
+                kind: 'preset',
+                id: 'liquidNeon',
+            });
+        }
+        const withCustom = makeBackup().parseBackup(
+            JSON.stringify({
+                format: 'musicfree-backup',
+                version: 2,
+                sections: {
+                    liquidGlass: {
+                        settings: { transparency: 42 },
+                        selection: { kind: 'custom', id: 'c1' },
+                        customThemes: [
+                            {
+                                id: 'c1',
+                                name: 'Perso',
+                                settings: { transparency: 42 },
+                            },
+                        ],
+                    },
+                },
+            }),
+        );
+        expect(withCustom.ok).toBe(true);
+        if (withCustom.ok) {
+            expect(withCustom.sections.liquidGlass?.selection).toEqual({
+                kind: 'custom',
+                id: 'c1',
+            });
+            expect(withCustom.sections.liquidGlass?.customThemes).toHaveLength(
+                1,
+            );
+        }
+    });
+
+    it('sérialise la section dans le fichier de sauvegarde', async () => {
+        const fake = fakeWriter();
+        mockCreateTextFileWriter.mockReturnValue(fake.writer);
+        snapshotLiquidGlass.mockReturnValue(transfer);
+
+        await makeBackup().createBackupFile(['liquidGlass']);
+
+        expect(JSON.parse(fake.text()).sections.liquidGlass).toEqual(transfer);
+    });
+
+    it('restaure la section en append et overwrite et relaie le mode au port', async () => {
+        const portCounts = {
+            settingsApplied: true,
+            themesAdded: 2,
+            themesSkipped: 0,
+            themesRemoved: 1,
+        };
+        restoreLiquidGlass.mockReturnValue(portCounts);
+        const parsed = makeBackup().parseBackup(
+            JSON.stringify({
+                format: 'musicfree-backup',
+                version: 2,
+                sections: { liquidGlass: transfer },
+            }),
+        );
+        if (!parsed.ok) {
+            throw new Error('parse failed');
+        }
+
+        const appended = await makeBackup().restoreBackup(parsed, {
+            mode: 'append',
+            selection: ['liquidGlass'],
+        });
+        expect(restoreLiquidGlass).toHaveBeenLastCalledWith(transfer, 'append');
+        expect(appended.liquidGlass).toEqual({
+            status: 'ok',
+            counts: portCounts,
+        });
+        // Les autres sections non sélectionnées restent no-op
+        expect(appended.musicSheets).toEqual({
+            status: 'skipped',
+            reason: 'notSelected',
+        });
+
+        const overwritten = await makeBackup().restoreBackup(parsed, {
+            mode: 'overwrite',
+            selection: ['liquidGlass'],
+        });
+        expect(restoreLiquidGlass).toHaveBeenLastCalledWith(
+            transfer,
+            'overwrite',
+        );
+        expect(overwritten.liquidGlass).toEqual({
+            status: 'ok',
+            counts: portCounts,
+        });
+    });
+
+    it('section absente → no-op, port non appelé', async () => {
+        const parsed = makeBackup().parseBackup(
+            JSON.stringify({
+                format: 'musicfree-backup',
+                version: 2,
+                sections: { settings: { values: {} } },
+            }),
+        );
+        if (!parsed.ok) {
+            throw new Error('parse failed');
+        }
+        const result = await makeBackup().restoreBackup(parsed, {
+            mode: 'append',
+            selection: ['liquidGlass'],
+        });
+        expect(result.liquidGlass).toEqual({
+            status: 'skipped',
+            reason: 'absent',
+        });
+        expect(restoreLiquidGlass).not.toHaveBeenCalled();
+    });
+
+    it('échec du port → outcome failed et classement partial', async () => {
+        restoreLiquidGlass.mockImplementation(() => {
+            throw new Error('storage');
+        });
+        const parsed = makeBackup().parseBackup(
+            JSON.stringify({
+                format: 'musicfree-backup',
+                version: 2,
+                origin: {
+                    platform: 'android',
+                    appVersion: '1.4.0',
+                    installationId: 'install-xyz',
+                },
+                sections: {
+                    settings: { values: {} },
+                    liquidGlass: transfer,
+                },
+            }),
+        );
+        if (!parsed.ok) {
+            throw new Error('parse failed');
+        }
+        const result = await makeBackup().restoreBackup(parsed, {
+            mode: 'append',
+            selection: ['settings', 'liquidGlass'],
+        });
+        expect(result.liquidGlass).toEqual({
+            status: 'failed',
+            message: 'storage',
+        });
+        expect(classifyRestoreResult(result)).toBe('partial');
+    });
+
+    it('les sauvegardes v1.4.0 sans section liquidGlass restent lisibles', () => {
+        const parsed = makeBackup().parseBackup(
+            JSON.stringify({
+                format: 'musicfree-backup',
+                version: 2,
+                sections: { settings: { values: { 'profile.nickname': 'A' } } },
+            }),
+        );
+        expect(parsed.ok).toBe(true);
+        if (parsed.ok) {
+            expect(parsed.sections.liquidGlass).toBeUndefined();
+        }
     });
 });

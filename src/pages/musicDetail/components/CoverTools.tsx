@@ -78,6 +78,7 @@ export const CoverTools = memo(function CoverToolsBase() {
                     label={t('musicDetail.tools.favorite')}
                     accent={isFavorited}
                     selected={isFavorited}
+                    pulseKey={isFavorited}
                     accessibilityLabel={t('musicDetail.tools.favorite')}
                     onPress={toggleFavorite}
                 />

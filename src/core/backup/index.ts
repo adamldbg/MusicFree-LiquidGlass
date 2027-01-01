@@ -19,6 +19,7 @@ import { looksLikeHttpUrl } from '@/utils/url';
 import { parseBackupText } from './parse';
 import {
     gateLocalMedia,
+    restoreLiquidGlassSection,
     restoreMediaMetaSection,
     restoreMusicSheetsSection,
     restorePluginsSection,
@@ -254,6 +255,7 @@ const ALL_SECTIONS: readonly BackupSectionName[] = [
     'plugins',
     'mediaMeta',
     'settings',
+    'liquidGlass',
 ];
 
 /** 未选中段的结局；每次返回独立对象，避免结果里多个字段共享同一引用 */
@@ -270,12 +272,14 @@ export class Backup implements IBackup {
     readonly #pluginManager: BackupDeps['pluginManager'];
     readonly #mediaMeta: BackupDeps['mediaMeta'];
     readonly #config: BackupDeps['config'];
+    readonly #liquidGlass: BackupDeps['liquidGlass'];
 
     constructor(deps: BackupDeps) {
         this.#playlist = deps.playlist;
         this.#pluginManager = deps.pluginManager;
         this.#mediaMeta = deps.mediaMeta;
         this.#config = deps.config;
+        this.#liquidGlass = deps.liquidGlass;
     }
 
     async createBackup(
@@ -314,6 +318,9 @@ export class Backup implements IBackup {
         }
         if (want.has('settings')) {
             sections.settings = { values: this.#snapshotSettings() };
+        }
+        if (want.has('liquidGlass')) {
+            sections.liquidGlass = this.#liquidGlass.snapshotLiquidGlass();
         }
 
         return {
@@ -709,6 +716,13 @@ export class Backup implements IBackup {
                       this.#config,
                       parsed.sections.settings,
                       SETTINGS_WHITELIST,
+                  )
+                : notSelectedOutcome(),
+            liquidGlass: want.has('liquidGlass')
+                ? restoreLiquidGlassSection(
+                      this.#liquidGlass,
+                      parsed.sections.liquidGlass,
+                      options.mode,
                   )
                 : notSelectedOutcome(),
             localMediaIgnored,

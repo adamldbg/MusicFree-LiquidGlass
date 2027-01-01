@@ -8,14 +8,21 @@
  * 这里只负责把它们排成一列，不复制任何业务逻辑，也不许比竖屏少给动作
  */
 import { useNavigation } from '@react-navigation/native';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withSequence,
+    withTiming,
+} from 'react-native-reanimated';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { config, useConfig } from '@/core/config';
 import { useLyric } from '@/core/lyric';
 import { player } from '@/core/player';
-import { space } from '@/design';
+import { budgetDuration, space } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useT } from '@/i18n';
 import { os } from '@/infra/device';
 import { stash } from '@/infra/stash';
@@ -66,6 +73,25 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
         supportsComment,
     } = useNowPlayingSongTools();
     const { hasTranslation, timed } = useLyric();
+    const budget = useMotionBudget();
+    const heartPulse = useSharedValue(1);
+    const firstHeart = useRef(true);
+    useEffect(() => {
+        if (firstHeart.current) {
+            firstHeart.current = false;
+            return;
+        }
+        if (!budget.micro) {
+            return;
+        }
+        heartPulse.value = withSequence(
+            withTiming(1.32, { duration: budgetDuration(110, budget, 40) }),
+            withTiming(1, { duration: budgetDuration(180, budget, 60) }),
+        );
+    }, [isFavorited, budget, heartPulse]);
+    const heartStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: heartPulse.value }],
+    }));
     const showTranslation = useConfig('lyric.showTranslation') ?? false;
     const { enabled: floatingLyricEnabled, toggle: toggleFloatingLyric } =
         useFloatingLyricToggle();
@@ -224,13 +250,15 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
     return (
         <View style={styles.row}>
             {/* checked 才有 toggle 语义：读屏据此报「已选中」，与竖屏工具行口径一致 */}
-            <IconButton
-                icon={isFavorited ? 'heart-filled' : 'heart'}
-                tone={isFavorited ? 'coverAccent' : 'coverText'}
-                checked={isFavorited}
-                accessibilityLabel={t('musicDetail.tools.favorite')}
-                onPress={toggleFavorite}
-            />
+            <Animated.View style={heartStyle}>
+                <IconButton
+                    icon={isFavorited ? 'heart-filled' : 'heart'}
+                    tone={isFavorited ? 'coverAccent' : 'coverText'}
+                    checked={isFavorited}
+                    accessibilityLabel={t('musicDetail.tools.favorite')}
+                    onPress={toggleFavorite}
+                />
+            </Animated.View>
             {/* 不加 edgeAlign：顶栏容器已按贴边图标收过内距，两处补偿会叠成 8dp 越界 */}
             <IconButton
                 icon="ellipsis-vertical"

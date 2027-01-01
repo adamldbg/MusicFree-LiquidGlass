@@ -47,6 +47,11 @@ const SECTIONS: readonly {
     { section: 'plugins', labelKey: 'backupContentPanel.section.plugins' },
     { section: 'mediaMeta', labelKey: 'backupContentPanel.section.mediaMeta' },
     { section: 'settings', labelKey: 'backupContentPanel.section.settings' },
+    {
+        section: 'liquidGlass',
+        labelKey: 'backupContentPanel.section.liquidGlass',
+        descriptionKey: 'backupContentPanel.section.liquidGlassHint',
+    },
 ];
 
 function BackupContentPanelView({

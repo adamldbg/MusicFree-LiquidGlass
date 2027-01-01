@@ -3,6 +3,7 @@
  * 同步装配与主题恢复在首次渲染前完成；异步 setup 不阻塞首屏，插件列表由 pluginsAtom 反应式更新
  */
 import { showToast } from '@/components/overlay';
+import { accounts } from '@/core/accounts';
 import { appWidget } from '@/core/appWidget';
 import { audioEffect } from '@/core/audioEffect';
 import { download } from '@/core/download';
@@ -49,6 +50,8 @@ export async function bootstrap(): Promise<void> {
     activateTheme();
     activateLiquidGlass();
     captureDeepLinks();
+    // Comptes : charge les jetons sécurisés / le retour OAuth sans bloquer le premier rendu
+    accounts.setup().catch(() => undefined);
     // 定时关闭：只注册内存订阅（不依赖 player.setup），故紧跟装配——
     // 首个 await 后用户已可能触发定时，此时订阅必须已建立，否则等待态无人收口
     sleepTimer.setup();

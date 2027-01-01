@@ -48,6 +48,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         return navigationRef.addListener('state', sync);
     }, []);
 
+    // L'accueil de bienvenue est plein écran : ni lecteur permanent ni barre d'onglets.
+    if (routeName === 'Welcome') {
+        return (
+            <View style={[styles.root, { backgroundColor: colors.background }]}>
+                <View style={styles.main}>{children}</View>
+            </View>
+        );
+    }
+
     const tab: MainTab | undefined = MAIN_TAB_ROUTES[routeName];
     const showTabBar = !wide && tab !== undefined;
     const playerBottomInset = !showTabBar;

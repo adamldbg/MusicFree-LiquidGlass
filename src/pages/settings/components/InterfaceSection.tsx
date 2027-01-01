@@ -1,14 +1,29 @@
 import { useNavigation } from '@react-navigation/native';
+import { useSyncExternalStore } from 'react';
 
 import { Section } from '@/components/ui/Section';
+import { liquidGlass } from '@/core/liquidGlass';
 import { useT } from '@/i18n';
 
-import { ActionRow, ChoiceRow, SwitchRow } from './SettingRows';
+import {
+    ActionRow,
+    ChoiceRow,
+    ControlledSwitchRow,
+    SwitchRow,
+} from './SettingRows';
+
+function subscribeGlass(onChange: () => void): () => void {
+    return liquidGlass.subscribe(onChange);
+}
+function getGlassSnapshot() {
+    return liquidGlass.getState();
+}
 
 /** 界面分区：正在播放页的呈现偏好 + accès direct à l'apparence */
 export function InterfaceSection() {
     const t = useT();
     const navigation = useNavigation();
+    const glassState = useSyncExternalStore(subscribeGlass, getGlassSnapshot);
     return (
         <Section title={t('settings.interface.section')}>
             <ActionRow
@@ -38,6 +53,21 @@ export function InterfaceSection() {
                 label={t('appearance.liquidGlass.title')}
                 description={t('appearance.liquidGlass.subtitle')}
                 onPress={() => navigation.navigate('LiquidGlass')}
+            />
+            <ControlledSwitchRow
+                label={t('liquidGlass.animations.reduceMotion')}
+                description={t('liquidGlass.animations.hint')}
+                checked={glassState.settings.reduceMotion}
+                onChange={next => {
+                    try {
+                        liquidGlass.applySettings({
+                            ...glassState.settings,
+                            reduceMotion: next,
+                        });
+                    } catch {
+                        // écriture impossible : l'état reste inchangé
+                    }
+                }}
             />
         </Section>
     );

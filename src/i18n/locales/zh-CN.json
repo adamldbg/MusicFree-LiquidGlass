@@ -1467,7 +1467,8 @@
             "starredPlaylists": "收藏歌单",
             "plugins": "插件",
             "mediaMeta": "歌曲配置信息",
-            "settings": "设置"
+            "settings": "设置",
+            "liquidGlass": "Liquid Glass 主题"
         },
         "status": {
             "restored": "已恢复",
@@ -1543,6 +1544,22 @@
             },
             "settingsSkipped": {
                 "other": "跳过 {count} 项"
+            },
+            "liquidGlassThemesAdded": {
+                "one": "添加了 {count} 个主题",
+                "other": "添加了 {count} 个主题"
+            },
+            "liquidGlassThemesSkipped": {
+                "one": "跳过了 {count} 个主题",
+                "other": "跳过了 {count} 个主题"
+            },
+            "liquidGlassThemesRemoved": {
+                "one": "替换了 {count} 个主题",
+                "other": "替换了 {count} 个主题"
+            },
+            "liquidGlassSettingsApplied": {
+                "one": "应用了 {count} 项主题设置",
+                "other": "应用了 {count} 项主题设置"
             }
         },
         "localMediaIgnored": {
@@ -1571,7 +1588,9 @@
             "starredPlaylists": "收藏歌单",
             "plugins": "插件",
             "mediaMeta": "歌曲配置信息",
-            "settings": "设置"
+            "settings": "设置",
+            "liquidGlass": "Liquid Glass 主题",
+            "liquidGlassHint": "包含当前主题和自定义主题"
         },
         "a11y": {
             "sectionRow": "{section}，{hint}",
@@ -1620,6 +1639,10 @@
             },
             "settings": {
                 "other": "{count} 项设置"
+            },
+            "liquidGlass": {
+                "one": "{count} 个自定义主题",
+                "other": "{count} 个自定义主题"
             }
         },
         "section": {
@@ -1627,7 +1650,8 @@
             "starredPlaylists": "收藏歌单",
             "plugins": "插件",
             "mediaMeta": "歌曲配置信息",
-            "settings": "设置"
+            "settings": "设置",
+            "liquidGlass": "Liquid Glass 主题"
         },
         "mode": {
             "title": "歌单处理方式",
@@ -1791,6 +1815,11 @@
             "storageHint": "扫描设备中本地音乐时需要此权限",
             "overlay": "显示在其他应用上层",
             "overlayHint": "显示悬浮歌词需要此权限"
+        },
+        "accounts": {
+            "section": "账号",
+            "connected": "Spotify 已连接：{name}",
+            "notConnected": "Spotify 未连接 · Deezer 不可用"
         }
     },
     "library": {
@@ -2196,5 +2225,101 @@
             "title": "备份与同步",
             "body": "设置和自定义主题会自动保存在本机，关闭或更新后仍保留。跨设备自动同步需要账号和后端，目前应用没有。仍可通过应用的备份导出手动备份。"
         }
+    },
+    "welcome": {
+        "title": "欢迎使用 Adtify",
+        "subtitle": "你的音乐，由你做主。所有内容都留在你的设备上。",
+        "spotify": "使用 Spotify 继续",
+        "deezer": "使用 Deezer 继续",
+        "continueWithout": "不登录，继续使用",
+        "footer": "在线搜索和播放音乐仍需安装源插件。",
+        "points": {
+            "library": {
+                "title": "所有音乐集中在一处",
+                "desc": "常驻播放器、下载、音乐库、搜索和歌单。"
+            },
+            "dj": {
+                "title": "本地 DJ",
+                "desc": "根据收藏、收听记录和歌单生成氛围推荐，无需账号。"
+            },
+            "privacy": {
+                "title": "数据留在你的设备上",
+                "desc": "没有 Adtify 服务器。你可以按需连接 Spotify，也可以不登录继续使用。"
+            }
+        },
+        "notice": {
+            "spotifyTitle": "Spotify 尚未配置",
+            "spotifyBody": "此版本没有 Spotify 客户端 ID。请在 Spotify 开发者控制台创建应用，添加下方重定向 URL，然后填写客户端 ID。不会模拟登录：未配置时不会打开任何登录页。",
+            "configButton": "配置 Spotify",
+            "spotifyConfigured": "Spotify 已配置。点击“使用 Spotify 继续”进行登录。"
+        }
+    },
+    "accounts": {
+        "title": "账号",
+        "spotify": {
+            "title": "Spotify",
+            "connected": "已连接",
+            "connectedAs": "已连接：{name}",
+            "notConnected": "未连接",
+            "needsReauth": "Spotify 会话已过期，请重新登录后继续。",
+            "connect": "使用 Spotify 登录",
+            "connectFailed": "Spotify 登录失败",
+            "disconnect": "断开连接",
+            "disconnected": "Spotify 账号已断开",
+            "importPlaylists": "导入我的歌单",
+            "configure": "配置 Spotify",
+            "notConfigured": "Spotify 尚未配置：请在下方填写 Spotify 应用客户端 ID，并在 Spotify 控制台添加重定向 URL。",
+            "privacyNote": "Spotify 令牌保存在设备安全存储中（Web 上为浏览器存储）。客户端 ID 不是密钥；应用中不包含客户端密钥。",
+            "openDashboard": "打开 Spotify 开发者控制台",
+            "setup": {
+                "toggle": "Spotify 开发者配置",
+                "title": "配置 Spotify 应用",
+                "description": "在 Spotify 开发者控制台创建应用。应用使用 OAuth 2.0 和 PKCE：不需要客户端密钥。",
+                "clientIdLabel": "客户端 ID（Client ID）",
+                "clientIdPlaceholder": "粘贴你的 Spotify Client ID",
+                "clientIdHint": "可在 Spotify 应用设置中查看。它不是密钥，但请勿公开分享。",
+                "redirectLabel": "重定向 URL",
+                "redirectDescription": "请将以下 URL 原样添加到 Spotify 应用的“Redirect URIs”，然后保存。Android 上通过 deep link musicfree://auth/spotify 返回。",
+                "copy": "复制重定向 URL",
+                "copied": "已复制重定向 URL",
+                "save": "保存客户端 ID",
+                "saved": "已保存 Spotify 客户端 ID",
+                "saveError": "无法保存客户端 ID",
+                "dashboard": "Spotify 控制台"
+            }
+        },
+        "deezer": {
+            "title": "Deezer",
+            "status": "不可用 — 开发者注册已暂停",
+            "unavailableShort": "Deezer 自 2026 年 11 月 30 日起不再接受新的开发者注册；Deezer 连接保持不可用。",
+            "unavailableBody": "Deezer 自 2026 年 11 月 30 日起停止接受新的 API 应用注册。2026 年 12 月 29 日，Deezer 团队表示平台仍在重新评估中，未确认公共 API 将终止。没有开发者权限就无法连接 Deezer；本应用不会模拟连接。",
+            "pausedSince": "注册自 2026 年 11 月 30 日起暂停（2026 年 12 月 29 日官方说明）。",
+            "connectDisabled": "Deezer 连接不可用",
+            "portal": "Deezer 开发者门户"
+        }
+    },
+    "spotifyImport": {
+        "title": "导入 Spotify 歌单",
+        "hint": "选择一个或多个歌单。每首歌曲都会通过已安装的源插件搜索：优先按 ISRC 匹配，其次按歌名和歌手匹配。需要启用源插件。",
+        "loading": "正在加载 Spotify 歌单…",
+        "retry": "重试",
+        "empty": "此 Spotify 账号没有歌单。",
+        "noPlugins": "没有启用的源插件。请安装并启用源插件后再导入歌曲。",
+        "notConnectedTitle": "请先连接 Spotify",
+        "notConnectedBody": "导入需要你的授权来读取 Spotify 歌单。请在 设置 → 账号 中连接账号。",
+        "goToAccounts": "打开账号",
+        "trackCount": {
+            "one": "{count} 首歌曲",
+            "other": "{count} 首歌曲"
+        },
+        "importButton": "导入（{count}）",
+        "cancel": "取消导入",
+        "progress": "正在处理 {processed}/{total}",
+        "counters": "已导入 {imported} · 重复 {duplicates} · 未找到 {notFound}",
+        "resultTitle": "导入完成",
+        "abortedTitle": "导入已取消",
+        "resultLine": "已导入 {imported} · 重复 {duplicates} · 未找到 {notFound}",
+        "openPlaylist": "打开歌单",
+        "notFoundTitle": "未找到的歌曲（{count}）"
     }
 }

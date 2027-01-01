@@ -13,13 +13,20 @@ import {
     type StyleProp,
     type ViewStyle,
 } from 'react-native';
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { showToast } from '@/components/overlay';
+import { AnimatedArtwork } from '@/components/ui/AnimatedArtwork';
 import { GlassDecor } from '@/components/ui/GlassSurface';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
-import { MediaCover } from '@/components/ui/MediaCover';
+import { PlayingIndicator } from '@/components/ui/PlayingIndicator';
 import { SeekBar } from '@/components/ui/SeekBar';
 import { Slider } from '@/components/ui/Slider';
 import { Text } from '@/components/ui/Text';
@@ -39,11 +46,13 @@ import {
 } from '@/core/player';
 import {
     borderWidth,
+    budgetDuration,
     radius,
     space,
     useColors,
     useGlassTokens,
 } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useT } from '@/i18n';
 import { navigationRef } from '@/infra/navigation';
 import { firstNonBlank } from '@/utils/text';
@@ -140,7 +149,13 @@ const PlayerProgress = memo(function PlayerProgressBase({
     );
 });
 
-/** Bouton lecture principal : pastille orange Adtify */
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/**
+ * Bouton lecture principal : pastille orange Adtify.
+ * Retour visuel : ressort au toucher, fondu croisé play/pause, halo bref au
+ * changement d'état. Coupé par le budget de mouvement (réduire / appareil faible).
+ */
 function PlayButton({
     inPlayback,
     busy,
@@ -155,29 +170,98 @@ function PlayButton({
     accessibilityLabel: string;
 }) {
     const colors = useColors();
+    const budget = useMotionBudget();
+    const scale = useSharedValue(1);
+    const progress = useSharedValue(inPlayback ? 1 : 0);
+    const halo = useSharedValue(0);
+
+    useEffect(() => {
+        if (!budget.micro) {
+            progress.value = inPlayback ? 1 : 0;
+            return;
+        }
+        progress.value = withTiming(inPlayback ? 1 : 0, {
+            duration: budgetDuration(170, budget, 60),
+        });
+        halo.value = 0.45;
+        halo.value = withTiming(0, {
+            duration: budgetDuration(380, budget, 100),
+        });
+    }, [inPlayback, budget, progress, halo]);
+
+    const rootStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: scale.value }],
+    }));
+    const haloStyle = useAnimatedStyle(() => ({
+        opacity: halo.value,
+        transform: [{ scale: 1 + (1 - halo.value) * 0.35 }],
+    }));
+    const playIconStyle = useAnimatedStyle(() => ({
+        opacity: 1 - progress.value,
+        transform: [{ scale: 0.65 + 0.35 * (1 - progress.value) }],
+    }));
+    const pauseIconStyle = useAnimatedStyle(() => ({
+        opacity: progress.value,
+        transform: [{ scale: 0.65 + 0.35 * progress.value }],
+    }));
+
     return (
-        <Pressable
+        <AnimatedPressable
             onPress={onPress}
+            onPressIn={() => {
+                if (budget.micro) {
+                    scale.value = withSpring(0.88, {
+                        damping: 14,
+                        stiffness: 320,
+                    });
+                }
+            }}
+            onPressOut={() => {
+                if (budget.micro) {
+                    scale.value = withSpring(1, {
+                        damping: 11,
+                        stiffness: 260,
+                    });
+                }
+            }}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             accessibilityState={{ busy }}
-            style={({ pressed }) => [
+            style={[
                 styles.playBtn,
                 {
                     width: size,
                     height: size,
                     borderRadius: radius.full,
                     backgroundColor: colors.primary,
-                    opacity: pressed ? 0.85 : 1,
                 },
+                rootStyle,
             ]}
         >
-            <Icon
-                name={inPlayback ? 'pause' : 'play'}
-                size={size * 0.5}
-                color="onPrimary"
-            />
-        </Pressable>
+            {budget.micro ? (
+                <Animated.View
+                    pointerEvents="none"
+                    style={[
+                        styles.playHalo,
+                        {
+                            width: size,
+                            height: size,
+                            borderRadius: radius.full,
+                            borderColor: colors.primary,
+                        },
+                        haloStyle,
+                    ]}
+                />
+            ) : null}
+            <View style={styles.playIconStack}>
+                <Animated.View style={[styles.playIcon, playIconStyle]}>
+                    <Icon name="play" size={size * 0.5} color="onPrimary" />
+                </Animated.View>
+                <Animated.View style={[styles.playIcon, pauseIconStyle]}>
+                    <Icon name="pause" size={size * 0.5} color="onPrimary" />
+                </Animated.View>
+            </View>
+        </AnimatedPressable>
     );
 }
 
@@ -288,11 +372,12 @@ function PlayerBar({ bottomInset }: { bottomInset: boolean }) {
     };
 
     const cover = (
-        <MediaCover
+        <AnimatedArtwork
             source={current.artwork}
             fallbackIcon="disc-3"
             size={wide ? 52 : 44}
             radius={radius.md}
+            playing={inPlayback}
         />
     );
 
@@ -311,9 +396,22 @@ function PlayerBar({ bottomInset }: { bottomInset: boolean }) {
                     >
                         {cover}
                         <View style={styles.textCol}>
-                            <Text size="md" weight="bold" numberOfLines={1}>
-                                {title}
-                            </Text>
+                            <View style={styles.titleRow}>
+                                <Text
+                                    size="md"
+                                    weight="bold"
+                                    numberOfLines={1}
+                                    style={styles.titleText}
+                                >
+                                    {title}
+                                </Text>
+                                {inPlayback ? (
+                                    <PlayingIndicator
+                                        animating
+                                        color="primary"
+                                    />
+                                ) : null}
+                            </View>
                             <Text
                                 size="sm"
                                 color="textSecondary"
@@ -442,9 +540,19 @@ function PlayerBar({ bottomInset }: { bottomInset: boolean }) {
                 >
                     {cover}
                     <View style={styles.textCol}>
-                        <Text size="sm" weight="bold" numberOfLines={1}>
-                            {title}
-                        </Text>
+                        <View style={styles.titleRow}>
+                            <Text
+                                size="sm"
+                                weight="bold"
+                                numberOfLines={1}
+                                style={styles.titleText}
+                            >
+                                {title}
+                            </Text>
+                            {inPlayback ? (
+                                <PlayingIndicator animating color="primary" />
+                            ) : null}
+                        </View>
                         <Text size="xs" color="textSecondary" numberOfLines={1}>
                             {artist}
                         </Text>
@@ -658,6 +766,28 @@ const styles = StyleSheet.create({
     playBtn: {
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    playHalo: {
+        position: 'absolute',
+        borderWidth: 2,
+    },
+    playIconStack: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    playIcon: {
+        position: 'absolute',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    titleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.xs,
+        minWidth: 0,
+    },
+    titleText: {
+        flexShrink: 1,
     },
     phoneControls: {
         flexDirection: 'row',

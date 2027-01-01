@@ -196,6 +196,30 @@ export default function RestoreResultScreen() {
                     ['restoreResult.counts.settingsSkipped', c.skipped],
                 ]) || t('restoreResult.counts.nothing'),
         ),
+        toRow(
+            'restoreResult.section.liquidGlass',
+            result.liquidGlass,
+            t,
+            c =>
+                counts([
+                    [
+                        'restoreResult.counts.liquidGlassThemesAdded',
+                        c.themesAdded,
+                    ],
+                    [
+                        'restoreResult.counts.liquidGlassThemesSkipped',
+                        c.themesSkipped,
+                    ],
+                    [
+                        'restoreResult.counts.liquidGlassThemesRemoved',
+                        c.themesRemoved,
+                    ],
+                    [
+                        'restoreResult.counts.liquidGlassSettingsApplied',
+                        c.settingsApplied ? 1 : 0,
+                    ],
+                ]) || t('restoreResult.counts.nothing'),
+        ),
     ];
 
     // 与分流共用同一判定：不能这边说「进结果页」、那边标题写「恢复完成」

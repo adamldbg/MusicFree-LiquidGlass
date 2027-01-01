@@ -2,14 +2,20 @@
  * 工具行按钮：图标 + 单行标签（封面 / 歌词工具行共用）
  * accent = 非默认态，图标与标签转 accentColor 强调（缺省跟随封面取色）
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withSequence,
+    withTiming,
+} from 'react-native-reanimated';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { layout, opacity, pressScale, space } from '@/design';
+import { budgetDuration, layout, opacity, pressScale, space } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 
 import type { IconName } from '@/components/ui/icons.generated';
 
@@ -32,6 +38,8 @@ interface ToolButtonProps {
     singleLine?: boolean;
     /** 开关型工具的当前开启态：给了才按 togglebutton + checked 语义读屏（如翻译） */
     selected?: boolean;
+    /** Clé qui change quand l'état bascule (ex. favori) : déclenche un pop */
+    pulseKey?: string | number | boolean;
     accessibilityLabel: string;
 }
 
@@ -45,11 +53,31 @@ export function ToolButton({
     disabled = false,
     selected,
     singleLine = false,
+    pulseKey,
     accessibilityLabel,
 }: ToolButtonProps) {
     const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(
         pressScale.compact,
     );
+    const budget = useMotionBudget();
+    const pulse = useSharedValue(1);
+    const firstPulse = useRef(true);
+    useEffect(() => {
+        if (firstPulse.current) {
+            firstPulse.current = false;
+            return;
+        }
+        if (pulseKey === undefined || !budget.micro) {
+            return;
+        }
+        pulse.value = withSequence(
+            withTiming(1.32, { duration: budgetDuration(110, budget, 40) }),
+            withTiming(1, { duration: budgetDuration(180, budget, 60) }),
+        );
+    }, [pulseKey, budget, pulse]);
+    const iconPulseStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: pulse.value }],
+    }));
     // 按压途中变 disabled（如按住翻译时切歌）时 onPressOut 不再触发，主动复位免卡在按下态
     useEffect(() => {
         if (disabled) {
@@ -73,11 +101,13 @@ export function ToolButton({
             style={[styles.tool, disabled && styles.toolDisabled]}
         >
             <Animated.View style={[styles.toolInner, animatedStyle]}>
-                <Icon
-                    name={icon}
-                    size="md"
-                    color={showAccent ? accentColor : 'coverText'}
-                />
+                <Animated.View style={iconPulseStyle}>
+                    <Icon
+                        name={icon}
+                        size="md"
+                        color={showAccent ? accentColor : 'coverText'}
+                    />
+                </Animated.View>
                 <Text
                     size="xs"
                     color={showAccent ? accentColor : 'coverTextSecondary'}

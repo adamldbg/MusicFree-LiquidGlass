@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { MediaCover } from '@/components/ui/MediaCover';
+import { AnimatedArtwork } from '@/components/ui/AnimatedArtwork';
+import { PlaybackState, usePlaybackState } from '@/core/player';
 import { radius, useColors } from '@/design';
 
 /**
@@ -16,6 +17,8 @@ export function PlayerCoverArt({
     size: number;
 }) {
     const colors = useColors();
+    const playback = usePlaybackState();
+    const playing = playback === PlaybackState.Playing;
     // 写成「非正数才画」而非 size <= 0：两者在 NaN 上不同（NaN 两个比较都 false），
     // 而 CoverStage 原来的 `size > 0 ? … : null` 对 NaN 是不画。宽高吃到 NaN 会一路传进 expo-image
     if (!(size > 0)) {
@@ -33,12 +36,14 @@ export function PlayerCoverArt({
                 },
             ]}
         >
-            <MediaCover
+            <AnimatedArtwork
                 source={artwork}
                 fallbackIcon="disc-3"
                 size={size}
                 radius={radius['2xl']}
                 transition={0}
+                playing={playing}
+                breathing
             />
         </View>
     );

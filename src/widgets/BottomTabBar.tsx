@@ -1,6 +1,11 @@
 import { StackActions } from '@react-navigation/native';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
@@ -14,6 +19,7 @@ import {
     useColors,
     useGlassTokens,
 } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useT } from '@/i18n';
 import { navigationRef } from '@/infra/navigation';
 
@@ -63,8 +69,31 @@ function TabButton({
     const t = useT();
     const colors = useColors();
     const tokens = useGlassTokens();
+    const budget = useMotionBudget();
     const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(0.94);
     const label = t(tab.labelKey);
+    const activeProgress = useSharedValue(active ? 1 : 0);
+    useEffect(() => {
+        if (!budget.micro) {
+            activeProgress.value = active ? 1 : 0;
+            return;
+        }
+        activeProgress.value = withSpring(active ? 1 : 0, {
+            damping: 16,
+            stiffness: 220,
+            mass: 0.6,
+        });
+    }, [active, budget, activeProgress]);
+    const pillStyle = useAnimatedStyle(() => ({
+        opacity: activeProgress.value,
+        transform: [{ scale: 0.86 + 0.14 * activeProgress.value }],
+    }));
+    const iconStyle = useAnimatedStyle(() => ({
+        transform: [
+            { scale: 1 + 0.1 * activeProgress.value },
+            { translateY: -1.5 * activeProgress.value },
+        ],
+    }));
     return (
         <AnimatedPressable
             onPress={onPress}
@@ -73,22 +102,29 @@ function TabButton({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={label}
-            style={[
-                styles.tab,
-                active && tokens.enabled
-                    ? {
-                          backgroundColor: colors.primarySoft,
-                          borderRadius: Math.min(tokens.radius, 20),
-                      }
-                    : null,
-                animatedStyle,
-            ]}
+            style={[styles.tab, animatedStyle]}
         >
-            <Icon
-                name={tab.icon}
-                size="md"
-                color={active ? colors.primary : colors.textSecondary}
-            />
+            {tokens.enabled ? (
+                <Animated.View
+                    pointerEvents="none"
+                    style={[
+                        StyleSheet.absoluteFill,
+                        styles.pill,
+                        {
+                            backgroundColor: colors.primarySoft,
+                            borderRadius: Math.min(tokens.radius, 20),
+                        },
+                        pillStyle,
+                    ]}
+                />
+            ) : null}
+            <Animated.View style={iconStyle}>
+                <Icon
+                    name={tab.icon}
+                    size="md"
+                    color={active ? colors.primary : colors.textSecondary}
+                />
+            </Animated.View>
             <Text
                 size="xs"
                 weight={active ? 'bold' : 'regular'}
@@ -172,5 +208,8 @@ const styles = StyleSheet.create({
     },
     label: {
         textAlign: 'center',
+    },
+    pill: {
+        backgroundColor: 'transparent',
     },
 });

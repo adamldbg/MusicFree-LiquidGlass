@@ -249,7 +249,10 @@ export function ArtistWorksScaffold({
                             : styles.coverInner
                     }
                 >
-                    <ImmersiveArtistHeader profile={profile} />
+                    <ImmersiveArtistHeader
+                        profile={profile}
+                        scrollY={scrollY}
+                    />
                 </View>
             </Animated.View>
             {hasTabs ? (

@@ -1,8 +1,19 @@
 import { Pressable, StyleSheet } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from 'react-native-reanimated';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
-import { radius, space, useColors, useGlassTokens } from '@/design';
+import {
+    budgetDuration,
+    radius,
+    space,
+    useColors,
+    useGlassTokens,
+} from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 
 import { GlassDecor } from './GlassSurface';
 import { MediaCover } from './MediaCover';
@@ -44,7 +55,21 @@ export function MediaCard({
 }: MediaCardProps) {
     const colors = useColors();
     const tokens = useGlassTokens();
+    const budget = useMotionBudget();
+    const glow = useSharedValue(0);
     const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(0.96);
+    const glowStyle = useAnimatedStyle(() => ({
+        opacity: glow.value,
+        transform: [{ scale: 0.97 + 0.03 * glow.value }],
+    }));
+    const fadeGlow = (next: number) => {
+        if (!budget.micro || !tokens.enabled) {
+            return;
+        }
+        glow.value = withTiming(next, {
+            duration: budgetDuration(next > 0 ? 120 : 260, budget, 50),
+        });
+    };
     const glassCard = tokens.enabled
         ? {
               backgroundColor: colors.card,
@@ -63,8 +88,14 @@ export function MediaCard({
     return (
         <AnimatedPressable
             onPress={onPress}
-            onPressIn={onPressIn}
-            onPressOut={onPressOut}
+            onPressIn={() => {
+                onPressIn();
+                fadeGlow(1);
+            }}
+            onPressOut={() => {
+                onPressOut();
+                fadeGlow(0);
+            }}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel ?? title}
             style={[
@@ -73,7 +104,23 @@ export function MediaCard({
                 animatedStyle,
             ]}
         >
-            {tokens.enabled ? <GlassDecor tokens={tokens} /> : null}
+            {tokens.enabled ? (
+                <>
+                    <GlassDecor tokens={tokens} />
+                    <Animated.View
+                        pointerEvents="none"
+                        style={[
+                            StyleSheet.absoluteFill,
+                            styles.glow,
+                            {
+                                borderColor: colors.primary,
+                                borderRadius: tokens.radius,
+                            },
+                            glowStyle,
+                        ]}
+                    />
+                </>
+            ) : null}
             <MediaCover
                 source={source}
                 fallbackIcon={fallbackIcon}
@@ -113,5 +160,9 @@ const styles = StyleSheet.create({
     // fill 网格等高：标题固定两行（几何专属，无对应 token）；副标题有则占一行、无则不占（同网格统一）
     titleFill: {
         minHeight: 40,
+    },
+    glow: {
+        borderWidth: 1,
+        backgroundColor: 'rgba(250, 99, 38, 0.06)',
     },
 });

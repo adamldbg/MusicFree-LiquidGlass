@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useColors, type Colors } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 
 // 组件专属几何字面量（无对应 token）：细竖条尺寸与跳动高度区间
 const BAR_WIDTH = 3;
@@ -95,7 +96,8 @@ export function PlayingIndicator({
     const barColor = colors[color];
     // 减弱动态时不跳动、静止在休止高度（避免 reduced-motion 下 withSequence 停在最小高度）
     const reduced = useReducedMotion();
-    const shouldAnimate = animating && !reduced;
+    const budget = useMotionBudget();
+    const shouldAnimate = animating && !reduced && budget.continuous;
     return (
         <View
             style={styles.row}

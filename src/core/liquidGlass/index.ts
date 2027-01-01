@@ -9,6 +9,7 @@ import {
 } from '@/infra/storage';
 
 import {
+    clampGlassSettings,
     DEFAULT_GLASS_PRESET_ID,
     findMatchingPreset,
     GLASS_PRESETS,
@@ -18,42 +19,20 @@ import {
 
 import type {
     CustomGlassTheme,
-    GlassColorId,
-    GlassIntensity,
     GlassPresetId,
-    GlassReflection,
     GlassSelection,
     GlassSettings,
     ILiquidGlass,
+    LiquidGlassRestoreResult,
     LiquidGlassState,
+    LiquidGlassTransfer,
 } from './types';
 
 const liquidGlassStore = getOrCreateMMKV('App.liquidGlass');
 const STATE_KEY = 'state';
 const STORAGE_VERSION = 1;
 
-const INTENSITIES: readonly GlassIntensity[] = [
-    'low',
-    'medium',
-    'strong',
-    'custom',
-];
-const REFLECTIONS: readonly GlassReflection[] = [
-    'off',
-    'subtle',
-    'medium',
-    'intense',
-];
-const GLASS_COLORS: readonly GlassColorId[] = [
-    'black',
-    'gray',
-    'white',
-    'blue',
-    'purple',
-    'custom',
-];
 const PRESET_IDS = Object.keys(GLASS_PRESETS) as GlassPresetId[];
-const HEX_COLOR = /^#[0-9A-F]{6}$/i;
 
 /** État d'usine : Liquid Dark */
 const DEFAULT_SETTINGS: GlassSettings =
@@ -84,40 +63,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function clampPercent(value: unknown, fallback: number): number {
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
-        return fallback;
-    }
-    return Math.round(
-        Math.min(
-            LIQUID_GLASS_LIMITS.percentMax,
-            Math.max(LIQUID_GLASS_LIMITS.percentMin, value),
-        ),
-    );
-}
-
-function clampRange(
-    value: unknown,
-    min: number,
-    max: number,
-    fallback: number,
-): number {
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
-        return fallback;
-    }
-    return Math.round(Math.min(max, Math.max(min, value)));
-}
-
-function normalizeColor(value: unknown, fallback: string): string {
-    return typeof value === 'string' && HEX_COLOR.test(value)
-        ? value.toUpperCase()
-        : fallback;
-}
-
-function normalizeBoolean(value: unknown, fallback: boolean): boolean {
-    return typeof value === 'boolean' ? value : fallback;
-}
-
 function isOneOf<T extends string>(
     list: readonly T[],
     value: unknown,
@@ -131,79 +76,6 @@ function isOneOf<T extends string>(
  * Normalise des réglages venus du stockage ou de l'éditeur :
  * valeurs hors bornes ramenées dans l'intervalle, types invalides remplacés par le défaut.
  */
-export function clampGlassSettings(
-    value: unknown,
-    fallback: GlassSettings = DEFAULT_SETTINGS,
-): GlassSettings {
-    const input = isRecord(value) ? value : {};
-    const glassColor = isOneOf(GLASS_COLORS, input.glassColor)
-        ? input.glassColor
-        : fallback.glassColor;
-    return {
-        intensity: isOneOf(INTENSITIES, input.intensity)
-            ? input.intensity
-            : fallback.intensity,
-        glassEnabled: normalizeBoolean(
-            input.glassEnabled,
-            fallback.glassEnabled,
-        ),
-        transparency: clampPercent(input.transparency, fallback.transparency),
-        blur: clampPercent(input.blur, fallback.blur),
-        reflection: isOneOf(REFLECTIONS, input.reflection)
-            ? input.reflection
-            : fallback.reflection,
-        borderIntensity: clampPercent(
-            input.borderIntensity,
-            fallback.borderIntensity,
-        ),
-        borderOpacity: clampPercent(
-            input.borderOpacity,
-            fallback.borderOpacity,
-        ),
-        borderWidth: clampRange(
-            input.borderWidth,
-            LIQUID_GLASS_LIMITS.borderWidthMin,
-            LIQUID_GLASS_LIMITS.borderWidthMax,
-            fallback.borderWidth,
-        ),
-        cornerRadius: clampRange(
-            input.cornerRadius,
-            LIQUID_GLASS_LIMITS.cornerRadiusMin,
-            LIQUID_GLASS_LIMITS.cornerRadiusMax,
-            fallback.cornerRadius,
-        ),
-        glassColor,
-        customColor: normalizeColor(input.customColor, fallback.customColor),
-        accentColor: normalizeColor(input.accentColor, fallback.accentColor),
-        lightScheme: normalizeBoolean(input.lightScheme, fallback.lightScheme),
-        animationIntensity: clampPercent(
-            input.animationIntensity,
-            fallback.animationIntensity,
-        ),
-        transitionSpeed: clampPercent(
-            input.transitionSpeed,
-            fallback.transitionSpeed,
-        ),
-        animatedReflections: normalizeBoolean(
-            input.animatedReflections,
-            fallback.animatedReflections,
-        ),
-        hoverGlow: normalizeBoolean(input.hoverGlow, fallback.hoverGlow),
-        windowAnimations: normalizeBoolean(
-            input.windowAnimations,
-            fallback.windowAnimations,
-        ),
-        motionEffects: normalizeBoolean(
-            input.motionEffects,
-            fallback.motionEffects,
-        ),
-        reduceMotion: normalizeBoolean(
-            input.reduceMotion,
-            fallback.reduceMotion,
-        ),
-    };
-}
-
 function normalizeThemeName(value: unknown): string {
     if (typeof value !== 'string') {
         return '';
@@ -513,6 +385,60 @@ export class LiquidGlass implements ILiquidGlass {
         return this.applyPreset('classicAdtify');
     }
 
+    snapshotLiquidGlass(): LiquidGlassTransfer {
+        const current = readState();
+        return {
+            settings: { ...current.settings },
+            selection: { ...current.selection },
+            customThemes: current.customThemes.map(theme => ({
+                ...theme,
+                settings: { ...theme.settings },
+            })),
+        };
+    }
+
+    restoreLiquidGlass(
+        input: LiquidGlassTransfer,
+        mode: 'append' | 'overwrite',
+    ): LiquidGlassRestoreResult {
+        const current = readState();
+        const settings = clampGlassSettings(input.settings);
+        const backupThemes = normalizeCustomThemes(input.customThemes);
+        let themes: readonly CustomGlassTheme[];
+        let themesAdded = 0;
+        let themesSkipped = 0;
+        let themesRemoved = 0;
+        if (mode === 'overwrite') {
+            themes = backupThemes;
+            themesAdded = backupThemes.length;
+            themesRemoved = current.customThemes.length;
+        } else {
+            const merged = [...current.customThemes];
+            const seen = new Set(merged.map(theme => theme.id));
+            for (const theme of backupThemes) {
+                if (
+                    seen.has(theme.id) ||
+                    merged.length >= LIQUID_GLASS_LIMITS.maxCustomThemes
+                ) {
+                    themesSkipped += 1;
+                    continue;
+                }
+                seen.add(theme.id);
+                merged.push(theme);
+                themesAdded += 1;
+            }
+            themes = merged;
+        }
+        const selection = resolveSelection(input.selection, settings, themes);
+        this.#commit(settings, selection, themes);
+        return {
+            settingsApplied: true,
+            themesAdded,
+            themesSkipped,
+            themesRemoved,
+        };
+    }
+
     #commit(
         settings: GlassSettings,
         selection: GlassSelection,
@@ -547,6 +473,7 @@ function provideLiquidGlass(instance: ILiquidGlass): void {
 
 export { liquidGlass, provideLiquidGlass };
 export {
+    clampGlassSettings,
     DEFAULT_GLASS_PRESET_ID,
     GLASS_COLOR_HEX,
     GLASS_INTENSITY_VALUES,
@@ -565,5 +492,8 @@ export type {
     GlassSelection,
     GlassSettings,
     ILiquidGlass,
+    ILiquidGlassTransfer,
+    LiquidGlassRestoreResult,
     LiquidGlassState,
+    LiquidGlassTransfer,
 } from './types';

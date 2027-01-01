@@ -1505,7 +1505,8 @@
             "starredPlaylists": "Playlists enregistrées",
             "plugins": "Plugins",
             "mediaMeta": "Réglages des morceaux",
-            "settings": "Réglages"
+            "settings": "Réglages",
+            "liquidGlass": "Thèmes Liquid Glass"
         },
         "status": {
             "restored": "Restauré",
@@ -1600,6 +1601,22 @@
             "settingsSkipped": {
                 "one": "{count} ignoré",
                 "other": "{count} ignorés"
+            },
+            "liquidGlassThemesAdded": {
+                "one": "{count} thème ajouté",
+                "other": "{count} thèmes ajoutés"
+            },
+            "liquidGlassThemesSkipped": {
+                "one": "{count} thème ignoré",
+                "other": "{count} thèmes ignorés"
+            },
+            "liquidGlassThemesRemoved": {
+                "one": "{count} thème remplacé",
+                "other": "{count} thèmes remplacés"
+            },
+            "liquidGlassSettingsApplied": {
+                "one": "{count} réglage de thème appliqué",
+                "other": "{count} réglages de thème appliqués"
             }
         },
         "localMediaIgnored": {
@@ -1630,7 +1647,9 @@
             "starredPlaylists": "Playlists enregistrées",
             "plugins": "Plugins",
             "mediaMeta": "Réglages des morceaux",
-            "settings": "Réglages"
+            "settings": "Réglages",
+            "liquidGlass": "Thèmes Liquid Glass",
+            "liquidGlassHint": "Inclut le thème actif et les thèmes personnalisés"
         },
         "a11y": {
             "sectionRow": "{section}, {hint}",
@@ -1686,6 +1705,10 @@
             "settings": {
                 "one": "{count} réglage",
                 "other": "{count} réglages"
+            },
+            "liquidGlass": {
+                "one": "{count} thème personnalisé",
+                "other": "{count} thèmes personnalisés"
             }
         },
         "section": {
@@ -1693,7 +1716,8 @@
             "starredPlaylists": "Playlists enregistrées",
             "plugins": "Plugins",
             "mediaMeta": "Réglages des morceaux",
-            "settings": "Réglages"
+            "settings": "Réglages",
+            "liquidGlass": "Thèmes Liquid Glass"
         },
         "mode": {
             "title": "Traitement des playlists",
@@ -1858,6 +1882,11 @@
             "storageHint": "Nécessaire pour analyser la musique locale de cet appareil",
             "overlay": "Afficher par-dessus les autres applications",
             "overlayHint": "Nécessaire pour afficher les paroles flottantes"
+        },
+        "accounts": {
+            "section": "Comptes",
+            "connected": "Spotify connecté : {name}",
+            "notConnected": "Spotify non connecté · Deezer indisponible"
         }
     },
     "library": {
@@ -2263,5 +2292,101 @@
             "title": "Sauvegarde et synchronisation",
             "body": "Vos réglages et thèmes personnalisés sont enregistrés automatiquement sur cet appareil et conservés après fermeture ou mise à jour. La synchronisation automatique entre appareils demande un compte et un backend : l’application n’en a pas aujourd’hui. Une sauvegarde manuelle reste possible via l’export de sauvegarde de l’application."
         }
+    },
+    "welcome": {
+        "title": "Bienvenue sur Adtify",
+        "subtitle": "Votre musique, vos règles. Tout reste sur votre appareil.",
+        "spotify": "Continuer avec Spotify",
+        "deezer": "Continuer avec Deezer",
+        "continueWithout": "Continuer sans compte",
+        "footer": "Un plugin source reste nécessaire pour rechercher et lire la musique en ligne.",
+        "points": {
+            "library": {
+                "title": "Toute votre musique au même endroit",
+                "desc": "Lecteur permanent, téléchargements, bibliothèque, recherche et playlists."
+            },
+            "dj": {
+                "title": "Votre DJ local",
+                "desc": "Des ambiances recommandées à partir de vos favoris, écoutes et playlists, sans compte."
+            },
+            "privacy": {
+                "title": "Vos données restent sur l’appareil",
+                "desc": "Aucun serveur Adtify. Connectez Spotify seulement si vous le souhaitez, ou continuez sans compte."
+            }
+        },
+        "notice": {
+            "spotifyTitle": "Spotify n’est pas encore configuré",
+            "spotifyBody": "Cette version n’a pas d’identifiant client Spotify. Créez une app dans le tableau de bord développeur Spotify, ajoutez l’URL de redirection ci-dessous, puis renseignez l’identifiant client. Aucune connexion n’est simulée : sans cette configuration, rien ne s’ouvre.",
+            "configButton": "Configurer Spotify",
+            "spotifyConfigured": "Spotify est configuré. Appuyez sur « Continuer avec Spotify » pour vous connecter."
+        }
+    },
+    "accounts": {
+        "title": "Comptes",
+        "spotify": {
+            "title": "Spotify",
+            "connected": "Connecté",
+            "connectedAs": "Connecté en tant que {name}",
+            "notConnected": "Non connecté",
+            "needsReauth": "Votre session Spotify a expiré. Reconnectez-vous pour continuer.",
+            "connect": "Se connecter avec Spotify",
+            "connectFailed": "Connexion Spotify impossible",
+            "disconnect": "Se déconnecter",
+            "disconnected": "Compte Spotify déconnecté",
+            "importPlaylists": "Importer mes playlists",
+            "configure": "Configurer Spotify",
+            "notConfigured": "Spotify n’est pas configuré : renseignez l’identifiant client de votre app Spotify ci-dessous, puis ajoutez l’URL de redirection dans le tableau de bord Spotify.",
+            "privacyNote": "Les jetons Spotify sont stockés dans le stockage sécurisé de l’appareil (stockage du navigateur sur le web). L’identifiant client n’est pas un secret ; aucun secret client n’est embarqué.",
+            "openDashboard": "Ouvrir le tableau de bord développeur Spotify",
+            "setup": {
+                "toggle": "Configuration développeur Spotify",
+                "title": "Configurer l’application Spotify",
+                "description": "Créez une app dans le tableau de bord développeur Spotify. L’application utilise OAuth 2.0 avec PKCE : aucun secret client n’est nécessaire.",
+                "clientIdLabel": "Identifiant client (Client ID)",
+                "clientIdPlaceholder": "Collez votre Client ID Spotify",
+                "clientIdHint": "Visible dans les paramètres de votre app Spotify. Ce n’est pas un secret, mais ne le partagez pas publiquement.",
+                "redirectLabel": "URL de redirection",
+                "redirectDescription": "Ajoutez exactement cette URL dans « Redirect URIs » de votre app Spotify, puis enregistrez. Sur Android, elle revient par le deep link musicfree://auth/spotify.",
+                "copy": "Copier l’URL de redirection",
+                "copied": "URL de redirection copiée",
+                "save": "Enregistrer l’identifiant",
+                "saved": "Identifiant client Spotify enregistré",
+                "saveError": "Impossible d’enregistrer l’identifiant client",
+                "dashboard": "Tableau de bord Spotify"
+            }
+        },
+        "deezer": {
+            "title": "Deezer",
+            "status": "Indisponible — inscriptions développeur suspendues",
+            "unavailableShort": "Deezer n’accepte plus de nouvelles inscriptions développeur depuis le 30 novembre 2026 ; la connexion Deezer reste inactive.",
+            "unavailableBody": "Deezer n’accepte plus de nouvelles inscriptions d’applications API depuis le 30 novembre 2026. Le 29 décembre 2026, l’équipe Deezer a indiqué que la plateforme était en cours de réévaluation, sans confirmer la fin de l’API publique. Sans accès développeur, aucune connexion Deezer n’est possible ; rien n’est simulé.",
+            "pausedSince": "Inscriptions suspendues depuis le 30 novembre 2026 (point officiel du 29 décembre 2026).",
+            "connectDisabled": "Connexion Deezer indisponible",
+            "portal": "Portail développeur Deezer"
+        }
+    },
+    "spotifyImport": {
+        "title": "Importer des playlists Spotify",
+        "hint": "Sélectionnez une ou plusieurs playlists. Chaque morceau est recherché via vos plugins source : correspondance par ISRC, puis par titre et artiste. Un plugin source actif est nécessaire.",
+        "loading": "Chargement de vos playlists Spotify…",
+        "retry": "Réessayer",
+        "empty": "Aucune playlist trouvée sur ce compte Spotify.",
+        "noPlugins": "Aucun plugin source actif. Installez et activez un plugin source pour importer des morceaux.",
+        "notConnectedTitle": "Connectez Spotify d’abord",
+        "notConnectedBody": "L’import lit vos playlists Spotify avec votre autorisation. Connectez votre compte dans Paramètres → Comptes.",
+        "goToAccounts": "Ouvrir Comptes",
+        "trackCount": {
+            "one": "{count} morceau",
+            "other": "{count} morceaux"
+        },
+        "importButton": "Importer ({count})",
+        "cancel": "Annuler l’import",
+        "progress": "Traitement {processed}/{total}",
+        "counters": "{imported} importés · {duplicates} doublons · {notFound} introuvables",
+        "resultTitle": "Import terminé",
+        "abortedTitle": "Import annulé",
+        "resultLine": "{imported} importés · {duplicates} doublons · {notFound} introuvables",
+        "openPlaylist": "Ouvrir la playlist",
+        "notFoundTitle": "Morceaux introuvables ({count})"
     }
 }

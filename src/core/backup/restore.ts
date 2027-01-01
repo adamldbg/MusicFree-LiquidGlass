@@ -17,6 +17,11 @@ import type {
 } from './types';
 import type { ConfigKey, IConfig } from '@/core/config';
 import type {
+    ILiquidGlassTransfer,
+    LiquidGlassRestoreResult,
+    LiquidGlassTransfer,
+} from '@/core/liquidGlass';
+import type {
     IMediaMetaTransfer,
     MediaMetaRestoreResult,
     MediaMetaTransferItem,
@@ -81,6 +86,7 @@ export function classifyRestoreResult(
         result.plugins,
         result.mediaMeta,
         result.settings,
+        result.liquidGlass,
     ];
     const anyFailed = outcomes.some(outcome => outcome.status === 'failed');
     if (anyFailed && !outcomes.some(outcome => outcome.status === 'ok')) {
@@ -289,6 +295,28 @@ export function restoreMediaMetaSection(
     }
     try {
         return { status: 'ok', counts: port.restoreMediaMeta(items) };
+    } catch (error) {
+        return { status: 'failed', ...describeError(error) };
+    }
+}
+
+/**
+ * 恢复 Liquid Glass 段：缺段恒 no-op
+ * append 合并 les thèmes par id et applique les réglages ; overwrite remplace thèmes + réglages.
+ */
+export function restoreLiquidGlassSection(
+    port: ILiquidGlassTransfer,
+    transfer: LiquidGlassTransfer | undefined,
+    mode: BackupRestoreMode,
+): RestoreSectionOutcome<LiquidGlassRestoreResult> {
+    if (transfer === undefined) {
+        return { status: 'skipped', reason: 'absent' };
+    }
+    try {
+        return {
+            status: 'ok',
+            counts: port.restoreLiquidGlass(transfer, mode),
+        };
     } catch (error) {
         return { status: 'failed', ...describeError(error) };
     }

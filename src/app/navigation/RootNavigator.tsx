@@ -1,5 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { useAccounts } from '@/core/accounts';
 import AudioProbeScreen from '@/dev/AudioProbeScreen';
 import ComponentGalleryScreen from '@/dev/ComponentGalleryScreen';
 import DownloadProbeScreen from '@/dev/DownloadProbeScreen';
@@ -12,6 +13,7 @@ import SkiaMediaListProbeScreen from '@/dev/SkiaMediaListProbeScreen';
 import SkiaRowCompareScreen from '@/dev/SkiaRowCompareScreen';
 import TagProbeScreen from '@/dev/TagProbeScreen';
 import AboutScreen from '@/pages/about';
+import AccountsScreen from '@/pages/accounts';
 import AppearanceScreen from '@/pages/appearance';
 import ArtistDetailScreen from '@/pages/artistDetail';
 import BackupRestoreScreen from '@/pages/backupRestore';
@@ -45,10 +47,12 @@ import ScanSettingsScreen from '@/pages/scanSettings';
 import SearchInListScreen from '@/pages/searchInList';
 import SearchPageScreen from '@/pages/searchPage';
 import SettingsScreen from '@/pages/settings';
+import SpotifyImportScreen from '@/pages/spotifyImport';
 import StorageScreen from '@/pages/storage';
 import ThemeEditorScreen from '@/pages/themeEditor';
 import TopListScreen from '@/pages/topList';
 import TopListDetailScreen from '@/pages/topListDetail';
+import WelcomeScreen from '@/pages/welcome';
 
 import { AppShell } from '../shell/AppShell';
 
@@ -61,9 +65,13 @@ const Stack = createNativeStackNavigator<DevStackParamList>();
 
 /** 根导航：生产屏 + __DEV__ 诊断路由 */
 export function RootNavigator() {
+    const accountsState = useAccounts();
     return (
         <AppShell>
             <Stack.Navigator
+                initialRouteName={
+                    accountsState.onboardingSeen ? 'Home' : 'Welcome'
+                }
                 screenOptions={{
                     headerShown: false,
                     animation: 'slide_from_right',
@@ -74,6 +82,16 @@ export function RootNavigator() {
                     freezeOnBlur: true,
                 }}
             >
+                <Stack.Screen
+                    name="Welcome"
+                    component={WelcomeScreen}
+                    options={{ animation: 'fade' }}
+                />
+                <Stack.Screen name="Accounts" component={AccountsScreen} />
+                <Stack.Screen
+                    name="SpotifyImport"
+                    component={SpotifyImportScreen}
+                />
                 <Stack.Screen name="Home" component={HomeDrawer} />
                 <Stack.Screen name="SearchPage" component={SearchPageScreen} />
                 <Stack.Screen name="Library" component={LibraryScreen} />

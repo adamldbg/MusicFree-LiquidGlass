@@ -1505,7 +1505,8 @@
             "starredPlaylists": "Starred playlists",
             "plugins": "Plugins",
             "mediaMeta": "Song settings",
-            "settings": "Settings"
+            "settings": "Settings",
+            "liquidGlass": "Liquid Glass themes"
         },
         "status": {
             "restored": "Restored",
@@ -1600,6 +1601,22 @@
             "settingsSkipped": {
                 "one": "{count} skipped",
                 "other": "{count} skipped"
+            },
+            "liquidGlassThemesAdded": {
+                "one": "{count} theme added",
+                "other": "{count} themes added"
+            },
+            "liquidGlassThemesSkipped": {
+                "one": "{count} theme skipped",
+                "other": "{count} themes skipped"
+            },
+            "liquidGlassThemesRemoved": {
+                "one": "{count} theme replaced",
+                "other": "{count} themes replaced"
+            },
+            "liquidGlassSettingsApplied": {
+                "one": "{count} theme setting applied",
+                "other": "{count} theme settings applied"
             }
         },
         "localMediaIgnored": {
@@ -1630,7 +1647,9 @@
             "starredPlaylists": "Starred playlists",
             "plugins": "Plugins",
             "mediaMeta": "Song settings",
-            "settings": "Settings"
+            "settings": "Settings",
+            "liquidGlass": "Liquid Glass themes",
+            "liquidGlassHint": "Includes the active theme and custom themes"
         },
         "a11y": {
             "sectionRow": "{section}, {hint}",
@@ -1686,6 +1705,10 @@
             "settings": {
                 "one": "{count} setting",
                 "other": "{count} settings"
+            },
+            "liquidGlass": {
+                "one": "{count} custom theme",
+                "other": "{count} custom themes"
             }
         },
         "section": {
@@ -1693,7 +1716,8 @@
             "starredPlaylists": "Starred playlists",
             "plugins": "Plugins",
             "mediaMeta": "Song settings",
-            "settings": "Settings"
+            "settings": "Settings",
+            "liquidGlass": "Liquid Glass themes"
         },
         "mode": {
             "title": "How to handle playlists",
@@ -1858,6 +1882,11 @@
             "storageHint": "Needed to scan local music on this device",
             "overlay": "Display over other apps",
             "overlayHint": "Needed to show floating lyrics"
+        },
+        "accounts": {
+            "section": "Accounts",
+            "connected": "Spotify connected: {name}",
+            "notConnected": "Spotify not connected · Deezer unavailable"
         }
     },
     "library": {
@@ -2263,5 +2292,101 @@
             "title": "Backup and sync",
             "body": "Your settings and custom themes are saved automatically on this device and kept after closing or updating. Automatic sync between devices requires an account and a backend: the app has neither today. Manual backup remains available through the app’s backup export."
         }
+    },
+    "welcome": {
+        "title": "Welcome to Adtify",
+        "subtitle": "Your music, your rules. Everything stays on your device.",
+        "spotify": "Continue with Spotify",
+        "deezer": "Continue with Deezer",
+        "continueWithout": "Continue without an account",
+        "footer": "A source plugin is still required to search and play music online.",
+        "points": {
+            "library": {
+                "title": "All your music in one place",
+                "desc": "Permanent player, downloads, library, search and playlists."
+            },
+            "dj": {
+                "title": "Your local DJ",
+                "desc": "Mood recommendations built from your favourites, listens and playlists, with no account."
+            },
+            "privacy": {
+                "title": "Your data stays on your device",
+                "desc": "No Adtify server. Connect Spotify only if you want to, or continue without an account."
+            }
+        },
+        "notice": {
+            "spotifyTitle": "Spotify is not configured yet",
+            "spotifyBody": "This build has no Spotify client ID. Create an app in the Spotify developer dashboard, add the redirect URL below, then enter the client ID. No login is simulated: without this setup, nothing opens.",
+            "configButton": "Configure Spotify",
+            "spotifyConfigured": "Spotify is configured. Tap “Continue with Spotify” to sign in."
+        }
+    },
+    "accounts": {
+        "title": "Accounts",
+        "spotify": {
+            "title": "Spotify",
+            "connected": "Connected",
+            "connectedAs": "Connected as {name}",
+            "notConnected": "Not connected",
+            "needsReauth": "Your Spotify session expired. Sign in again to continue.",
+            "connect": "Sign in with Spotify",
+            "connectFailed": "Spotify sign-in failed",
+            "disconnect": "Disconnect",
+            "disconnected": "Spotify account disconnected",
+            "importPlaylists": "Import my playlists",
+            "configure": "Configure Spotify",
+            "notConfigured": "Spotify is not configured: enter your Spotify app client ID below, then add the redirect URL in the Spotify dashboard.",
+            "privacyNote": "Spotify tokens are stored in the device secure storage (browser storage on the web). The client ID is not a secret; no client secret is embedded.",
+            "openDashboard": "Open the Spotify developer dashboard",
+            "setup": {
+                "toggle": "Spotify developer setup",
+                "title": "Configure the Spotify app",
+                "description": "Create an app in the Spotify developer dashboard. The app uses OAuth 2.0 with PKCE: no client secret is needed.",
+                "clientIdLabel": "Client ID",
+                "clientIdPlaceholder": "Paste your Spotify Client ID",
+                "clientIdHint": "Shown in your Spotify app settings. It is not a secret, but do not share it publicly.",
+                "redirectLabel": "Redirect URL",
+                "redirectDescription": "Add this exact URL under “Redirect URIs” in your Spotify app, then save. On Android it returns through the deep link musicfree://auth/spotify.",
+                "copy": "Copy redirect URL",
+                "copied": "Redirect URL copied",
+                "save": "Save client ID",
+                "saved": "Spotify client ID saved",
+                "saveError": "Could not save the client ID",
+                "dashboard": "Spotify dashboard"
+            }
+        },
+        "deezer": {
+            "title": "Deezer",
+            "status": "Unavailable — developer signups paused",
+            "unavailableShort": "Deezer has not accepted new developer signups since 30 November 2026; Deezer connection stays inactive.",
+            "unavailableBody": "Deezer has not accepted new API application signups since 30 November 2026. On 29 December 2026, the Deezer team said the platform was under review and did not confirm the end of the public API. Without developer access, no Deezer connection is possible; nothing is simulated.",
+            "pausedSince": "Signups paused since 30 November 2026 (official update of 29 December 2026).",
+            "connectDisabled": "Deezer connection unavailable",
+            "portal": "Deezer developer portal"
+        }
+    },
+    "spotifyImport": {
+        "title": "Import Spotify playlists",
+        "hint": "Select one or more playlists. Each track is searched through your source plugins: ISRC match first, then title and artist. An active source plugin is required.",
+        "loading": "Loading your Spotify playlists…",
+        "retry": "Retry",
+        "empty": "No playlists found on this Spotify account.",
+        "noPlugins": "No active source plugin. Install and enable a source plugin to import tracks.",
+        "notConnectedTitle": "Connect Spotify first",
+        "notConnectedBody": "Import reads your Spotify playlists with your permission. Connect your account in Settings → Accounts.",
+        "goToAccounts": "Open Accounts",
+        "trackCount": {
+            "one": "{count} track",
+            "other": "{count} tracks"
+        },
+        "importButton": "Import ({count})",
+        "cancel": "Cancel import",
+        "progress": "Processing {processed}/{total}",
+        "counters": "{imported} imported · {duplicates} duplicates · {notFound} not found",
+        "resultTitle": "Import complete",
+        "abortedTitle": "Import cancelled",
+        "resultLine": "{imported} imported · {duplicates} duplicates · {notFound} not found",
+        "openPlaylist": "Open playlist",
+        "notFoundTitle": "Tracks not found ({count})"
     }
 }

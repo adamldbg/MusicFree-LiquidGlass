@@ -296,6 +296,13 @@ export async function serializeEnvelope(
             `${sectionPrefix('settings')}${JSON.stringify(sections.settings)}`,
         );
     }
+    if (sections.liquidGlass !== undefined) {
+        await sink.write(
+            `${sectionPrefix('liquidGlass')}${JSON.stringify(
+                sections.liquidGlass,
+            )}`,
+        );
+    }
 
     await sink.write('}}');
 }

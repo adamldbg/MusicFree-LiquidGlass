@@ -523,3 +523,103 @@ describe('LiquidGlass — abonnements et erreurs d’écriture', () => {
         expect(state.selection).toEqual({ kind: 'custom-settings' });
     });
 });
+
+describe('LiquidGlass — transfert sauvegarde/restauration', () => {
+    test('snapshot puis restaurer en overwrite remplace réglages et thèmes', () => {
+        const source = new LiquidGlass();
+        source.applyPreset('liquidNeon');
+        const theme = source.saveCustomTheme('Perso source', customSettings);
+        const snapshot = source.snapshotLiquidGlass();
+        expect(snapshot.customThemes).toHaveLength(1);
+        expect(snapshot.selection).toEqual({ kind: 'custom', id: theme.id });
+
+        const target = new LiquidGlass();
+        target.applyPreset('liquidLight');
+        target.saveCustomTheme('Ancien', GLASS_PRESETS.liquidPurple.settings);
+        const counts = target.restoreLiquidGlass(snapshot, 'overwrite');
+
+        expect(counts).toEqual({
+            settingsApplied: true,
+            themesAdded: 1,
+            themesSkipped: 0,
+            themesRemoved: 2,
+        });
+        const state = target.getState();
+        expect(state.settings).toEqual(customSettings);
+        expect(state.selection).toEqual({ kind: 'custom', id: theme.id });
+        expect(state.customThemes.map(item => item.name)).toEqual([
+            'Perso source',
+        ]);
+    });
+
+    test('append ajoute les thèmes absents, ignore les doublons et applique les réglages', () => {
+        const target = new LiquidGlass();
+        const own = target.saveCustomTheme('Existant', customSettings);
+        const snapshot = target.snapshotLiquidGlass();
+        const newTheme = {
+            ...snapshot.customThemes[0]!,
+            id: 'nouveau',
+            name: 'Nouveau',
+            settings: { ...customSettings, blur: 12 },
+        };
+        const incoming = {
+            settings: { ...customSettings, transparency: 5 },
+            selection: { kind: 'preset' as const, id: 'liquidDark' as const },
+            customThemes: [snapshot.customThemes[0]!, newTheme],
+        };
+
+        const counts = target.restoreLiquidGlass(incoming, 'append');
+
+        expect(counts).toEqual({
+            settingsApplied: true,
+            themesAdded: 1,
+            themesSkipped: 1,
+            themesRemoved: 0,
+        });
+        const state = target.getState();
+        expect(state.customThemes.map(item => item.id)).toEqual([
+            own.id,
+            'nouveau',
+        ]);
+        expect(state.settings.transparency).toBe(5);
+        expect(state.selection).toEqual({ kind: 'preset', id: 'liquidDark' });
+    });
+
+    test('restauration de données invalides : bornes appliquées et thèmes invalides ignorés', () => {
+        const lg = new LiquidGlass();
+        const counts = lg.restoreLiquidGlass(
+            {
+                settings: { ...customSettings, transparency: 500, blur: -20 },
+                selection: { kind: 'custom', id: 'inconnu' },
+                customThemes: [
+                    null as never,
+                    {
+                        id: 'x',
+                        name: '   ',
+                        settings: customSettings,
+                        createdAt: 1,
+                        updatedAt: 1,
+                    },
+                    {
+                        id: 'y',
+                        name: 'Valide',
+                        settings: {
+                            ...customSettings,
+                            transparency: 500,
+                            blur: -20,
+                        },
+                        createdAt: 1,
+                        updatedAt: 1,
+                    },
+                ],
+            },
+            'overwrite',
+        );
+        expect(counts.themesAdded).toBe(1);
+        const state = lg.getState();
+        expect(state.settings.transparency).toBe(100);
+        expect(state.settings.blur).toBe(0);
+        expect(state.customThemes.map(item => item.id)).toEqual(['y']);
+        expect(state.selection).toEqual({ kind: 'custom', id: 'y' });
+    });
+});

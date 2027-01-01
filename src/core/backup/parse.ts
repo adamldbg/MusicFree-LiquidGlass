@@ -1,4 +1,11 @@
 import { os } from '@/infra/device';
+import {
+    clampGlassSettings,
+    findMatchingPreset,
+    GLASS_PRESETS,
+    LIQUID_GLASS_LIMITS,
+    sameGlassSettings,
+} from '@/utils/glassPresets';
 import { isFiniteNumber, isNonEmptyString, isRecord } from '@/utils/guards';
 import { isLocalPlatform } from '@/utils/media';
 import { looksLikeHttpUrl } from '@/utils/url';
@@ -11,6 +18,13 @@ import type {
     BackupSettings,
     ParseBackupResult,
 } from './types';
+import type {
+    GlassPresetId,
+    GlassSelection,
+    GlassSettings,
+    CustomGlassTheme,
+    LiquidGlassTransfer,
+} from '@/core/liquidGlass';
 import type { MediaMetaTransferItem } from '@/core/mediaMeta';
 import type {
     LocalPlaylistTransferItem,
@@ -400,6 +414,95 @@ function normalizeSettings(
     return { values: raw.values };
 }
 
+/** Normalise un thème personnalisé Liquid Glass venu d'une sauvegarde */
+function normalizeTransferTheme(value: unknown): CustomGlassTheme | null {
+    if (!isRecord(value) || !isNonEmptyString(value.id)) {
+        return null;
+    }
+    const rawName = typeof value.name === 'string' ? value.name.trim() : '';
+    const name = [...rawName]
+        .slice(0, LIQUID_GLASS_LIMITS.nameMaxLength)
+        .join('');
+    if (name === '') {
+        return null;
+    }
+    const settings = clampGlassSettings(value.settings);
+    const createdAt = isFiniteNumber(value.createdAt)
+        ? value.createdAt
+        : Date.now();
+    const updatedAt = isFiniteNumber(value.updatedAt)
+        ? value.updatedAt
+        : createdAt;
+    return { id: value.id, name, settings, createdAt, updatedAt };
+}
+
+/** Valide la sélection Liquid Glass par rapport aux réglages et thèmes disponibles */
+function normalizeGlassSelection(
+    value: unknown,
+    settings: GlassSettings,
+    themes: readonly CustomGlassTheme[],
+): GlassSelection {
+    const presetIds = Object.keys(GLASS_PRESETS) as GlassPresetId[];
+    if (isRecord(value)) {
+        if (
+            value.kind === 'preset' &&
+            typeof value.id === 'string' &&
+            presetIds.includes(value.id as GlassPresetId)
+        ) {
+            return { kind: 'preset', id: value.id as GlassPresetId };
+        }
+        if (
+            value.kind === 'custom' &&
+            typeof value.id === 'string' &&
+            themes.some(theme => theme.id === value.id)
+        ) {
+            return { kind: 'custom', id: value.id };
+        }
+        if (value.kind === 'custom-settings') {
+            return { kind: 'custom-settings' };
+        }
+    }
+    const presetId = findMatchingPreset(settings);
+    if (presetId) {
+        return { kind: 'preset', id: presetId };
+    }
+    const custom = themes.find(theme =>
+        sameGlassSettings(settings, theme.settings),
+    );
+    if (custom) {
+        return { kind: 'custom', id: custom.id };
+    }
+    return { kind: 'custom-settings' };
+}
+
+/** 归一 liquidGlass：réglages bornés, thèmes valides dédupliqués (max 30), sélection cohérente */
+function normalizeLiquidGlass(raw: unknown): LiquidGlassTransfer | undefined {
+    if (!isRecord(raw)) {
+        return undefined;
+    }
+    const settings = clampGlassSettings(raw.settings);
+    const themes: CustomGlassTheme[] = [];
+    const seen = new Set<string>();
+    const rawThemes = Array.isArray(raw.customThemes) ? raw.customThemes : [];
+    for (const item of rawThemes) {
+        const theme = normalizeTransferTheme(item);
+        if (
+            !theme ||
+            seen.has(theme.id) ||
+            themes.length >= LIQUID_GLASS_LIMITS.maxCustomThemes
+        ) {
+            continue;
+        }
+        seen.add(theme.id);
+        themes.push(theme);
+    }
+    return {
+        settings,
+        selection: normalizeGlassSelection(raw.selection, settings, themes),
+        customThemes: themes,
+    };
+}
+
 /** v2 / future：读 sections，逐段结构校验（malformed 丢段、不整体拒绝），settings 平台门控 */
 function parseV2(
     obj: Record<string, unknown>,
@@ -436,6 +539,10 @@ function parseV2(
     const settings = normalizeSettings(rawSections.settings, origin?.platform);
     if (settings) {
         sections.settings = settings;
+    }
+    const liquidGlass = normalizeLiquidGlass(rawSections.liquidGlass);
+    if (liquidGlass) {
+        sections.liquidGlass = liquidGlass;
     }
 
     return {

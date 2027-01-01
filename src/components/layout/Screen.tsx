@@ -1,14 +1,22 @@
 import { useAtomValue } from 'jotai';
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
+import Animated, {
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import {
+    budgetDuration,
     chromeIsDarkAtom,
     useColors,
     useHasBackgroundLayer,
     type Colors,
 } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { colord } from '@/utils/color';
 
 import { LiquidGlassAmbient } from './LiquidGlassAmbient';
@@ -57,6 +65,22 @@ export function Screen({
 }: ScreenProps) {
     const colors = useColors();
     const hasThemedBackground = useHasBackgroundLayer();
+    const budget = useMotionBudget();
+    const entrance = useSharedValue(budget.transitions ? 0 : 1);
+    useEffect(() => {
+        if (!budget.transitions) {
+            entrance.value = 1;
+            return;
+        }
+        entrance.value = withTiming(1, {
+            duration: budgetDuration(240, budget, 80),
+            easing: Easing.out(Easing.cubic),
+        });
+    }, [budget, entrance]);
+    const entranceStyle = useAnimatedStyle(() => ({
+        opacity: 0.82 + 0.18 * entrance.value,
+        transform: [{ translateY: (1 - entrance.value) * 10 }],
+    }));
     // 状态栏后方铺的是顶栏的 surface（必要时再压在壁纸上），既不是裸壁纸也不是底色 token。
     // 用默认底色的页面全都带 AppBar——唯一没有 AppBar 的沉浸播放页用的是 coverVeil，走下面那支
     const chromeIsDark = useAtomValue(chromeIsDarkAtom);
@@ -85,7 +109,9 @@ export function Screen({
                     edges={[...edges, ...HORIZONTAL_EDGES]}
                     style={styles.content}
                 >
-                    {children}
+                    <Animated.View style={[styles.content, entranceStyle]}>
+                        {children}
+                    </Animated.View>
                 </SafeAreaView>
             </SubstrateScope>
         </View>

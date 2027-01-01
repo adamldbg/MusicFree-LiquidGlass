@@ -1,5 +1,10 @@
 import type { IConfig } from '@/core/config';
 import type {
+    ILiquidGlassTransfer,
+    LiquidGlassRestoreResult,
+    LiquidGlassTransfer,
+} from '@/core/liquidGlass';
+import type {
     IMediaMetaTransfer,
     MediaMetaRestoreResult,
     MediaMetaTransferItem,
@@ -36,7 +41,8 @@ export type BackupSectionName =
     | 'starredPlaylists'
     | 'plugins'
     | 'mediaMeta'
-    | 'settings';
+    | 'settings'
+    | 'liquidGlass';
 
 /** 平台域设置段：白名单键值对（值在 apply 时按 key 校验） */
 export interface BackupSettings {
@@ -50,6 +56,7 @@ export interface BackupSections {
     plugins?: PluginsTransfer;
     mediaMeta?: readonly MediaMetaTransferItem[];
     settings?: BackupSettings;
+    liquidGlass?: LiquidGlassTransfer;
 }
 
 /**
@@ -111,6 +118,7 @@ export interface RestoreBackupResult {
     plugins: RestoreSectionOutcome<PluginsRestoreResult>;
     mediaMeta: RestoreSectionOutcome<MediaMetaRestoreResult>;
     settings: RestoreSectionOutcome<SettingsRestoreResult>;
+    liquidGlass: RestoreSectionOutcome<LiquidGlassRestoreResult>;
     /** 因非「同一安装」被整批忽略的本地媒体引用条数（跨设备恢复提示用） */
     localMediaIgnored: number;
 }
@@ -279,4 +287,5 @@ export interface BackupDeps {
     pluginManager: IPluginTransfer & Pick<IPluginManager, 'getOrder'>;
     mediaMeta: IMediaMetaTransfer;
     config: IConfig;
+    liquidGlass: ILiquidGlassTransfer;
 }

@@ -3,6 +3,9 @@
  * 唯一知道各 core 具体实现的地方；只装配、不含业务；随各轮增量补
  */
 
+import { Platform } from 'react-native';
+
+import { Accounts, provideAccounts } from '@/core/accounts';
 import { AppUpdate, provideAppUpdate } from '@/core/appUpdate';
 import { AppWidget, provideAppWidget } from '@/core/appWidget';
 import { AudioEffect, provideAudioEffect } from '@/core/audioEffect';
@@ -25,12 +28,20 @@ import { SleepTimer, provideSleepTimer } from '@/core/sleepTimer';
 import { provideTheme, Theme } from '@/core/theme';
 import { getLocale } from '@/i18n';
 import {
+    addAuthUrlListener,
+    getInitialAuthUrl,
+    getWebOrigin,
+    openAuthUrl,
+    secureTokenStore,
+} from '@/infra/accountsPlatform';
+import {
     appVersion,
     buildNumber,
     deviceModel,
     os,
     osVersion,
 } from '@/infra/device';
+import { getOrCreateMMKV } from '@/infra/storage';
 
 /** 同步装配 core 单例（按拓扑序：被依赖的在前） */
 export function assembleContainer(): void {
@@ -65,7 +76,27 @@ export function assembleContainer(): void {
     provideTheme(new Theme({ errorLog }));
 
     // —— Liquid Glass : préférences de verre personnalisables (MMKV, lecture synchrone) ——
-    provideLiquidGlass(new LiquidGlass());
+    const liquidGlass = new LiquidGlass();
+    provideLiquidGlass(liquidGlass);
+
+    // —— Comptes : accueil, Spotify OAuth PKCE (jetons stockés hors config), Deezer indisponible ——
+    const accountPrefs = getOrCreateMMKV('App.accounts');
+    provideAccounts(
+        new Accounts({
+            prefs: {
+                get: key => accountPrefs.getString(key),
+                set: (key, value) => {
+                    accountPrefs.set(key, value);
+                },
+            },
+            tokens: secureTokenStore,
+            openUrl: openAuthUrl,
+            addUrlListener: addAuthUrlListener,
+            getInitialUrl: getInitialAuthUrl,
+            platform: Platform.OS,
+            webOrigin: getWebOrigin,
+        }),
+    );
 
     // —— player：依赖 pluginManager、config 和 mediaMeta ——
     const player = new Player({ pluginManager, config, mediaMeta });
@@ -134,6 +165,7 @@ export function assembleContainer(): void {
         pluginManager,
         mediaMeta,
         config,
+        liquidGlass,
     });
     provideBackup(backup);
 

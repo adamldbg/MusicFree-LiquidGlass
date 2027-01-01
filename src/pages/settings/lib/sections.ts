@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { isAppWidgetSupported } from '@/core/appWidget';
 import { isDownloadSupported } from '@/core/download';
 
+import { AccountsSection } from '../components/AccountsSection';
 import { AppWidgetSection } from '../components/AppWidgetSection';
 import { CacheSection } from '../components/CacheSection';
 import { CarSection } from '../components/CarSection';
@@ -25,6 +26,7 @@ export type SettingsSectionKey =
     | 'car'
     | 'playlist'
     | 'interface'
+    | 'accounts'
     | 'appWidget'
     | 'plugin'
     | 'cache'
@@ -94,6 +96,13 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
         titleKey: 'settings.interface.section',
         icon: 'palette',
         Component: InterfaceSection,
+        visible: true,
+    },
+    {
+        key: 'accounts',
+        titleKey: 'settings.accounts.section',
+        icon: 'user-round',
+        Component: AccountsSection,
         visible: true,
     },
     {

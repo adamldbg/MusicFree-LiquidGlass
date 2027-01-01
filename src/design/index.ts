@@ -2,6 +2,14 @@ export { useColors } from './useColors';
 export { useBackgroundLayer } from './useBackgroundLayer';
 export { useHasBackgroundLayer } from './useHasBackgroundLayer';
 export { usePageFade, type PageFade } from './usePageFade';
+export {
+    budgetDuration,
+    isLowEndDevice,
+    resolveMotionBudget,
+    type MotionBudget,
+    type MotionBudgetInput,
+    type MotionBudgetLevel,
+} from './motionBudget';
 export { useTextShadow } from './useTextShadow';
 export {
     activeLiquidGlassSettingsAtom,

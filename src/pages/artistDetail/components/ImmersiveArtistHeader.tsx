@@ -1,12 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+    useAnimatedStyle,
+    type SharedValue,
+} from 'react-native-reanimated';
 
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Text } from '@/components/ui/Text';
 import { layout, space, useColors } from '@/design';
 import { useContentGutter } from '@/hooks/useContentColumn';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useT } from '@/i18n';
 import { colord } from '@/utils/color';
 import { showMediaDescriptionPanel } from '@/widgets/overlays/MediaDescriptionPanel';
@@ -23,9 +28,26 @@ const FALLBACK_ICON_SIZE = 76;
  * avatar 全出血 cover + 底部 mask scrim（保 coverText 可读）；name/事实/简介叠封面下部
  * 缺 avatar：surfaceVariant 封面槽 + 居中大 user-round（textSecondary），保持相同沉浸高度、不伪造宣传图
  */
-export function ImmersiveArtistHeader({ profile }: { profile: ArtistProfile }) {
+export function ImmersiveArtistHeader({
+    profile,
+    scrollY,
+}: {
+    profile: ArtistProfile;
+    /** Défilement du header : légère parallaxe de l'avatar quand le budget l'autorise */
+    scrollY?: SharedValue<number>;
+}) {
     const t = useT();
     const colors = useColors();
+    const budget = useMotionBudget();
+    const parallaxStyle = useAnimatedStyle(() => ({
+        transform: [
+            {
+                translateY:
+                    scrollY && budget.parallax ? scrollY.value * 0.22 : 0,
+            },
+            { scale: scrollY && budget.parallax ? 1.08 : 1 },
+        ],
+    }));
     const { name, avatar, fans, worksNum, description } = profile;
     // 记失败的具体 URL（非布尔）：源变新值即重试，不因旧 URL 失败永久遮盖新封面
     const [failedAvatar, setFailedAvatar] = useState<string>();
@@ -61,18 +83,23 @@ export function ImmersiveArtistHeader({ profile }: { profile: ArtistProfile }) {
             style={[styles.cover, { backgroundColor: colors.surfaceVariant }]}
         >
             {showAvatarImage ? (
-                // key=URL：源变化时卸载旧原生实例，杜绝旧 onError 误标新源失败
-                <Image
-                    key={avatar}
-                    source={avatar}
-                    contentFit="cover"
-                    // transition=0：切 tab 时封面随列表重挂，命中缓存即时显示、不走淡入（免闪）
-                    transition={0}
-                    // 封面盖在列表上，滚动手势透传到下方列表（收起封面）
+                <Animated.View
                     pointerEvents="none"
-                    style={StyleSheet.absoluteFill}
-                    onError={() => setFailedAvatar(avatar)}
-                />
+                    style={[StyleSheet.absoluteFill, parallaxStyle]}
+                >
+                    {/* key=URL：源变化时卸载旧原生实例，杜绝旧 onError 误标新源失败 */}
+                    <Image
+                        key={avatar}
+                        source={avatar}
+                        contentFit="cover"
+                        // transition=0：切 tab 时封面随列表重挂，命中缓存即时显示、不走淡入（免闪）
+                        transition={0}
+                        // 封面盖在列表上，滚动手势透传到下方列表（收起封面）
+                        pointerEvents="none"
+                        style={StyleSheet.absoluteFill}
+                        onError={() => setFailedAvatar(avatar)}
+                    />
+                </Animated.View>
             ) : (
                 <View
                     pointerEvents="none"
@@ -179,6 +206,7 @@ const styles = StyleSheet.create({
     cover: {
         width: '100%',
         height: ARTIST_COVER_HEIGHT,
+        overflow: 'hidden',
     },
     fallback: {
         position: 'absolute',

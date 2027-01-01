@@ -36,6 +36,7 @@ const SECTION_LABEL_KEYS: Record<BackupSectionName, PlainKey> = {
     plugins: 'restoreConfirmPanel.section.plugins',
     mediaMeta: 'restoreConfirmPanel.section.mediaMeta',
     settings: 'restoreConfirmPanel.section.settings',
+    liquidGlass: 'restoreConfirmPanel.section.liquidGlass',
 };
 
 export interface RestoreConfirmOptions {
@@ -58,6 +59,7 @@ interface SectionRow {
 const MODE_SECTIONS: readonly BackupSectionName[] = [
     'musicSheets',
     'starredPlaylists',
+    'liquidGlass',
 ];
 
 /**
@@ -122,6 +124,14 @@ function summarize(
             section: 'settings',
             summary: t('restoreConfirmPanel.content.settings', {
                 count: Object.keys(sections.settings.values).length,
+            }),
+        });
+    }
+    if (sections.liquidGlass) {
+        rows.push({
+            section: 'liquidGlass',
+            summary: t('restoreConfirmPanel.content.liquidGlass', {
+                count: sections.liquidGlass.customThemes.length,
             }),
         });
     }
