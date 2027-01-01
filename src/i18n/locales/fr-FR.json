@@ -649,7 +649,22 @@
         "suggestionsTitle": "Suggestions",
         "suggestionsHint": "Résultats dans votre bibliothèque",
         "suggestionHistory": "Recherche : {query}",
-        "noSuggestions": "Aucune suggestion locale"
+        "noSuggestions": "Aucune suggestion locale",
+        "providersTitle": "Sources musicales",
+        "providerStatus": {
+            "ready": "prêt",
+            "needs_account": "compte requis",
+            "unsupported": "non pris en charge",
+            "api_key_required": "clé API requise"
+        },
+        "manageSources": "Ouvrir Comptes",
+        "onlineSuggestionsTitle": "Résultats en direct",
+        "onlineSuggestionsHint": "Catalogue réel : Deezer, Apple Music et Spotify si connecté",
+        "onlineSearching": "Recherche en cours…",
+        "onlineSearchFailed": "Recherche en ligne impossible",
+        "noOnlineResults": "Aucun résultat en ligne pour le moment",
+        "previewUnavailable": "Extrait indisponible pour ce morceau. Installez un plugin source pour la lecture complète.",
+        "collectionEmpty": "Aucun morceau renvoyé par cette source."
     },
     "searchInList": {
         "prompt": "Rechercher des morceaux",
@@ -2387,6 +2402,10 @@
         "abortedTitle": "Import annulé",
         "resultLine": "{imported} importés · {duplicates} doublons · {notFound} introuvables",
         "openPlaylist": "Ouvrir la playlist",
-        "notFoundTitle": "Morceaux introuvables ({count})"
+        "notFoundTitle": "Morceaux introuvables ({count})",
+        "platformTitle": "Spotify",
+        "connectedAs": "Connecté en tant que {name}",
+        "previewFallbackNote": "Aucun plugin source actif : les morceaux trouvés seront importés comme extraits réels de 30 s du catalogue public Deezer (plateforme d’origine conservée). Installez un plugin source pour la lecture complète.",
+        "notCreated": "Aucun morceau trouvé — playlist non créée."
     }
 }

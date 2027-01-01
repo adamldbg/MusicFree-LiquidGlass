@@ -14,7 +14,7 @@ import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPa
 import { useSearchResults } from '../hooks/useSearchResults';
 
 import type { SearchType } from '../lib/searchTypes';
-import type { Plugin } from '@/core/plugin';
+import type { SearchSource } from '../lib/source';
 import type {
     AlbumItemBase,
     ArtistItem,
@@ -33,7 +33,7 @@ export const SearchResults = memo(function SearchResultsView({
     type,
     query,
 }: {
-    source: Plugin;
+    source: SearchSource;
     type: SearchType;
     query: string;
 }) {
@@ -43,6 +43,7 @@ export const SearchResults = memo(function SearchResultsView({
         items,
         isLoading,
         isError,
+        errorMessage,
         isRefetching,
         refresh,
         hasNextPage,
@@ -69,31 +70,76 @@ export const SearchResults = memo(function SearchResultsView({
         }
     }, []);
 
+    // Catalogue intégré : page de détail locale (album / artiste / playlist réels)
+    const openCatalog = useCallback(
+        (
+            item: AlbumItemBase | ArtistItem | PlaylistItemBase,
+            itemType: 'album' | 'artist' | 'playlist',
+        ) => {
+            if (source.providerId) {
+                navigation.navigate('CatalogDetail', {
+                    provider: source.providerId as
+                        | 'spotify'
+                        | 'deezer'
+                        | 'apple',
+                    type: itemType,
+                    id: String(item.id),
+                    title:
+                        itemType === 'artist'
+                            ? (item as ArtistItem).name
+                            : (item as AlbumItemBase | PlaylistItemBase)
+                                  .title ?? '',
+                    subtitle:
+                        itemType === 'artist'
+                            ? (item as ArtistItem).description
+                            : (item as AlbumItemBase | PlaylistItemBase).artist,
+                    artwork:
+                        itemType === 'artist'
+                            ? (item as ArtistItem).avatar
+                            : (item as AlbumItemBase | PlaylistItemBase)
+                                  .artwork,
+                });
+                return true;
+            }
+            return false;
+        },
+        [navigation, source.providerId],
+    );
+
     // 歌手结果 → 插件歌手详情页：同歌单入口（DTO 存 stash、只传 ticket）
     const openArtist = useCallback(
         (artistItem: ArtistItem) => {
+            if (openCatalog(artistItem, 'artist')) {
+                return;
+            }
             const ticket = stash(artistItem);
             navigation.navigate('ArtistDetail', { ticket });
         },
-        [navigation],
+        [navigation, openCatalog],
     );
 
     // 歌单结果 → 插件歌单详情页：DTO 存 stash、只传 ticket（PlaylistItemBase 含插件私有字段、不可靠序列化）
     const openPlaylist = useCallback(
         (playlistItem: PlaylistItemBase) => {
+            if (openCatalog(playlistItem, 'playlist')) {
+                return;
+            }
             const ticket = stash(playlistItem);
             navigation.navigate('PluginPlaylistDetail', { ticket });
         },
-        [navigation],
+        [navigation, openCatalog],
     );
 
     // 专辑结果 → 插件专辑详情页：同歌单入口（DTO 存 stash、只传 ticket）
     const openAlbum = useCallback(
         (albumItem: AlbumItemBase) => {
+            if (openCatalog(albumItem, 'album')) {
+                return;
+            }
             const ticket = stash(albumItem);
             navigation.navigate('PluginAlbumDetail', { ticket });
         },
-        [navigation],
+        [navigation, openCatalog],
     );
 
     const openItemMenu = useCallback((item: MusicItem) => {
@@ -166,8 +212,9 @@ export const SearchResults = memo(function SearchResultsView({
             empty={
                 isError
                     ? {
-                          icon: 'search',
+                          icon: 'triangle-alert',
                           title: t('feedback.loadFailed'),
+                          description: errorMessage,
                           action: {
                               label: t('common.retry'),
                               onPress: refresh,

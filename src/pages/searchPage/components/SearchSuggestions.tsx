@@ -1,24 +1,47 @@
 import { useNavigation } from '@react-navigation/native';
-import { useMemo } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import {
+    ActivityIndicator,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    View,
+} from 'react-native';
 
+import { showToast } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
 import { ListItem } from '@/components/ui/ListItem';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
+import { useAccounts } from '@/core/accounts';
 import { useLocalCollections, useLocalMusicList } from '@/core/localMusic';
 import { player } from '@/core/player';
 import { FAVORITE_PLAYLIST_ID, useLocalPlaylists } from '@/core/playlist';
-import { radius, space } from '@/design';
+import { catalogSearch, PROVIDER_LABEL } from '@/core/search';
+import { radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { firstNonBlank } from '@/utils/text';
 import { useLocalMusicCover } from '@/widgets/hooks/useLocalMusicCover';
+import { SearchSourcesStatus } from '@/widgets/SearchSourcesStatus';
 
 import { useSearchHistory } from '../lib/history';
 
+import type { SearchType } from '../lib/searchTypes';
 import type { LocalCollection } from '@/core/localMusic';
 import type { LocalPlaylist } from '@/core/playlist';
-import type { MediaRef, MusicItem } from '@/types';
+import type {
+    CatalogProviderId,
+    CatalogProviderInfo,
+    CatalogSearchItem,
+    CatalogSearchType,
+} from '@/core/search';
+import type {
+    AlbumItemBase,
+    ArtistItem,
+    MediaRef,
+    MusicItem,
+    PlaylistItemBase,
+} from '@/types';
 
 const MAX_HISTORY = 4;
 const MAX_TRACKS = 6;
@@ -182,13 +205,17 @@ function PlaylistSuggestion({
 export function SearchSuggestions({
     query,
     onSubmit,
+    providerInfos,
 }: {
     query: string;
     /** Soumettre une recherche (historique → résultats en ligne) */
     onSubmit: (query: string) => void;
+    providerInfos: readonly CatalogProviderInfo[];
 }) {
     const t = useT();
+    const colors = useColors();
     const navigation = useNavigation();
+    const { spotifyConnected } = useAccounts();
     const history = useSearchHistory();
     const playlists = useLocalPlaylists();
     const albums = useLocalCollections('albums');
@@ -250,12 +277,187 @@ export function SearchSuggestions({
         [allLocalTracks, query],
     );
 
+    // ——— Suggestions en ligne réelles (Deezer/Apple publics + Spotify connecté) ———
+    const [onlineGroups, setOnlineGroups] = useState<
+        {
+            key: string;
+            provider: CatalogProviderId;
+            type: SearchType;
+            items: CatalogSearchItem[];
+        }[]
+    >([]);
+    const [onlineLoading, setOnlineLoading] = useState(false);
+    const [onlineDone, setOnlineDone] = useState(false);
+    const [onlineError, setOnlineError] = useState<string>();
+    const trimmedQuery = query.trim();
+    useEffect(() => {
+        if (trimmedQuery.length < 2) {
+            setOnlineGroups([]);
+            setOnlineError(undefined);
+            setOnlineLoading(false);
+            setOnlineDone(false);
+            return;
+        }
+        let cancelled = false;
+        setOnlineLoading(true);
+        setOnlineError(undefined);
+        const timer = setTimeout(() => {
+            const providers: CatalogProviderId[] = [
+                ...(spotifyConnected
+                    ? (['spotify'] as CatalogProviderId[])
+                    : []),
+                'deezer',
+                'apple',
+            ];
+            const types: SearchType[] = [
+                'music',
+                'artist',
+                'album',
+                'playlist',
+            ];
+            const tasks: {
+                provider: CatalogProviderId;
+                type: SearchType;
+                promise: ReturnType<typeof catalogSearch.search>;
+            }[] = [];
+            for (const provider of providers) {
+                for (const type of types) {
+                    if (!catalogSearch.supports(provider, type)) {
+                        continue;
+                    }
+                    tasks.push({
+                        provider,
+                        type,
+                        promise: catalogSearch.search(
+                            provider,
+                            type as CatalogSearchType,
+                            trimmedQuery,
+                            1,
+                        ),
+                    });
+                }
+            }
+            Promise.allSettled(tasks.map(task => task.promise)).then(
+                results => {
+                    if (cancelled) {
+                        return;
+                    }
+                    const groups: typeof onlineGroups = [];
+                    let failures = 0;
+                    let lastError = '';
+                    results.forEach((result, i) => {
+                        const task = tasks[i];
+                        if (!task) {
+                            return;
+                        }
+                        if (result.status === 'rejected') {
+                            failures += 1;
+                            const reason: unknown = result.reason;
+                            lastError =
+                                reason instanceof Error
+                                    ? reason.message
+                                    : String(reason);
+                            return;
+                        }
+                        const items = result.value.data.slice(0, 3);
+                        if (items.length > 0) {
+                            groups.push({
+                                key: `${task.provider}:${task.type}`,
+                                provider: task.provider,
+                                type: task.type,
+                                items,
+                            });
+                        }
+                    });
+                    // Erreur seulement si aucune source n'a répondu (ex. réseau coupé)
+                    setOnlineError(
+                        failures === tasks.length && failures > 0
+                            ? lastError || t('search.onlineSearchFailed')
+                            : undefined,
+                    );
+                    setOnlineGroups(groups);
+                    setOnlineLoading(false);
+                    setOnlineDone(true);
+                },
+            );
+        }, 450);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [trimmedQuery, spotifyConnected, t]);
+
+    const onlineTracks = useMemo<MusicItem[]>(() => {
+        const tracks: MusicItem[] = [];
+        for (const group of onlineGroups) {
+            if (group.type !== 'music') {
+                continue;
+            }
+            for (const item of group.items) {
+                const track = item as MusicItem;
+                if (track.url) {
+                    tracks.push(track);
+                }
+            }
+        }
+        return tracks;
+    }, [onlineGroups]);
+
+    const openSuggestion = (
+        group: {
+            provider: CatalogProviderId;
+            type: SearchType;
+        },
+        item: CatalogSearchItem,
+    ) => {
+        if (group.type === 'music') {
+            const track = item as MusicItem;
+            if (!track.url) {
+                showToast(t('search.previewUnavailable'), { type: 'info' });
+                return;
+            }
+            player.replaceQueueAndPlay(track, onlineTracks).catch(() => {});
+            return;
+        }
+        const id = (item as { id?: string }).id;
+        if (
+            id &&
+            (group.provider === 'spotify' ||
+                group.provider === 'deezer' ||
+                group.provider === 'apple')
+        ) {
+            const artistItem = item as ArtistItem;
+            const mediaItem = item as AlbumItemBase | PlaylistItemBase;
+            navigation.navigate('CatalogDetail', {
+                provider: group.provider,
+                type: group.type,
+                id,
+                title:
+                    group.type === 'artist'
+                        ? artistItem.name
+                        : mediaItem.title ?? '',
+                subtitle:
+                    group.type === 'artist'
+                        ? artistItem.description
+                        : mediaItem.artist,
+                artwork:
+                    group.type === 'artist'
+                        ? artistItem.avatar
+                        : mediaItem.artwork,
+            });
+            return;
+        }
+        onSubmit(trimmedQuery);
+    };
+
     const nothing =
         historyMatches.length === 0 &&
         playlistMatches.length === 0 &&
         albumMatches.length === 0 &&
         artistMatches.length === 0 &&
-        localTracks.length === 0;
+        localTracks.length === 0 &&
+        onlineGroups.length === 0 &&
+        !onlineLoading;
 
     const openCollection = (
         view: 'albums' | 'artists',
@@ -292,6 +494,109 @@ export function SearchSuggestions({
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
         >
+            <View style={styles.header}>
+                <Text size="md" weight="bold">
+                    {onlineLoading
+                        ? t('search.onlineSearching')
+                        : t('search.onlineSuggestionsTitle')}
+                </Text>
+                <Text size="xs" color="textSecondary">
+                    {t('search.onlineSuggestionsHint')}
+                </Text>
+            </View>
+            {onlineLoading ? (
+                <ActivityIndicator
+                    style={styles.onlineLoader}
+                    size="small"
+                    color={colors.primary}
+                />
+            ) : null}
+            {onlineError ? (
+                <Text size="sm" color="danger" style={styles.onlineError}>
+                    {t('search.onlineSearchFailed')} : {onlineError}
+                </Text>
+            ) : null}
+            {onlineGroups.map(group =>
+                group.items.map(item => {
+                    const music = item as MusicItem;
+                    const artist = item as ArtistItem;
+                    const media = item as AlbumItemBase | PlaylistItemBase;
+                    const title =
+                        group.type === 'music'
+                            ? music.title
+                            : group.type === 'artist'
+                            ? artist.name
+                            : media.title ?? '';
+                    const subtitle = [
+                        group.type === 'music'
+                            ? music.artist
+                            : group.type === 'artist'
+                            ? t('media.type.artist')
+                            : group.type === 'album'
+                            ? media.artist
+                            : media.artist,
+                        PROVIDER_LABEL[group.provider],
+                    ]
+                        .filter(Boolean)
+                        .join(' · ');
+                    const artwork =
+                        group.type === 'music'
+                            ? music.artwork
+                            : group.type === 'artist'
+                            ? artist.avatar
+                            : media.artwork;
+                    const id =
+                        (item as { id?: string }).id ?? `${group.key}:${title}`;
+                    return (
+                        <ListItem
+                            key={`online-${group.key}-${id}`}
+                            onPress={() => openSuggestion(group, item)}
+                            accessibilityLabel={`${title}, ${subtitle}`}
+                            leading={
+                                <MediaCover
+                                    source={artwork}
+                                    fallbackIcon={
+                                        group.type === 'artist'
+                                            ? 'user-round'
+                                            : group.type === 'playlist'
+                                            ? 'list-music'
+                                            : group.type === 'album'
+                                            ? 'disc-3'
+                                            : 'disc-3'
+                                    }
+                                    size={44}
+                                    round={group.type === 'artist'}
+                                    radius={radius.md}
+                                />
+                            }
+                            title={
+                                <Text
+                                    size="md"
+                                    weight="medium"
+                                    numberOfLines={1}
+                                >
+                                    {title}
+                                </Text>
+                            }
+                            subtitle={
+                                <Text
+                                    size="sm"
+                                    color="textSecondary"
+                                    numberOfLines={1}
+                                >
+                                    {subtitle}
+                                </Text>
+                            }
+                        />
+                    );
+                }),
+            )}
+            {onlineDone && onlineGroups.length === 0 && !onlineError ? (
+                <Text size="sm" color="textSecondary" style={styles.empty}>
+                    {t('search.noOnlineResults')}
+                </Text>
+            ) : null}
+
             <View style={styles.header}>
                 <Text size="md" weight="bold">
                     {t('search.suggestionsTitle')}
@@ -393,6 +698,7 @@ export function SearchSuggestions({
                     {t('search.noSuggestions')}
                 </Text>
             ) : null}
+            <SearchSourcesStatus infos={providerInfos} compact />
         </ScrollView>
     );
 }
@@ -419,5 +725,14 @@ const styles = StyleSheet.create({
     empty: {
         paddingHorizontal: space.lg,
         paddingVertical: space.lg,
+    },
+    onlineLoader: {
+        alignSelf: 'flex-start',
+        marginHorizontal: space.lg,
+        marginVertical: space.xs,
+    },
+    onlineError: {
+        paddingHorizontal: space.lg,
+        paddingVertical: space.sm,
     },
 });

@@ -207,6 +207,17 @@ export default function AccountsScreen() {
                                     {t('accounts.spotify.configure')}
                                 </Button>
                             ) : null}
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                tone="neutral"
+                                icon="import"
+                                onPress={() =>
+                                    navigation.navigate('SpotifyImport')
+                                }
+                            >
+                                {t('accounts.spotify.importPlaylists')}
+                            </Button>
                         </View>
                     )}
 

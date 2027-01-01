@@ -625,7 +625,22 @@
         "suggestionsTitle": "建议",
         "suggestionsHint": "来自本地曲库的匹配",
         "suggestionHistory": "搜索：{query}",
-        "noSuggestions": "没有本地建议"
+        "noSuggestions": "没有本地建议",
+        "providersTitle": "音乐来源",
+        "providerStatus": {
+            "ready": "可用",
+            "needs_account": "需要账户",
+            "unsupported": "不支持",
+            "api_key_required": "需要 API 密钥"
+        },
+        "manageSources": "打开账户",
+        "onlineSuggestionsTitle": "实时结果",
+        "onlineSuggestionsHint": "真实目录：Deezer、Apple Music，连接后含 Spotify",
+        "onlineSearching": "搜索中…",
+        "onlineSearchFailed": "在线搜索失败",
+        "noOnlineResults": "暂时没有在线结果",
+        "previewUnavailable": "该曲目暂无试听。安装源插件以完整播放。",
+        "collectionEmpty": "此来源未返回曲目。"
     },
     "searchInList": {
         "prompt": "搜索歌曲",
@@ -2320,6 +2335,10 @@
         "abortedTitle": "导入已取消",
         "resultLine": "已导入 {imported} · 重复 {duplicates} · 未找到 {notFound}",
         "openPlaylist": "打开歌单",
-        "notFoundTitle": "未找到的歌曲（{count}）"
+        "notFoundTitle": "未找到的歌曲（{count}）",
+        "platformTitle": "Spotify",
+        "connectedAs": "已登录为 {name}",
+        "previewFallbackNote": "未启用源插件：匹配的曲目将以 Deezer 公共目录的真实 30 秒试听导入（保留原平台）。安装源插件以完整播放。",
+        "notCreated": "未找到曲目——未创建歌单。"
     }
 }

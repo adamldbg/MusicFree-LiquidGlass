@@ -12,6 +12,7 @@ import type {
     ImportTrackOutcome,
     SpotifyTrackRef,
 } from './types';
+import type { MusicItem } from '@/types';
 
 const DEFAULT_BATCH_SIZE = 25;
 
@@ -184,13 +185,23 @@ export async function importSpotifyPlaylist(
             continue;
         }
 
-        const refKey = musicRefKey(match.music);
+        // Conserve la pochette Spotify si le plugin n'en fournit pas, et garde les
+        // identifiants source disponibles (Spotify + ISRC) sur le morceau importé.
+        const matchedMusic: MusicItem = {
+            ...match.music,
+            ...(!match.music.artwork && track.artwork
+                ? { artwork: track.artwork }
+                : {}),
+            ...(track.id ? { spotifyId: track.id } : {}),
+            ...(track.isrc ? { isrc: track.isrc } : {}),
+        };
+        const refKey = musicRefKey(matchedMusic);
         if (seenMusic.has(refKey)) {
             const outcome: ImportTrackOutcome = {
                 source: track,
                 status: 'duplicate',
                 method: match.method,
-                music: match.music,
+                music: matchedMusic,
                 candidatesCount: match.candidatesCount,
             };
             outcomes.push(outcome);
@@ -204,11 +215,11 @@ export async function importSpotifyPlaylist(
             source: track,
             status: 'matched',
             method: match.method,
-            music: match.music,
+            music: matchedMusic,
             candidatesCount: match.candidatesCount,
         };
         outcomes.push(outcome);
-        pending.push({ outcome, music: match.music });
+        pending.push({ outcome, music: matchedMusic });
         if (pending.length >= effectiveBatch) {
             if (isAborted()) {
                 break;

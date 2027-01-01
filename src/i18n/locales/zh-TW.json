@@ -625,7 +625,22 @@
         "suggestionsTitle": "建議",
         "suggestionsHint": "來自本機曲庫的符合項目",
         "suggestionHistory": "搜尋：{query}",
-        "noSuggestions": "沒有本機建議"
+        "noSuggestions": "沒有本機建議",
+        "providersTitle": "音樂來源",
+        "providerStatus": {
+            "ready": "可用",
+            "needs_account": "需要帳戶",
+            "unsupported": "不支援",
+            "api_key_required": "需要 API 金鑰"
+        },
+        "manageSources": "開啟帳戶",
+        "onlineSuggestionsTitle": "即時結果",
+        "onlineSuggestionsHint": "真實目錄：Deezer、Apple Music，連線後含 Spotify",
+        "onlineSearching": "搜尋中…",
+        "onlineSearchFailed": "線上搜尋失敗",
+        "noOnlineResults": "暫時沒有線上結果",
+        "previewUnavailable": "此曲目暫無試聽。安裝來源外掛以完整播放。",
+        "collectionEmpty": "此來源未回傳曲目。"
     },
     "searchInList": {
         "prompt": "搜尋歌曲",
@@ -2320,6 +2335,10 @@
         "abortedTitle": "匯入已取消",
         "resultLine": "已匯入 {imported} · 重複 {duplicates} · 找不到 {notFound}",
         "openPlaylist": "開啟播放清單",
-        "notFoundTitle": "找不到的歌曲（{count}）"
+        "notFoundTitle": "找不到的歌曲（{count}）",
+        "platformTitle": "Spotify",
+        "connectedAs": "已登入為 {name}",
+        "previewFallbackNote": "未啟用來源外掛：符合的曲目將以 Deezer 公共目錄的真實 30 秒試聽匯入（保留原平台）。安裝來源外掛以完整播放。",
+        "notCreated": "未找到曲目——未建立歌單。"
     }
 }

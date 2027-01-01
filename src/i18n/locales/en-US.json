@@ -649,7 +649,22 @@
         "suggestionsTitle": "Suggestions",
         "suggestionsHint": "Matches in your library",
         "suggestionHistory": "Search: {query}",
-        "noSuggestions": "No local suggestions"
+        "noSuggestions": "No local suggestions",
+        "providersTitle": "Music sources",
+        "providerStatus": {
+            "ready": "ready",
+            "needs_account": "account required",
+            "unsupported": "not supported",
+            "api_key_required": "API key required"
+        },
+        "manageSources": "Open Accounts",
+        "onlineSuggestionsTitle": "Live results",
+        "onlineSuggestionsHint": "Real catalog: Deezer, Apple Music and Spotify when connected",
+        "onlineSearching": "Searching…",
+        "onlineSearchFailed": "Online search failed",
+        "noOnlineResults": "No online result yet",
+        "previewUnavailable": "Preview unavailable for this track. Install a source plugin for full playback.",
+        "collectionEmpty": "No track returned by this source."
     },
     "searchInList": {
         "prompt": "Search songs",
@@ -2387,6 +2402,10 @@
         "abortedTitle": "Import cancelled",
         "resultLine": "{imported} imported · {duplicates} duplicates · {notFound} not found",
         "openPlaylist": "Open playlist",
-        "notFoundTitle": "Tracks not found ({count})"
+        "notFoundTitle": "Tracks not found ({count})",
+        "platformTitle": "Spotify",
+        "connectedAs": "Connected as {name}",
+        "previewFallbackNote": "No source plugin active: matched tracks will be imported as real 30 s previews from the public Deezer catalog (original platform kept). Install a source plugin for full playback.",
+        "notCreated": "No track found — playlist not created."
     }
 }

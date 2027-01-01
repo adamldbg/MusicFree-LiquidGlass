@@ -6,13 +6,13 @@ import { useT } from '@/i18n';
 
 import { SEARCH_TYPES } from '../lib/searchTypes';
 
-import type { Plugin } from '@/core/plugin';
+import type { SearchSource } from '../lib/source';
 
 interface SourceDirectoryProps {
     /** 支持当前类型的启用源（与 pills 同一份数据） */
-    sources: readonly Plugin[];
-    activePlatform: string | undefined;
-    onSelect(platform: string): void;
+    sources: readonly SearchSource[];
+    activeKey: string | undefined;
+    onSelect(key: string): void;
 }
 
 /**
@@ -24,7 +24,7 @@ interface SourceDirectoryProps {
  */
 export function SourceDirectory({
     sources,
-    activePlatform,
+    activeKey,
     onSelect,
 }: SourceDirectoryProps) {
     const colors = useColors();
@@ -52,18 +52,15 @@ export function SourceDirectory({
                 showsVerticalScrollIndicator={false}
                 accessibilityRole="tablist"
             >
-                {sources.map(plugin => {
-                    const selected = plugin.platform === activePlatform;
-                    // 未声明 = 支持全部类型（对齐 useSearchablePlugins 的判定）
-                    const types = SEARCH_TYPES.filter(
-                        type =>
-                            plugin.supportedSearchTypes === undefined ||
-                            plugin.supportedSearchTypes.includes(type),
+                {sources.map(source => {
+                    const selected = source.key === activeKey;
+                    const types = SEARCH_TYPES.filter(type =>
+                        source.supports(type),
                     );
                     return (
                         <Pressable
-                            key={plugin.platform}
-                            onPress={() => onSelect(plugin.platform)}
+                            key={source.key}
+                            onPress={() => onSelect(source.key)}
                             accessibilityRole="tab"
                             accessibilityState={{ selected }}
                             style={[
@@ -96,7 +93,7 @@ export function SourceDirectory({
                                         }
                                         numberOfLines={1}
                                     >
-                                        {plugin.platform}
+                                        {source.title}
                                     </Text>
                                     <Text
                                         size="xs"

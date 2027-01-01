@@ -1,4 +1,5 @@
 import type { ArtistDetailParams } from '@/pages/artistDetail';
+import type { CatalogDetailParams } from '@/pages/catalogDetail';
 import type { DirectoryBrowserParams } from '@/pages/directoryBrowser';
 import type { EditLyricParams } from '@/pages/editLyric';
 import type { EditPlaylistInfoParams } from '@/pages/editPlaylistInfo';
@@ -25,6 +26,7 @@ type RootStackParamList = {
     SpotifyImport: undefined;
     Home: undefined;
     SearchPage: { fromTab?: boolean } | undefined;
+    CatalogDetail: CatalogDetailParams;
     Library: LibraryParams;
     Friends: undefined;
     Dj: undefined;

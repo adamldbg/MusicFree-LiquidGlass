@@ -34,6 +34,8 @@ import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
 import { promptImportMediaFromPlugins } from '@/widgets/overlays/importMedia';
 import { showProfilePanel } from '@/widgets/overlays/ProfilePanel';
 
+import { SearchEntry } from './SearchEntry';
+
 import type { IconName } from '@/components/ui/icons.generated';
 import type { MediaRef, MusicItem } from '@/types';
 
@@ -326,6 +328,11 @@ export function HomeDiscover() {
                         onPress={() =>
                             navigation.navigate('Settings', { fromTab: true })
                         }
+                    />
+                </View>
+                <View style={styles.searchEntry}>
+                    <SearchEntry
+                        onPress={() => navigation.navigate('SearchPage')}
                     />
                 </View>
             </View>
@@ -797,6 +804,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.xs,
+    },
+    searchEntry: {
+        marginHorizontal: space.xs,
     },
     avatar: {
         width: 38,

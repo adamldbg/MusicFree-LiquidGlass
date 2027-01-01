@@ -1,6 +1,6 @@
 /**
  * 搜索结果编排（TanStack）：(来源, 类型, query) 独立分页，按 isEnd 翻页
- * queryKey 以叶为键命中缓存（含 hash：插件更新即失效）；空词 / 无来源不发请求
+ * queryKey 以叶为键命中缓存（含来源 hash：插件更新即失效）；空词 / 无来源不发请求
  */
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
@@ -8,34 +8,29 @@ import { useCallback, useMemo } from 'react';
 import { pluginQueryKey } from '@/core/plugin';
 import { mediaKey } from '@/utils/media';
 
-import type { Plugin } from '@/core/plugin';
+import type { SearchType } from '../lib/searchTypes';
+import type { SearchSource } from '../lib/source';
 import type { MediaItemByType, MediaType, SearchResult } from '@/types';
 import type { InfiniteData } from '@tanstack/react-query';
 
 /** 单一 (来源, 类型, query) 搜索结果，独立分页；plugin / query 为空则禁用 */
 export function useSearchResults<T extends MediaType>(
-    plugin: Plugin | undefined,
+    source: SearchSource | undefined,
     type: T,
     query: string,
 ) {
     const queryClient = useQueryClient();
     const queryKey = useMemo(
-        () =>
-            pluginQueryKey(
-                plugin?.platform,
-                'search',
-                plugin?.hash,
-                type,
-                query,
-            ),
-        [plugin?.platform, plugin?.hash, type, query],
+        () => pluginQueryKey(source?.key, 'search', source?.hash, type, query),
+        [source?.key, source?.hash, type, query],
     );
     // 空词 / 无来源不搜：enabled 挡自动请求，refresh 手动路径也要同条件早退
     // （TanStack 的 enabled:false 只挡自动 fetch，手动 refetch 仍会打）
-    const canSearch = query !== '' && plugin != null;
+    const canSearch = query !== '' && source != null;
     // 只解构用到的字段：保留 TanStack tracked-properties，未用字段变化不触发重渲染
     const {
         data,
+        error,
         isLoading,
         isError,
         isRefetching,
@@ -49,9 +44,13 @@ export function useSearchResults<T extends MediaType>(
         enabled: canSearch,
         initialPageParam: 1,
         queryFn: ({ pageParam }): Promise<SearchResult<T>> =>
-            plugin
-                ? plugin.methods.search(query, pageParam, type)
-                : Promise.resolve({ data: [] }),
+            source
+                ? (source.search(
+                      query,
+                      pageParam,
+                      type as SearchType,
+                  ) as Promise<SearchResult<T>>)
+                : Promise.resolve({ data: [], isEnd: true }),
         // normalizer 已把 isEnd 兜为 boolean（缺省 = true = 到底）；直接信协议，未到底才取下一页
         getNextPageParam: (last, all) =>
             last.isEnd ? undefined : all.length + 1,
@@ -95,10 +94,13 @@ export function useSearchResults<T extends MediaType>(
         );
         refetch().catch(() => {});
     }, [canSearch, queryClient, queryKey, refetch]);
+    const errorMessage =
+        error instanceof Error && error.message ? error.message : undefined;
     return {
         items,
         isLoading,
         isError,
+        errorMessage,
         isRefetching,
         refresh,
         hasNextPage,

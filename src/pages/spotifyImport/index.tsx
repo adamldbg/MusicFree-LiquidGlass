@@ -17,17 +17,20 @@ import {
 } from '@/core/importPlaylists';
 import { playlist } from '@/core/playlist';
 import { pluginManager } from '@/core/plugin';
+import { catalogSearch } from '@/core/search';
 import { space, useColors } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
+import { SearchSourcesStatus } from '@/widgets/SearchSourcesStatus';
 
 import type { SpotifyPlaylistSummary } from '@/core/accounts';
 import type { MusicItem } from '@/types';
 
 interface PlaylistImportResult {
-    playlistId: string;
+    playlistId?: string;
     name: string;
+    total: number;
     imported: number;
     duplicates: number;
     notFound: readonly ImportTrackOutcome[];
@@ -38,9 +41,6 @@ const PLUGIN_RESULTS_PER_QUERY = 8;
 
 async function searchMusicEverywhere(query: string): Promise<MusicItem[]> {
     const plugins = pluginManager.getSearchablePlugins('music');
-    if (plugins.length === 0) {
-        throw new Error('Aucun plugin source actif');
-    }
     const settled = await Promise.allSettled(
         plugins.map(plugin => plugin.methods.search(query, 1, 'music')),
     );
@@ -61,7 +61,35 @@ async function searchMusicEverywhere(query: string): Promise<MusicItem[]> {
             }
         }
     }
-    return items;
+    if (items.length > 0) {
+        return items;
+    }
+    // Aucun plugin source : repli honnête sur le catalogue public Deezer
+    // (extraits 30 s réels, identifiés par leur plateforme d'origine).
+    try {
+        const fallback = await catalogSearch.search(
+            'deezer',
+            'music',
+            query,
+            1,
+        );
+        for (const item of fallback.data) {
+            if ('title' in item && 'platform' in item && 'id' in item) {
+                const track = item as MusicItem;
+                const key = `${track.platform}:${track.id}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    items.push(track);
+                }
+            }
+        }
+        return items;
+    } catch (error) {
+        if (plugins.length === 0) {
+            throw error instanceof Error ? error : new Error(String(error));
+        }
+        return items;
+    }
 }
 
 /** Import réel des playlists Spotify sélectionnées vers la bibliothèque locale. */
@@ -129,11 +157,6 @@ export default function SpotifyImportScreen() {
         if (running || selectedIds.length === 0) {
             return;
         }
-        const plugins = pluginManager.getSearchablePlugins('music');
-        if (plugins.length === 0) {
-            setFatalError(t('spotifyImport.noPlugins'));
-            return;
-        }
         setFatalError(null);
         setResults([]);
         setAborted(false);
@@ -191,10 +214,18 @@ export default function SpotifyImportScreen() {
                         });
                     },
                 });
-                if (result.playlistId) {
+                if (
+                    result.playlistId ||
+                    result.imported > 0 ||
+                    result.duplicates > 0 ||
+                    result.notFound.length > 0
+                ) {
                     gathered.push({
-                        playlistId: result.playlistId,
+                        ...(result.playlistId
+                            ? { playlistId: result.playlistId }
+                            : {}),
                         name: summary.name,
+                        total: result.total,
                         imported: result.imported,
                         duplicates: result.duplicates,
                         notFound: result.notFound,
@@ -226,6 +257,11 @@ export default function SpotifyImportScreen() {
         0,
     );
     const allNotFound = results.flatMap(item => item.notFound);
+    const hasPlugins = pluginManager.getSearchablePlugins('music').length > 0;
+    const profile = state.spotifyProfile;
+    const otherProviderInfos = catalogSearch
+        .getProviderInfos(state.spotifyConnected)
+        .filter(info => info.id !== 'spotify');
 
     if (!state.spotifyConnected) {
         return (
@@ -250,6 +286,7 @@ export default function SpotifyImportScreen() {
                             {t('spotifyImport.goToAccounts')}
                         </Button>
                     </GlassSurface>
+                    <SearchSourcesStatus infos={otherProviderInfos} compact />
                 </ScrollView>
             </Screen>
         );
@@ -263,8 +300,42 @@ export default function SpotifyImportScreen() {
                 showsVerticalScrollIndicator={false}
             >
                 <GlassSurface variant="panel" style={styles.card}>
+                    <View style={styles.platformRow}>
+                        <MediaCover
+                            source={profile?.imageUrl}
+                            fallbackIcon="user-round"
+                            size={52}
+                            round
+                        />
+                        <View style={styles.flex}>
+                            <Text size="lg" weight="bold">
+                                {t('spotifyImport.platformTitle')}
+                            </Text>
+                            <Text size="sm" color="primary" numberOfLines={1}>
+                                {t('spotifyImport.connectedAs', {
+                                    name:
+                                        profile?.displayName ??
+                                        t('accounts.spotify.connected'),
+                                })}
+                            </Text>
+                        </View>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            tone="neutral"
+                            icon="refresh-cw"
+                            disabled={loading || running}
+                            onPress={() => {
+                                void load();
+                            }}
+                        >
+                            {t('spotifyImport.retry')}
+                        </Button>
+                    </View>
                     <Text size="sm" color="textSecondary" lineHeight="normal">
-                        {t('spotifyImport.hint')}
+                        {hasPlugins
+                            ? t('spotifyImport.hint')
+                            : t('spotifyImport.previewFallbackNote')}
                     </Text>
                     {loading ? (
                         <Text size="sm" color="textSecondary">
@@ -473,19 +544,29 @@ export default function SpotifyImportScreen() {
                                             notFound: item.notFound.length,
                                         })}
                                     </Text>
+                                    {!item.playlistId ? (
+                                        <Text size="xs" color="danger">
+                                            {t('spotifyImport.notCreated')}
+                                        </Text>
+                                    ) : null}
                                 </View>
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    tone="primary"
-                                    onPress={() =>
-                                        navigation.navigate('PlaylistDetail', {
-                                            id: item.playlistId,
-                                        })
-                                    }
-                                >
-                                    {t('spotifyImport.openPlaylist')}
-                                </Button>
+                                {item.playlistId ? (
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        tone="primary"
+                                        onPress={() =>
+                                            navigation.navigate(
+                                                'PlaylistDetail',
+                                                {
+                                                    id: item.playlistId as string,
+                                                },
+                                            )
+                                        }
+                                    >
+                                        {t('spotifyImport.openPlaylist')}
+                                    </Button>
+                                ) : null}
                             </View>
                         ))}
                         {allNotFound.length > 0 ? (
@@ -521,6 +602,7 @@ export default function SpotifyImportScreen() {
                         ) : null}
                     </GlassSurface>
                 ) : null}
+                <SearchSourcesStatus infos={otherProviderInfos} compact />
             </ScrollView>
         </Screen>
     );
@@ -550,6 +632,11 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 14,
         padding: space.sm,
+    },
+    platformRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
     },
     actionsRow: {
         flexDirection: 'row',

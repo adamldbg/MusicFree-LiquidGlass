@@ -5,7 +5,7 @@
 
 import { Platform } from 'react-native';
 
-import { Accounts, provideAccounts } from '@/core/accounts';
+import { Accounts, accounts, provideAccounts } from '@/core/accounts';
 import { AppUpdate, provideAppUpdate } from '@/core/appUpdate';
 import { AppWidget, provideAppWidget } from '@/core/appWidget';
 import { AudioEffect, provideAudioEffect } from '@/core/audioEffect';
@@ -23,6 +23,7 @@ import { MediaMeta, provideMediaMeta } from '@/core/mediaMeta';
 import { Player, providePlayer } from '@/core/player';
 import { Playlist, providePlaylist } from '@/core/playlist';
 import { PluginManager, providePluginManager } from '@/core/plugin';
+import { CatalogSearchService, provideCatalogSearch } from '@/core/search';
 import { provideSessionLyric, SessionLyric } from '@/core/sessionLyric';
 import { SleepTimer, provideSleepTimer } from '@/core/sleepTimer';
 import { provideTheme, Theme } from '@/core/theme';
@@ -95,6 +96,13 @@ export function assembleContainer(): void {
             getInitialUrl: getInitialAuthUrl,
             platform: Platform.OS,
             webOrigin: getWebOrigin,
+        }),
+    );
+
+    // —— recherche catalogues : Deezer/Apple publics + Spotify via le jeton du compte connecté ——
+    provideCatalogSearch(
+        new CatalogSearchService({
+            getSpotifyToken: () => accounts.getSpotifyAccessToken(),
         }),
     );
 

@@ -17,6 +17,7 @@ import AccountsScreen from '@/pages/accounts';
 import AppearanceScreen from '@/pages/appearance';
 import ArtistDetailScreen from '@/pages/artistDetail';
 import BackupRestoreScreen from '@/pages/backupRestore';
+import CatalogDetailScreen from '@/pages/catalogDetail';
 import DevicesScreen from '@/pages/devices';
 import DirectoryBrowserScreen from '@/pages/directoryBrowser';
 import DjScreen from '@/pages/dj';
@@ -94,6 +95,10 @@ export function RootNavigator() {
                 />
                 <Stack.Screen name="Home" component={HomeDrawer} />
                 <Stack.Screen name="SearchPage" component={SearchPageScreen} />
+                <Stack.Screen
+                    name="CatalogDetail"
+                    component={CatalogDetailScreen}
+                />
                 <Stack.Screen name="Library" component={LibraryScreen} />
                 <Stack.Screen name="Friends" component={FriendsScreen} />
                 <Stack.Screen name="Dj" component={DjScreen} />

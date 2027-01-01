@@ -257,6 +257,68 @@ describe('importSpotifyPlaylist', () => {
         expect(progress[progress.length - 1]).toBe(5);
     });
 
+    it('conserve la pochette Spotify et les identifiants source sans écraser la pochette du plugin', async () => {
+        const addMusic = jest.fn(async (_id, items: MusicItem[]) => ({
+            added: items.length,
+            duplicates: 0,
+        }));
+        const result = await importSpotifyPlaylist({
+            title: 'Pochettes',
+            tracks: [
+                source({
+                    id: 'sp1',
+                    name: 'Rivière',
+                    artists: ['Test Artiste'],
+                    isrc: 'FRABC1234567',
+                    artwork: 'https://img.example/spotify1.jpg',
+                }),
+                source({
+                    id: 'sp2',
+                    name: 'Océan',
+                    artists: ['Autre Artiste'],
+                    isrc: undefined,
+                    artwork: 'https://img.example/spotify2.jpg',
+                }),
+            ],
+            deps: {
+                searchMusic: async q => {
+                    if (q.includes('Rivière')) {
+                        return [
+                            music({
+                                id: 'm1',
+                                title: 'Rivière',
+                                artist: 'Test Artiste',
+                                artwork: '',
+                            }),
+                        ];
+                    }
+                    return [
+                        music({
+                            id: 'm2',
+                            title: 'Océan',
+                            artist: 'Autre Artiste',
+                            artwork: 'https://img.example/plugin.jpg',
+                        }),
+                    ];
+                },
+                createPlaylist: async () => 'pl-covers',
+                addMusic,
+            },
+        });
+        expect(result.imported).toBe(2);
+        const added = addMusic.mock.calls[0]?.[1] as MusicItem[];
+        expect(added.map(item => item.title)).toEqual(['Rivière', 'Océan']);
+        expect(added[0]).toMatchObject({
+            artwork: 'https://img.example/spotify1.jpg',
+            spotifyId: 'sp1',
+            isrc: 'FRABC1234567',
+        });
+        expect(added[1]).toMatchObject({
+            artwork: 'https://img.example/plugin.jpg',
+            spotifyId: 'sp2',
+        });
+    });
+
     it('ne crée pas de playlist si aucun morceau n’est trouvé', async () => {
         const createPlaylist = jest.fn();
         const addMusic = jest.fn();
