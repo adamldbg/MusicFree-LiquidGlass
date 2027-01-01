@@ -5,6 +5,12 @@ import { atomStore } from '@/utils/atomStore';
 import { colord } from '@/utils/color';
 
 import { compositeOver, mixSrgb } from './colorMath';
+import {
+    activeLiquidGlassSettingsAtom,
+    applyGlassColors,
+    buildGlassTokens,
+    resolveGlassScheme,
+} from './liquidGlass';
 import { resolveThemeColors } from './resolveThemeColors';
 import { palette } from './tokens/palette';
 
@@ -130,8 +136,11 @@ const activePackAtom = atom<ThemePackRuntime>(get => {
     );
 });
 
-/** 当前实际浅深方向：由生效主题继承的内建底表决定 */
-const colorSchemeAtom = atom<ColorScheme>(get => get(activePackAtom).scheme);
+/** 当前实际浅深方向：Liquid Glass 可覆盖（Liquid Light / verre clair），sinon 由生效主题决定 */
+const colorSchemeAtom = atom<ColorScheme>(get => {
+    const pack = get(activePackAtom);
+    return resolveGlassScheme(get(activeLiquidGlassSettingsAtom), pack.scheme);
+});
 
 const backgroundLayerAtom = atom<ThemeBackgroundLayer | null>(
     get => get(activePackAtom).background,
@@ -141,14 +150,21 @@ const hasBackgroundLayerAtom = atom<boolean>(
     get => get(backgroundLayerAtom) !== null,
 );
 
-/** 当前生效颜色：内建底表 + 用户覆盖 + 派生补全 + 背景在场时的半透明面 */
+/**
+ * 当前生效颜色：内建底表 + 用户覆盖 + 派生补全 + 背景在场时的半透明面
+ * Liquid Glass actif : le scheme et les surfaces translucides / accents sont
+ * recalculés à partir des réglages de verre ; Classic Adtify garde le rendu d'origine.
+ */
 const colorsAtom = atom<Colors>(get => {
     const pack = get(activePackAtom);
-    return resolveThemeColors(
-        pack.scheme,
+    const settings = get(activeLiquidGlassSettingsAtom);
+    const tokens = buildGlassTokens(settings, pack.scheme);
+    const base = resolveThemeColors(
+        tokens.scheme,
         pack.colors,
         pack.background?.surfaceOpacity ?? null,
     );
+    return applyGlassColors(base, tokens);
 });
 
 /**

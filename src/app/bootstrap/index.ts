@@ -26,6 +26,7 @@ import {
     subscribeFloatingLyricRequests,
     syncFloatingLyricLabels,
 } from './floatingLyricHandlers';
+import { activateLiquidGlass } from './liquidGlass';
 import { restoreLocale } from './locale';
 import { activateTheme } from './theme';
 
@@ -46,6 +47,7 @@ export async function bootstrap(): Promise<void> {
     installErrorHandlers();
     // 首个 await 前同步恢复主题并建立订阅，避免首屏先画默认主题；文件对账由内部后台启动
     activateTheme();
+    activateLiquidGlass();
     captureDeepLinks();
     // 定时关闭：只注册内存订阅（不依赖 player.setup），故紧跟装配——
     // 首个 await 后用户已可能触发定时，此时订阅必须已建立，否则等待态无人收口

@@ -20,13 +20,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import appIconSource from '@/assets/images/app-icon.png';
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
+import { GlassDecor } from '@/components/ui/GlassSurface';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { Image } from '@/components/ui/Image';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
 import { useLocalPlaylists, type LocalPlaylist } from '@/core/playlist';
-import { borderWidth, layout, radius, space, useColors } from '@/design';
+import {
+    borderWidth,
+    layout,
+    radius,
+    space,
+    useColors,
+    useGlassTokens,
+} from '@/design';
 import { useT } from '@/i18n';
 import { navigationRef } from '@/infra/navigation';
 import { showLanguagePicker } from '@/widgets/overlays/languagePicker';
@@ -265,6 +273,7 @@ export function SidebarContent({
 }) {
     const t = useT();
     const colors = useColors();
+    const tokens = useGlassTokens();
     const insets = useSafeAreaInsets();
     const { width } = useWindowDimensions();
     const active = useAtomValue(activeRouteAtom);
@@ -295,9 +304,13 @@ export function SidebarContent({
                     paddingTop: insets.top,
                     paddingLeft: insets.left,
                     width: fill ? '100%' : Math.min(300, width * 0.84),
+                    borderRightColor: colors.border,
+                    borderRightWidth:
+                        !fill && tokens.enabled ? tokens.borderWidth : 0,
                 },
             ]}
         >
+            {tokens.enabled ? <GlassDecor tokens={tokens} animated /> : null}
             <View style={styles.brand}>
                 <Image
                     source={appIconSource}
@@ -461,8 +474,19 @@ export function SidebarContent({
 /** Barre fixe grand écran (tablette paysage / desktop) */
 export function Sidebar() {
     const colors = useColors();
+    const tokens = useGlassTokens();
     return (
-        <View style={[styles.fixed, { borderRightColor: colors.border }]}>
+        <View
+            style={[
+                styles.fixed,
+                {
+                    borderRightColor: colors.border,
+                    borderRightWidth: tokens.enabled
+                        ? tokens.borderWidth
+                        : borderWidth.hairline,
+                },
+            ]}
+        >
             <SidebarContent fill />
         </View>
     );
@@ -471,6 +495,7 @@ export function Sidebar() {
 const styles = StyleSheet.create({
     root: {
         flex: 1,
+        overflow: 'hidden',
     },
     fixed: {
         width: 264,

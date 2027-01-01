@@ -26,6 +26,7 @@ import FeaturesScreen from '@/pages/features';
 import FriendsScreen from '@/pages/friends';
 import HistoryScreen from '@/pages/history';
 import LibraryScreen from '@/pages/library';
+import LiquidGlassScreen from '@/pages/liquidGlass';
 import LocalCollectionDetailScreen from '@/pages/localCollectionDetail';
 import LocalMusicScreen from '@/pages/localMusic';
 import MixesScreen from '@/pages/mixes';
@@ -173,6 +174,10 @@ export function RootNavigator() {
                     component={RestoreResultScreen}
                 />
                 <Stack.Screen name="Appearance" component={AppearanceScreen} />
+                <Stack.Screen
+                    name="LiquidGlass"
+                    component={LiquidGlassScreen}
+                />
                 <Stack.Screen
                     name="ThemeEditor"
                     component={ThemeEditorScreen}

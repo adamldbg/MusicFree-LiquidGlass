@@ -7,8 +7,9 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LiquidGlassAmbient } from '@/components/layout/LiquidGlassAmbient';
 import { useHasCurrentMusic } from '@/core/player';
-import { useColors } from '@/design';
+import { useColors, useGlassTokens } from '@/design';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { navigationRef } from '@/infra/navigation';
 import { atomStore } from '@/utils/atomStore';
@@ -30,6 +31,7 @@ function routeNameNow(): string {
 
 export function AppShell({ children }: { children: ReactNode }) {
     const colors = useColors();
+    const tokens = useGlassTokens();
     const insets = useSafeAreaInsets();
     const layoutClass = useLayoutClass();
     const wide = layoutClass === 'tabletLandscape';
@@ -52,6 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     return (
         <View style={[styles.root, { backgroundColor: colors.background }]}>
+            <LiquidGlassAmbient />
             <View style={styles.body}>
                 {wide ? <Sidebar /> : null}
                 <View style={styles.main}>{children}</View>
@@ -63,6 +66,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     style={{
                         height: insets.bottom,
                         backgroundColor: colors.surface,
+                        borderTopWidth: tokens.enabled ? tokens.borderWidth : 0,
+                        borderTopColor: colors.border,
                     }}
                 />
             ) : null}

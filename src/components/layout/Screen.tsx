@@ -11,6 +11,7 @@ import {
 } from '@/design';
 import { colord } from '@/utils/color';
 
+import { LiquidGlassAmbient } from './LiquidGlassAmbient';
 import { SubstrateLayer } from './SubstrateLayer';
 import { SubstrateScope } from './SubstrateScope';
 
@@ -74,6 +75,7 @@ export function Screen({
             : 'dark-content';
     return (
         <View style={[styles.root, { backgroundColor: colors[background] }]}>
+            {background === 'background' ? <LiquidGlassAmbient /> : null}
             {/* 壁纸铺在安全区之外：绝对定位以内边距盒为参照，放进 SafeAreaView 会一起缩进去 */}
             {onSubstrate ? <SubstrateLayer /> : null}
             {statusBar ? <StatusBar barStyle={barStyle} /> : null}

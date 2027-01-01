@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { showToast } from '@/components/overlay';
+import { GlassDecor } from '@/components/ui/GlassSurface';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { MediaCover } from '@/components/ui/MediaCover';
@@ -36,7 +37,13 @@ import {
     useRepeatMode,
     useShuffleEnabled,
 } from '@/core/player';
-import { borderWidth, radius, space, useColors } from '@/design';
+import {
+    borderWidth,
+    radius,
+    space,
+    useColors,
+    useGlassTokens,
+} from '@/design';
 import { useT } from '@/i18n';
 import { navigationRef } from '@/infra/navigation';
 import { firstNonBlank } from '@/utils/text';
@@ -215,6 +222,7 @@ function VolumeSlider({
 function PlayerBar({ bottomInset }: { bottomInset: boolean }) {
     const t = useT();
     const colors = useColors();
+    const tokens = useGlassTokens();
     const insets = useSafeAreaInsets();
     const { width } = useWindowDimensions();
     const wide = width >= WIDE_PLAYER_MIN_WIDTH;
@@ -271,6 +279,9 @@ function PlayerBar({ bottomInset }: { bottomInset: boolean }) {
     const bgStyle = {
         backgroundColor: colors.surface,
         borderTopColor: colors.border,
+        borderTopWidth: tokens.enabled
+            ? tokens.borderWidth
+            : borderWidth.hairline,
         paddingBottom: bottomInset ? insets.bottom : 0,
         paddingLeft: insets.left,
         paddingRight: insets.right,
@@ -288,6 +299,9 @@ function PlayerBar({ bottomInset }: { bottomInset: boolean }) {
     if (wide) {
         return (
             <View style={[styles.wideRoot, bgStyle]}>
+                {tokens.enabled ? (
+                    <GlassDecor tokens={tokens} animated />
+                ) : null}
                 <View style={styles.wideLeft}>
                     <Pressable
                         onPress={openPlayer}
@@ -414,6 +428,7 @@ function PlayerBar({ bottomInset }: { bottomInset: boolean }) {
 
     return (
         <View style={[styles.phoneRoot, bgStyle]}>
+            {tokens.enabled ? <GlassDecor tokens={tokens} animated /> : null}
             <PlayerProgress style={styles.phoneProgress} />
             <View style={styles.phoneMain}>
                 <Pressable
@@ -573,6 +588,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: space.lg,
         paddingVertical: space.sm,
         borderTopWidth: borderWidth.hairline,
+        overflow: 'hidden',
     },
     wideLeft: {
         flex: 1.2,
@@ -612,6 +628,7 @@ const styles = StyleSheet.create({
     },
     phoneRoot: {
         borderTopWidth: borderWidth.hairline,
+        overflow: 'hidden',
     },
     phoneProgress: {
         paddingHorizontal: space.lg,

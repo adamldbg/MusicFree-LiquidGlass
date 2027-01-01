@@ -5,11 +5,11 @@ import {
     Platform,
     Pressable,
     StyleSheet,
-    View,
 } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
+import { GlassSurface } from '@/components/ui/GlassSurface';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import {
@@ -18,9 +18,10 @@ import {
     pressScale,
     radius,
     space,
-    useColors,
+    useGlassTokens,
     type Colors,
 } from '@/design';
+import { useBlurTarget } from '@/design/blurTarget';
 import { useT } from '@/i18n';
 
 import { dismissToast } from '../kernel/controller';
@@ -100,7 +101,8 @@ function useAutoDismiss(id: string, duration: number): void {
 
 /** 单条 toast 视图（进出淡入淡出、整块点按即关、读屏公告） */
 export function Toast({ entry }: { entry: ToastEntry }) {
-    const colors = useColors();
+    const tokens = useGlassTokens();
+    const blurTarget = useBlurTarget();
     const t = useT();
     const actionPress = usePressAnimation(pressScale.compact);
     // 读屏标签：前缀类型（错误：<消息>），色盲/读屏都能辨类型
@@ -112,26 +114,25 @@ export function Toast({ entry }: { entry: ToastEntry }) {
             AccessibilityInfo.announceForAccessibility(a11yLabel);
         }
     }, [a11yLabel]);
+    const animate = tokens.motion.windowAnimations;
+    const animDuration = Math.max(
+        80,
+        Math.round(220 * tokens.motion.durationFactor),
+    );
     return (
         <Animated.View
-            entering={FadeInDown}
-            exiting={FadeOutUp}
+            entering={animate ? FadeInDown.duration(animDuration) : undefined}
+            exiting={animate ? FadeOutUp.duration(animDuration) : undefined}
             accessibilityLiveRegion="polite"
             // 整棵子树（含 bar 的 elevation 阴影）合成为一个 alpha 层随淡入淡出
             // 一起过渡；否则 Android native elevation 阴影不参与 alpha，会先满强度闪出
             needsOffscreenAlphaCompositing
             style={styles.wrap}
         >
-            <View
-                style={[
-                    styles.bar,
-                    elevation.md,
-                    {
-                        backgroundColor: colors.overlaySurface,
-                        borderColor: colors.border,
-                        shadowColor: colors.shadow,
-                    },
-                ]}
+            <GlassSurface
+                variant="panel"
+                blurTarget={blurTarget}
+                style={[styles.bar, tokens.enabled ? null : elevation.md]}
             >
                 <Icon
                     name={TYPE_ICON[entry.type]}
@@ -165,7 +166,7 @@ export function Toast({ entry }: { entry: ToastEntry }) {
                         </Text>
                     </AnimatedPressable>
                 ) : null}
-            </View>
+            </GlassSurface>
         </Animated.View>
     );
 }
@@ -184,7 +185,6 @@ const styles = StyleSheet.create({
         paddingVertical: space.md,
         paddingHorizontal: space.xl,
         borderRadius: radius.lg,
-        borderWidth: StyleSheet.hairlineWidth,
     },
     message: {
         flex: 1,

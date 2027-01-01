@@ -22,6 +22,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { GlassBlurLayer, GlassDecor } from '@/components/ui/GlassSurface';
 import {
     duration,
     easing,
@@ -30,8 +31,10 @@ import {
     radius,
     space,
     useColors,
+    useGlassTokens,
     zIndex,
 } from '@/design';
+import { useBlurTarget } from '@/design/blurTarget';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useOrientation } from '@/hooks/useOrientation';
 
@@ -61,6 +64,8 @@ export const Panel = memo(function PanelShell({
     covered: boolean;
 }) {
     const colors = useColors();
+    const tokens = useGlassTokens();
+    const blurTarget = useBlurTarget();
     const insets = useSafeAreaInsets();
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
     const orientation = useOrientation();
@@ -211,7 +216,17 @@ export const Panel = memo(function PanelShell({
     // 底部保留安全区 + space.xl 呼吸区
     const sheetDynamic = {
         backgroundColor: colors.overlaySurface,
-        shadowColor: colors.shadow,
+        shadowColor: tokens.enabled ? tokens.depthShadow : colors.shadow,
+        borderColor: colors.border,
+        borderTopWidth: tokens.enabled ? tokens.borderWidth : 0,
+        borderLeftWidth: landscape && tokens.enabled ? tokens.borderWidth : 0,
+        ...(tokens.enabled
+            ? {
+                  borderTopLeftRadius: tokens.radius,
+                  borderTopRightRadius: landscape ? 0 : tokens.radius,
+                  borderBottomLeftRadius: landscape ? tokens.radius : 0,
+              }
+            : null),
         /*
          * 横屏侧栏顶边与底下那页的 AppBar 同一条顶边：AppBar 不留呼吸区，补 sm 让头部按钮行
          * 与 AppBar 标题线视觉齐平（差 2dp 以内）；竖屏底部 sheet 自带圆角上沿，留 lg 呼吸区
@@ -271,11 +286,21 @@ export const Panel = memo(function PanelShell({
                             : narrowSheet
                             ? styles.sheetBottomNarrow
                             : styles.sheetBottom,
-                        elevation.lg,
+                        tokens.enabled ? null : elevation.lg,
                         sheetDynamic,
                         sheetStyle,
+                        tokens.enabled ? styles.glassSheet : null,
                     ]}
                 >
+                    {tokens.enabled ? (
+                        <>
+                            <GlassBlurLayer
+                                blurTarget={blurTarget}
+                                tokens={tokens}
+                            />
+                            <GlassDecor tokens={tokens} />
+                        </>
+                    ) : null}
                     <OverlayStatusProvider value={status}>
                         <Component
                             payload={instance.payload}
@@ -338,5 +363,12 @@ const styles = StyleSheet.create({
         maxWidth: layout.panelSideWidth,
         borderTopLeftRadius: radius.xl,
         borderBottomLeftRadius: radius.xl,
+    },
+    glassSheet: {
+        overflow: 'hidden',
+        elevation: 14,
+        shadowOpacity: 0.45,
+        shadowRadius: 20,
+        shadowOffset: { width: 0, height: 8 },
     },
 });

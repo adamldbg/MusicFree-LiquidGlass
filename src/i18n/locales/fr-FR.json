@@ -41,9 +41,13 @@
             "hexValue": "Valeur hexadécimale de la couleur"
         }
     },
-    "colorPickerPanel": { "restoreDefault": "Rétablir la couleur par défaut" },
+    "colorPickerPanel": {
+        "restoreDefault": "Rétablir la couleur par défaut"
+    },
     "mediaList": {
-        "a11y": { "locate": "Aller à la chanson en cours de lecture" }
+        "a11y": {
+            "locate": "Aller à la chanson en cours de lecture"
+        }
     },
     "media": {
         "playbackRate": "Vitesse de lecture",
@@ -83,7 +87,10 @@
         "unknownArtist": "Artiste inconnu",
         "unknownAlbum": "Album inconnu",
         "favoritePlaylist": "J'aime",
-        "songCount": { "one": "{count} morceau", "other": "{count} morceaux" },
+        "songCount": {
+            "one": "{count} morceau",
+            "other": "{count} morceaux"
+        },
         "localPlatform": "Local"
     },
     "feedback": {
@@ -157,7 +164,9 @@
             "large": "Grande",
             "xlarge": "Très grande"
         },
-        "a11y": { "group": "Taille du texte des paroles" }
+        "a11y": {
+            "group": "Taille du texte des paroles"
+        }
     },
     "lyricOffsetPanel": {
         "title": "Décalage",
@@ -267,7 +276,11 @@
         },
         "locked": "Verrouillé",
         "quickPosition": "Position rapide",
-        "position": { "top": "Haut", "middle": "Milieu", "bottom": "Bas" },
+        "position": {
+            "top": "Haut",
+            "middle": "Milieu",
+            "bottom": "Bas"
+        },
         "positionFine": "Réglage fin",
         "fontSize": "Taille du texte",
         "textColor": "Couleur du texte",
@@ -334,8 +347,14 @@
         "title": "Minuteur de sommeil",
         "subtitle": "Choisissez une durée ; la lecture s’arrête à la fin",
         "off": "Désactivé",
-        "minutes": { "one": "{count} minute", "other": "{count} minutes" },
-        "hours": { "one": "{count} heure", "other": "{count} heures" },
+        "minutes": {
+            "one": "{count} minute",
+            "other": "{count} minutes"
+        },
+        "hours": {
+            "one": "{count} heure",
+            "other": "{count} heures"
+        },
         "hoursMinutes": "{hours} h {minutes} min",
         "custom": "Personnalisé…",
         "lastCustom": "Dernier : {duration}",
@@ -350,7 +369,9 @@
         "customPlaceholder": "Durée en minutes",
         "customInvalid": "Saisissez une valeur entre {min} et {max} minutes",
         "extendCapped": "Maximum de {duration} déjà atteint",
-        "a11y": { "durationGroup": "Moment d’arrêt de la lecture" }
+        "a11y": {
+            "durationGroup": "Moment d’arrêt de la lecture"
+        }
     },
     "addToPlaylistPanel": {
         "title": "Ajouter à une playlist",
@@ -371,13 +392,17 @@
         "title": "Choisir une catégorie",
         "pinned": "À la une",
         "all": "Tout",
-        "a11y": { "tag": "Catégorie, {title}" }
+        "a11y": {
+            "tag": "Catégorie, {title}"
+        }
     },
     "musicCollectionDetail": {
         "addToPlaylist": "Ajouter à une playlist",
         "batchManage": "Gestion par lot",
         "emptyTitle": "Aucun morceau pour l’instant",
-        "a11y": { "star": "Enregistrer" }
+        "a11y": {
+            "star": "Enregistrer"
+        }
     },
     "playAllBar": {
         "playAll": "Tout lire",
@@ -516,7 +541,10 @@
             "other": "{count} autres réponses non affichées"
         },
         "a11y": {
-            "likes": { "one": "{count} j’aime", "other": "{count} j’aime" },
+            "likes": {
+                "one": "{count} j’aime",
+                "other": "{count} j’aime"
+            },
             "comment": "Commentaire de {nickName}",
             "reply": "Réponse de {nickName}"
         }
@@ -545,7 +573,9 @@
             "album": "Album : {value}",
             "source": "Source : {value}"
         },
-        "download": { "downloaded": "Téléchargé" },
+        "download": {
+            "downloaded": "Téléchargé"
+        },
         "removedFromLibrary": "Retiré de la bibliothèque",
         "forgotDownload": "Historique de téléchargement supprimé",
         "fileDeleted": "Fichier supprimé",
@@ -587,7 +617,9 @@
             "title": "La file est vide",
             "description": "Les morceaux ajoutés apparaîtront ici"
         },
-        "a11y": { "remove": "Retirer {title}" }
+        "a11y": {
+            "remove": "Retirer {title}"
+        }
     },
     "musicRow": {
         "a11y": {
@@ -595,7 +627,9 @@
             "downloaded": "Téléchargé"
         }
     },
-    "markdown": { "clickToShowImage": "Touchez pour afficher l’image" },
+    "markdown": {
+        "clickToShowImage": "Touchez pour afficher l’image"
+    },
     "search": {
         "prompt": "Rechercher de la musique",
         "history": "Historique de recherche",
@@ -621,7 +655,9 @@
         "prompt": "Rechercher des morceaux",
         "promptNamed": "Rechercher dans « {name} »",
         "noResults": "Aucun morceau correspondant",
-        "a11y": { "searchField": "Rechercher des morceaux dans cette liste" }
+        "a11y": {
+            "searchField": "Rechercher des morceaux dans cette liste"
+        }
     },
     "errorScreen": {
         "title": "Un problème est survenu",
@@ -878,7 +914,10 @@
             }
         },
         "collections": {
-            "albumCount": { "one": "{count} album", "other": "{count} albums" },
+            "albumCount": {
+                "one": "{count} album",
+                "other": "{count} albums"
+            },
             "a11y": {
                 "folder": "Dossier {name}",
                 "album": "Album {name} · {artist}",
@@ -924,7 +963,9 @@
             "label": "Redirection de plugin",
             "none": "Non définie"
         },
-        "variables": { "label": "Variables" },
+        "variables": {
+            "label": "Variables"
+        },
         "actions": {
             "checkUpdate": "Rechercher une mise à jour",
             "shareSource": "Partager l’URL source",
@@ -942,7 +983,9 @@
             "title": "Ouvrir un lien externe",
             "message": "Ouverture imminente dans votre navigateur :\n{url}\n\nRestez prudent et méfiez-vous des sites d’hameçonnage."
         },
-        "a11y": { "close": "Fermer le guide d’utilisation" }
+        "a11y": {
+            "close": "Fermer le guide d’utilisation"
+        }
     },
     "appearance": {
         "title": "Apparence",
@@ -979,6 +1022,12 @@
             "bindingNight": ", utilisé la nuit",
             "bindingBoth": ", utilisé jour et nuit",
             "pickSlotTheme": "Choisir le thème pour cette période"
+        },
+        "liquidGlass": {
+            "section": "Liquid Glass",
+            "title": "Personnalisation Liquid Glass",
+            "subtitle": "Verre, transparence, flou, reflets, bordures, couleurs et animations.",
+            "open": "Ouvrir l’éditeur"
         }
     },
     "themeEditor": {
@@ -989,7 +1038,10 @@
             "artist": "Artiste d’exemple",
             "playing": "Lecture en cours"
         },
-        "tab": { "background": "Arrière-plan", "color": "Couleurs" },
+        "tab": {
+            "background": "Arrière-plan",
+            "color": "Couleurs"
+        },
         "background": {
             "select": "Choisir une image",
             "replace": "Remplacer l’image",
@@ -1120,8 +1172,14 @@
         "loadError": "Échec du chargement des recommandations"
     },
     "artistDetail": {
-        "fansCount": { "one": "{count} abonné", "other": "{count} abonnés" },
-        "worksCount": { "one": "{count} œuvre", "other": "{count} œuvres" },
+        "fansCount": {
+            "one": "{count} abonné",
+            "other": "{count} abonnés"
+        },
+        "worksCount": {
+            "one": "{count} œuvre",
+            "other": "{count} œuvres"
+        },
         "empty": {
             "music": "Aucun morceau de cet artiste",
             "album": "Aucun album de cet artiste"
@@ -1131,7 +1189,9 @@
         "sourceMissingHint": "Le plugin qui fournit ce contenu a été supprimé ou désactivé",
         "unsupported": "Cette source ne prend pas en charge les œuvres des artistes",
         "emptyWorks": "Cet artiste n’a encore aucune œuvre",
-        "a11y": { "expandDescription": "Déplier la biographie de {name}" }
+        "a11y": {
+            "expandDescription": "Déplier la biographie de {name}"
+        }
     },
     "pluginSourcePager": {
         "noSource": "Aucune source disponible",
@@ -1248,7 +1308,9 @@
     },
     "pluginSubscriptions": {
         "title": "Abonnements",
-        "a11y": { "add": "Ajouter un abonnement" },
+        "a11y": {
+            "add": "Ajouter un abonnement"
+        },
         "empty": {
             "title": "Aucun abonnement pour l’instant",
             "description": "Ajoutez un abonnement pour installer ses plugins en lot",
@@ -1258,8 +1320,12 @@
         "deleteConfirm": "Supprimer l’abonnement « {name} » ?"
     },
     "pluginSubscriptionPanel": {
-        "add": { "title": "Ajouter un abonnement" },
-        "edit": { "title": "Modifier l’abonnement" },
+        "add": {
+            "title": "Ajouter un abonnement"
+        },
+        "edit": {
+            "title": "Modifier l’abonnement"
+        },
         "name": "Nom",
         "url": "URL de l’abonnement",
         "invalidUrl": "Saisissez une URL d’abonnement valide (http ou https)",
@@ -1268,7 +1334,9 @@
     "officialAccountPanel": {
         "title": "一只猫头猫",
         "scanHint": "Scannez dans WeChat pour suivre",
-        "a11y": { "qr": "Code QR du compte officiel WeChat 一只猫头猫" }
+        "a11y": {
+            "qr": "Code QR du compte officiel WeChat 一只猫头猫"
+        }
     },
     "developerWordsPanel": {
         "title": "Un mot du développeur",
@@ -1280,7 +1348,9 @@
     },
     "redistributionTermsPanel": {
         "title": "Conditions de redistribution",
-        "a11y": { "linkHint": "S’ouvre dans une autre application" }
+        "a11y": {
+            "linkHint": "S’ouvre dans une autre application"
+        }
     },
     "thirdPartyLicensesPanel": {
         "title": "Licences tierces",
@@ -1536,7 +1606,9 @@
             "one": "{count} enregistrement de morceau local d’un autre appareil ignoré car son fichier n’est pas sur cet appareil.",
             "other": "{count} enregistrements de morceaux locaux d’autres appareils ignorés car leurs fichiers ne sont pas sur cet appareil."
         },
-        "a11y": { "row": "{section}, {status}, {detail}" }
+        "a11y": {
+            "row": "{section}, {status}, {detail}"
+        }
     },
     "backupExportPanel": {
         "title": "Exporter une sauvegarde",
@@ -1595,7 +1667,10 @@
                 "one": "{count} playlist enregistrée",
                 "other": "{count} playlists enregistrées"
             },
-            "plugins": { "one": "{count} plugin", "other": "{count} plugins" },
+            "plugins": {
+                "one": "{count} plugin",
+                "other": "{count} plugins"
+            },
             "subscriptions": {
                 "one": "{count} abonnement",
                 "other": "{count} abonnements"
@@ -1657,7 +1732,9 @@
     },
     "settings": {
         "title": "Réglages",
-        "a11y": { "choiceValue": "{label} : {value}" },
+        "a11y": {
+            "choiceValue": "{label} : {value}"
+        },
         "qualityFallback": "Quand la qualité préférée n’est pas disponible",
         "qualityFallbackOption": {
             "asc": "Préférer la qualité supérieure",
@@ -1728,8 +1805,13 @@
         "interface": {
             "section": "Interface",
             "defaultView": "Vue par défaut de la page de lecture",
-            "defaultViewOption": { "cover": "Pochette", "lyric": "Paroles" },
-            "keepScreenAwake": "Garder l’écran allumé quand le lecteur est ouvert"
+            "defaultViewOption": {
+                "cover": "Pochette",
+                "lyric": "Paroles"
+            },
+            "keepScreenAwake": "Garder l’écran allumé quand le lecteur est ouvert",
+            "appearance": "Apparence et thème",
+            "appearanceDescription": "Thèmes et personnalisation Liquid Glass"
         },
         "appWidget": {
             "section": "Widgets de l’écran d’accueil",
@@ -2012,7 +2094,10 @@
     "storage": {
         "title": "Stockage",
         "used": "Espace utilisé par les téléchargements",
-        "files": { "one": "{count} fichier", "other": "{count} fichiers" },
+        "files": {
+            "one": "{count} fichier",
+            "other": "{count} fichiers"
+        },
         "activeHint": {
             "one": "{count} téléchargement en cours",
             "other": "{count} téléchargements en cours"
@@ -2051,6 +2136,132 @@
             "devicesDescription": "Appareil de lecture et état réel.",
             "sleep": "Minuteur de sommeil",
             "sleepDescription": "Arrêter la lecture automatiquement."
+        }
+    },
+    "liquidGlass": {
+        "title": "Personnalisation Liquid Glass",
+        "subtitle": "Verre, lumière et mouvement — aperçu en direct, réglages enregistrés sur cet appareil.",
+        "preview": {
+            "title": "Aperçu en temps réel",
+            "home": "Accueil",
+            "search": "Rechercher",
+            "library": "Bibliothèque",
+            "playlist": "Ma playlist",
+            "playlistSubtitle": "12 titres · 48 min",
+            "play": "Lire",
+            "modalTitle": "Fenêtre modale",
+            "modalBody": "Le verre garde le texte lisible.",
+            "nowPlaying": "Titre en cours",
+            "artist": "Artiste"
+        },
+        "sections": {
+            "presets": "Préréglages",
+            "glass": "Intensité du verre",
+            "borders": "Bordures vitrées",
+            "colors": "Couleurs du verre",
+            "animations": "Animations",
+            "customThemes": "Mes thèmes",
+            "sync": "Sauvegarde et synchronisation"
+        },
+        "intensity": {
+            "label": "Intensité du verre",
+            "low": "Faible",
+            "medium": "Moyen",
+            "strong": "Fort",
+            "custom": "Personnalisé",
+            "hint": "Choisit un équilibre verre / flou / reflets / bordures. Modifier un curseur passe en Personnalisé."
+        },
+        "transparency": {
+            "label": "Transparence",
+            "hint": "0 % = verre dense, 100 % = verre très clair."
+        },
+        "blur": {
+            "label": "Intensité du flou",
+            "hint": "Flou d’arrière-plan des fenêtres et notifications ; repli propre quand le flou n’est pas disponible."
+        },
+        "reflection": {
+            "label": "Reflets lumineux",
+            "off": "Désactivés",
+            "subtle": "Discrets",
+            "medium": "Moyens",
+            "intense": "Intenses"
+        },
+        "borders": {
+            "intensity": "Intensité des bordures",
+            "opacity": "Opacité des bordures",
+            "width": "Épaisseur",
+            "radius": "Arrondi des contours"
+        },
+        "colors": {
+            "label": "Couleur du verre",
+            "black": "Noir",
+            "gray": "Gris",
+            "white": "Blanc",
+            "blue": "Bleu",
+            "purple": "Violet",
+            "custom": "Personnalisée",
+            "hue": "Teinte libre",
+            "hueValue": "{value}°",
+            "hex": "Couleur : {value}",
+            "swatchA11y": "Couleur {name}"
+        },
+        "animations": {
+            "intensity": "Intensité des animations",
+            "speed": "Vitesse des transitions",
+            "animatedReflections": "Reflets animés",
+            "hoverGlow": "Effets lumineux au survol",
+            "windowAnimations": "Animations des fenêtres",
+            "motionEffects": "Effets de mouvement",
+            "reduceMotion": "Réduire les animations",
+            "hint": "« Réduire les animations » désactive les mouvements, les reflets animés et les transitions."
+        },
+        "presets": {
+            "liquidDark": "Liquid Dark",
+            "liquidLight": "Liquid Light",
+            "liquidNeon": "Liquid Neon",
+            "liquidMidnight": "Liquid Midnight",
+            "liquidPurple": "Liquid Purple",
+            "liquidAurora": "Liquid Aurora",
+            "classicAdtify": "Classic Adtify",
+            "classicHint": "Sombre classique sans verre"
+        },
+        "custom": {
+            "empty": "Aucun thème personnalisé. Réglez le verre puis enregistrez-le.",
+            "save": "Enregistrer comme thème personnalisé",
+            "saveTitle": "Enregistrer le thème",
+            "namePlaceholder": "Nom du thème",
+            "defaultName": "Mon thème Liquid",
+            "rename": "Renommer",
+            "renameTitle": "Renommer le thème",
+            "delete": "Supprimer",
+            "deleteConfirm": "Supprimer « {name} » ? Le thème appliqué revient à Liquid Dark.",
+            "applied": "Thème « {name} » appliqué",
+            "limitReached": "Vous pouvez créer au maximum {count} thèmes",
+            "nameRequired": "Le nom du thème ne peut pas être vide",
+            "saved": "Thème « {name} » enregistré",
+            "renamed": "Thème renommé",
+            "deleted": "Thème supprimé",
+            "active": "Appliqué",
+            "apply": "Appliquer"
+        },
+        "actions": {
+            "apply": "Appliquer",
+            "cancel": "Annuler",
+            "reset": "Réinitialiser",
+            "restoreOriginal": "Revenir au thème d’origine",
+            "applySuccess": "Thème Liquid Glass appliqué",
+            "resetSuccess": "Réglages Liquid Glass réinitialisés",
+            "originalSuccess": "Retour au thème d’origine (Classic Adtify)"
+        },
+        "status": {
+            "previewPreset": "Préréglage : {name}",
+            "previewCustom": "Thème personnalisé : {name}",
+            "previewCustomSettings": "Réglages personnalisés (non enregistrés)",
+            "previewClassic": "Verre désactivé (Classic Adtify)"
+        },
+        "sync": {
+            "title": "Sauvegarde et synchronisation",
+            "body": "Vos réglages et thèmes personnalisés sont enregistrés automatiquement sur cet appareil et conservés après fermeture ou mise à jour. La synchronisation automatique entre appareils demande un compte et un backend : l’application n’en a pas aujourd’hui. Une sauvegarde manuelle reste possible via l’export de sauvegarde de l’application."
         }
     }
 }

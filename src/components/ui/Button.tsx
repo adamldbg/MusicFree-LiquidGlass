@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     Pressable,
     StyleSheet,
@@ -17,9 +18,11 @@ import {
     radius,
     space,
     useColors,
+    useGlassTokens,
     type Colors,
 } from '@/design';
 
+import { GlassDecor } from './GlassSurface';
 import { Icon } from './Icon';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
@@ -155,12 +158,13 @@ export function Button({
     accessibilityLabel,
 }: ButtonProps) {
     const colors = useColors();
+    const tokens = useGlassTokens();
+    const [glowing, setGlowing] = useState(false);
     const spec = SIZE[size];
     const c = resolveColors(variant, tone);
-    const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(
-        pressScale.subtle,
-        disabled,
-    );
+    const press = usePressAnimation(pressScale.subtle, disabled);
+    const { animatedStyle, onPressIn, onPressOut } = press;
+    const glowOn = glowing && tokens.motion.hoverGlow;
     // loading≠disabled：都不可点，但 loading 不降 opacity（是「处理中」非「不可用」）
     const interactable = !disabled && !loading;
     // 正交：不可点=disabled||loading；变暗=仅 disabled；转圈=仅 loading（互不压制）
@@ -175,16 +179,50 @@ export function Button({
         minHeight: spec.minHeight,
         paddingHorizontal: spec.paddingH,
         paddingVertical: spec.paddingV,
-        borderRadius: radius.md,
+        borderRadius: tokens.enabled
+            ? Math.min(tokens.radius, spec.minHeight / 2)
+            : radius.md,
         backgroundColor: c.bg ? colors[c.bg] : 'transparent',
-        borderColor: c.border ? colors[c.border] : undefined,
-        borderWidth: c.bw,
+        borderColor: glowOn
+            ? tokens.glow
+            : c.border
+            ? colors[c.border]
+            : tokens.enabled && variant !== 'filled'
+            ? colors.border
+            : undefined,
+        borderWidth: c.bw > 0 && tokens.enabled ? tokens.borderWidth : c.bw,
+        overflow: 'hidden',
+        shadowColor: glowOn ? tokens.glow : tokens.depthShadow,
+        shadowOpacity: tokens.enabled && glowOn ? 0.9 : 0,
+        shadowRadius: glowOn ? 12 : 0,
+        shadowOffset: { width: 0, height: 0 },
+        elevation: tokens.enabled && glowOn ? 4 : 0,
     };
     return (
         <AnimatedPressable
             onPress={interactable ? onPress : undefined}
-            onPressIn={interactable ? onPressIn : undefined}
-            onPressOut={interactable ? onPressOut : undefined}
+            onPressIn={
+                interactable
+                    ? () => {
+                          onPressIn();
+                          setGlowing(true);
+                      }
+                    : undefined
+            }
+            onPressOut={
+                interactable
+                    ? () => {
+                          onPressOut();
+                          setGlowing(false);
+                      }
+                    : undefined
+            }
+            onHoverIn={
+                interactable && tokens.motion.hoverGlow
+                    ? () => setGlowing(true)
+                    : undefined
+            }
+            onHoverOut={() => setGlowing(false)}
             disabled={!interactable}
             hitSlop={slop}
             accessibilityRole="button"
@@ -192,6 +230,9 @@ export function Button({
             accessibilityState={{ disabled, busy: loading }}
             style={[styles.base, dynamicStyle, animatedStyle, style]}
         >
+            {tokens.enabled && variant !== 'filled' ? (
+                <GlassDecor tokens={tokens} />
+            ) : null}
             <View style={[styles.content, loading ? styles.hidden : null]}>
                 {icon ? (
                     <Icon name={icon} size={spec.icon} color={c.fg} />

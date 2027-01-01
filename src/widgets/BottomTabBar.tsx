@@ -4,9 +4,16 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
+import { GlassDecor } from '@/components/ui/GlassSurface';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { borderWidth, layout, space, useColors } from '@/design';
+import {
+    borderWidth,
+    layout,
+    space,
+    useColors,
+    useGlassTokens,
+} from '@/design';
 import { useT } from '@/i18n';
 import { navigationRef } from '@/infra/navigation';
 
@@ -55,6 +62,7 @@ function TabButton({
 }) {
     const t = useT();
     const colors = useColors();
+    const tokens = useGlassTokens();
     const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(0.94);
     const label = t(tab.labelKey);
     return (
@@ -65,7 +73,16 @@ function TabButton({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={label}
-            style={[styles.tab, animatedStyle]}
+            style={[
+                styles.tab,
+                active && tokens.enabled
+                    ? {
+                          backgroundColor: colors.primarySoft,
+                          borderRadius: Math.min(tokens.radius, 20),
+                      }
+                    : null,
+                animatedStyle,
+            ]}
         >
             <Icon
                 name={tab.icon}
@@ -92,6 +109,7 @@ function TabButton({
  */
 export function BottomTabBar({ active }: { active: MainTab }) {
     const colors = useColors();
+    const tokens = useGlassTokens();
     const insets = useSafeAreaInsets();
 
     const jump = (tab: TabDefinition) => {
@@ -109,10 +127,14 @@ export function BottomTabBar({ active }: { active: MainTab }) {
                 {
                     backgroundColor: colors.surface,
                     borderTopColor: colors.border,
+                    borderTopWidth: tokens.enabled
+                        ? tokens.borderWidth
+                        : borderWidth.hairline,
                     paddingBottom: insets.bottom,
                 },
             ]}
         >
+            {tokens.enabled ? <GlassDecor tokens={tokens} animated /> : null}
             <View style={styles.row} accessibilityRole="tablist">
                 {TABS.map(tab => (
                     <TabButton
@@ -130,6 +152,7 @@ export function BottomTabBar({ active }: { active: MainTab }) {
 const styles = StyleSheet.create({
     root: {
         borderTopWidth: borderWidth.hairline,
+        overflow: 'hidden',
     },
     row: {
         width: '100%',

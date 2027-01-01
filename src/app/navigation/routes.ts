@@ -3,6 +3,7 @@ import type { DirectoryBrowserParams } from '@/pages/directoryBrowser';
 import type { EditLyricParams } from '@/pages/editLyric';
 import type { EditPlaylistInfoParams } from '@/pages/editPlaylistInfo';
 import type { LibraryParams } from '@/pages/library';
+import type { LiquidGlassParams } from '@/pages/liquidGlass';
 import type { LocalCollectionDetailParams } from '@/pages/localCollectionDetail';
 import type { MusicCommentsParams } from '@/pages/musicComments';
 import type { MusicSelectionParams } from '@/pages/musicSelection';
@@ -54,6 +55,7 @@ type RootStackParamList = {
     BackupRestore: undefined;
     RestoreResult: RestoreResultParams;
     Appearance: undefined;
+    LiquidGlass: LiquidGlassParams;
     ThemeEditor: ThemeEditorParams;
     Settings: SettingsParams | undefined;
     About: undefined;

@@ -16,9 +16,17 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
+import { GlassDecor } from '@/components/ui/GlassSurface';
 import { IconButton, iconButtonEdgeInset } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
-import { layout, opacity, pressScale, space, useColors } from '@/design';
+import {
+    layout,
+    opacity,
+    pressScale,
+    space,
+    useColors,
+    useGlassTokens,
+} from '@/design';
 import { useCompactHeight } from '@/hooks/useCompactHeight';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
@@ -132,6 +140,7 @@ export function AppBar({
     style,
 }: AppBarProps) {
     const colors = useColors();
+    const tokens = useGlassTokens();
     const insets = useSafeAreaInsets();
     const t = useT();
     const layoutClass = useLayoutClass();
@@ -147,12 +156,18 @@ export function AppBar({
                 styles.container,
                 {
                     paddingTop: insets.top,
-                    backgroundColor: colors.background,
+                    backgroundColor: tokens.enabled
+                        ? colors.surface
+                        : colors.background,
                     borderBottomColor: colors.border,
+                    borderBottomWidth: tokens.enabled
+                        ? tokens.borderWidth
+                        : APP_BAR_BORDER_WIDTH,
                 },
                 style,
             ]}
         >
+            {tokens.enabled ? <GlassDecor tokens={tokens} animated /> : null}
             <View style={rowLayout ? [rowBase, rowLayout] : rowBase}>
                 <View style={styles.leading}>
                     {leading ? (
@@ -213,6 +228,7 @@ export function AppBar({
 const styles = StyleSheet.create({
     container: {
         borderBottomWidth: APP_BAR_BORDER_WIDTH,
+        overflow: 'hidden',
     },
     row: { ...ROW_BASE, height: layout.appBarHeight },
     /** 矮窗档：只换高度，内容线与排布不变 */

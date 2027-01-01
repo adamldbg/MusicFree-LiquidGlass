@@ -1,8 +1,16 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { GlassDecor } from '@/components/ui/GlassSurface';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { borderWidth, layout, radius, space, useColors } from '@/design';
+import {
+    borderWidth,
+    layout,
+    radius,
+    space,
+    useColors,
+    useGlassTokens,
+} from '@/design';
 import { useT } from '@/i18n';
 
 import type { SettingsSection, SettingsSectionKey } from '../lib/sections';
@@ -25,6 +33,7 @@ export function SettingsNavPane({
     onSelect,
 }: SettingsNavPaneProps) {
     const colors = useColors();
+    const tokens = useGlassTokens();
     const t = useT();
     return (
         <View
@@ -33,9 +42,13 @@ export function SettingsNavPane({
                 {
                     backgroundColor: colors.surface,
                     borderRightColor: colors.border,
+                    borderRightWidth: tokens.enabled
+                        ? tokens.borderWidth
+                        : borderWidth.hairline,
                 },
             ]}
         >
+            {tokens.enabled ? <GlassDecor tokens={tokens} /> : null}
             <ScrollView
                 contentContainerStyle={styles.list}
                 showsVerticalScrollIndicator={false}

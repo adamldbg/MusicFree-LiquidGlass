@@ -11,7 +11,17 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { elevation, layout, radius, space, useColors, zIndex } from '@/design';
+import { GlassBlurLayer, GlassDecor } from '@/components/ui/GlassSurface';
+import {
+    elevation,
+    layout,
+    radius,
+    space,
+    useColors,
+    useGlassTokens,
+    zIndex,
+} from '@/design';
+import { useBlurTarget } from '@/design/blurTarget';
 
 import { removeDialog } from '../kernel/controller';
 
@@ -25,6 +35,8 @@ export const Dialog = memo(function DialogShell({
     instance: OverlayInstance;
 }) {
     const colors = useColors();
+    const tokens = useGlassTokens();
+    const blurTarget = useBlurTarget();
     const insets = useSafeAreaInsets();
     const Component = instance.Component;
     const exiting = !!instance.exiting;
@@ -73,13 +85,30 @@ export const Dialog = memo(function DialogShell({
                 accessibilityViewIsModal
                 style={[
                     styles.card,
-                    elevation.lg,
+                    tokens.enabled ? null : elevation.lg,
                     {
                         backgroundColor: colors.overlaySurface,
-                        shadowColor: colors.shadow,
+                        borderRadius: tokens.enabled
+                            ? tokens.radius
+                            : radius.lg,
+                        borderColor: colors.border,
+                        borderWidth: tokens.enabled ? tokens.borderWidth : 0,
+                        shadowColor: tokens.enabled
+                            ? tokens.depthShadow
+                            : colors.shadow,
                     },
+                    tokens.enabled ? styles.glassCard : null,
                 ]}
             >
+                {tokens.enabled ? (
+                    <>
+                        <GlassBlurLayer
+                            blurTarget={blurTarget}
+                            tokens={tokens}
+                        />
+                        <GlassDecor tokens={tokens} />
+                    </>
+                ) : null}
                 <Component payload={instance.payload} close={instance.close} />
             </View>
         </Animated.View>
@@ -105,5 +134,12 @@ const styles = StyleSheet.create({
         maxHeight: '100%',
         borderRadius: radius.lg,
         padding: space.xl,
+    },
+    glassCard: {
+        overflow: 'hidden',
+        elevation: 10,
+        shadowOpacity: 0.45,
+        shadowRadius: 18,
+        shadowOffset: { width: 0, height: 8 },
     },
 });

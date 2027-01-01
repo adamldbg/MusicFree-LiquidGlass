@@ -12,6 +12,7 @@ import { Download, provideDownload } from '@/core/download';
 import { ErrorLog, provideErrorLog } from '@/core/errorLog';
 import { FloatingLyric, provideFloatingLyric } from '@/core/floatingLyric';
 import { History, provideHistory } from '@/core/history';
+import { LiquidGlass, provideLiquidGlass } from '@/core/liquidGlass';
 import { LocalMusic, provideLocalMusic } from '@/core/localMusic';
 import { Lyric, provideLyric } from '@/core/lyric';
 import { MediaLibrary, provideMediaLibrary } from '@/core/mediaLibrary';
@@ -62,6 +63,9 @@ export function assembleContainer(): void {
 
     // —— 主题：依赖 errorLog（偏好损坏时跳过文件清理并留痕）；同步读取持久偏好，文件对账由 bootstrap 后台启动 ——
     provideTheme(new Theme({ errorLog }));
+
+    // —— Liquid Glass : préférences de verre personnalisables (MMKV, lecture synchrone) ——
+    provideLiquidGlass(new LiquidGlass());
 
     // —— player：依赖 pluginManager、config 和 mediaMeta ——
     const player = new Player({ pluginManager, config, mediaMeta });

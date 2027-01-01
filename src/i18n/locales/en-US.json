@@ -36,11 +36,18 @@
         "hex": "Hex",
         "hue": "Hue",
         "alpha": "Alpha",
-        "a11y": { "preview": "Color preview", "hexValue": "Hex color value" }
+        "a11y": {
+            "preview": "Color preview",
+            "hexValue": "Hex color value"
+        }
     },
-    "colorPickerPanel": { "restoreDefault": "Restore default" },
+    "colorPickerPanel": {
+        "restoreDefault": "Restore default"
+    },
     "mediaList": {
-        "a11y": { "locate": "Scroll to the currently playing song" }
+        "a11y": {
+            "locate": "Scroll to the currently playing song"
+        }
     },
     "media": {
         "playbackRate": "Playback speed",
@@ -81,7 +88,10 @@
         "unknownArtist": "Unknown Artist",
         "unknownAlbum": "Unknown Album",
         "favoritePlaylist": "Favorites",
-        "songCount": { "one": "{count} song", "other": "{count} songs" }
+        "songCount": {
+            "one": "{count} song",
+            "other": "{count} songs"
+        }
     },
     "feedback": {
         "networkError": "Network error",
@@ -154,7 +164,9 @@
             "large": "Large",
             "xlarge": "Extra large"
         },
-        "a11y": { "group": "Lyric font size" }
+        "a11y": {
+            "group": "Lyric font size"
+        }
     },
     "lyricOffsetPanel": {
         "title": "Offset",
@@ -264,7 +276,11 @@
         },
         "locked": "Locked",
         "quickPosition": "Quick position",
-        "position": { "top": "Top", "middle": "Middle", "bottom": "Bottom" },
+        "position": {
+            "top": "Top",
+            "middle": "Middle",
+            "bottom": "Bottom"
+        },
         "positionFine": "Fine tune",
         "fontSize": "Font size",
         "textColor": "Text color",
@@ -331,8 +347,14 @@
         "title": "Sleep timer",
         "subtitle": "Pick a duration; playback stops when it runs out",
         "off": "Off",
-        "minutes": { "one": "{count} minute", "other": "{count} minutes" },
-        "hours": { "one": "{count} hour", "other": "{count} hours" },
+        "minutes": {
+            "one": "{count} minute",
+            "other": "{count} minutes"
+        },
+        "hours": {
+            "one": "{count} hour",
+            "other": "{count} hours"
+        },
         "hoursMinutes": "{hours} h {minutes} min",
         "custom": "Custom…",
         "lastCustom": "Last: {duration}",
@@ -347,7 +369,9 @@
         "customPlaceholder": "Duration in minutes",
         "customInvalid": "Enter a value between {min} and {max} minutes",
         "extendCapped": "Already at the {duration} maximum",
-        "a11y": { "durationGroup": "When to stop playback" }
+        "a11y": {
+            "durationGroup": "When to stop playback"
+        }
     },
     "addToPlaylistPanel": {
         "title": "Add to playlist",
@@ -368,13 +392,17 @@
         "title": "Select category",
         "pinned": "Featured",
         "all": "All",
-        "a11y": { "tag": "Category, {title}" }
+        "a11y": {
+            "tag": "Category, {title}"
+        }
     },
     "musicCollectionDetail": {
         "addToPlaylist": "Add to playlist",
         "batchManage": "Batch manage",
         "emptyTitle": "No songs yet",
-        "a11y": { "star": "Save" }
+        "a11y": {
+            "star": "Save"
+        }
     },
     "playAllBar": {
         "playAll": "Play all",
@@ -504,13 +532,19 @@
             "one": "View {count} reply",
             "other": "View {count} replies"
         },
-        "hideReplies": { "one": "Hide reply", "other": "Hide replies" },
+        "hideReplies": {
+            "one": "Hide reply",
+            "other": "Hide replies"
+        },
         "moreRepliesOmitted": {
             "one": "{count} more reply not shown",
             "other": "{count} more replies not shown"
         },
         "a11y": {
-            "likes": { "one": "{count} like", "other": "{count} likes" },
+            "likes": {
+                "one": "{count} like",
+                "other": "{count} likes"
+            },
             "comment": "Comment by {nickName}",
             "reply": "Reply by {nickName}"
         }
@@ -539,7 +573,9 @@
             "album": "Album: {value}",
             "source": "Source: {value}"
         },
-        "download": { "downloaded": "Downloaded" },
+        "download": {
+            "downloaded": "Downloaded"
+        },
         "removedFromLibrary": "Removed from library",
         "forgotDownload": "Download record removed",
         "fileDeleted": "File deleted",
@@ -559,7 +595,10 @@
             "openSettings": "Open settings",
             "denied": "Write permission is needed to delete files."
         },
-        "a11y": { "unfavorite": "Unfavorite", "copyHint": "Double tap to copy" }
+        "a11y": {
+            "unfavorite": "Unfavorite",
+            "copyHint": "Double tap to copy"
+        }
     },
     "sharePosterPanel": {
         "saveImage": "Save image",
@@ -578,12 +617,19 @@
             "title": "Queue is empty",
             "description": "Songs you add will show up here"
         },
-        "a11y": { "remove": "Remove {title}" }
+        "a11y": {
+            "remove": "Remove {title}"
+        }
     },
     "musicRow": {
-        "a11y": { "more": "More actions: {title}", "downloaded": "Downloaded" }
+        "a11y": {
+            "more": "More actions: {title}",
+            "downloaded": "Downloaded"
+        }
     },
-    "markdown": { "clickToShowImage": "Tap to view image" },
+    "markdown": {
+        "clickToShowImage": "Tap to view image"
+    },
     "search": {
         "prompt": "Search songs, albums, artists, or playlists",
         "history": "Search history",
@@ -609,7 +655,9 @@
         "prompt": "Search songs",
         "promptNamed": "Search in “{name}”",
         "noResults": "No matching songs",
-        "a11y": { "searchField": "Search songs in this list" }
+        "a11y": {
+            "searchField": "Search songs in this list"
+        }
     },
     "errorScreen": {
         "title": "Something went wrong",
@@ -624,7 +672,10 @@
         "title": "Error log",
         "entry": "Error log",
         "empty": "No records",
-        "count": { "one": "{count} record", "other": "{count} records" },
+        "count": {
+            "one": "{count} record",
+            "other": "{count} records"
+        },
         "clear": "Clear",
         "clearTitle": "Clear the error log?",
         "copyOne": "Copy this one",
@@ -816,7 +867,9 @@
                 "one": "Currently {count} song",
                 "other": "Currently {count} songs"
             },
-            "a11y": { "start": "Start scanning this device for music" }
+            "a11y": {
+                "start": "Start scanning this device for music"
+            }
         },
         "scan": {
             "enumerating": "Getting file list…",
@@ -861,7 +914,10 @@
             }
         },
         "collections": {
-            "albumCount": { "one": "{count} album", "other": "{count} albums" },
+            "albumCount": {
+                "one": "{count} album",
+                "other": "{count} albums"
+            },
             "a11y": {
                 "folder": "Folder {name}",
                 "album": "Album {name} · {artist}",
@@ -903,8 +959,13 @@
             "actions": "Actions"
         },
         "usage": "Usage guide",
-        "alternative": { "label": "Plugin Redirect", "none": "Not set" },
-        "variables": { "label": "Variables" },
+        "alternative": {
+            "label": "Plugin Redirect",
+            "none": "Not set"
+        },
+        "variables": {
+            "label": "Variables"
+        },
         "actions": {
             "checkUpdate": "Check for updates",
             "shareSource": "Share source URL",
@@ -922,7 +983,9 @@
             "title": "Open external link",
             "message": "About to open in your browser:\n{url}\n\nStay safe and beware of phishing sites."
         },
-        "a11y": { "close": "Close usage guide" }
+        "a11y": {
+            "close": "Close usage guide"
+        }
     },
     "appearance": {
         "title": "Appearance",
@@ -959,6 +1022,12 @@
             "bindingNight": ", used at night",
             "bindingBoth": ", used both day and night",
             "pickSlotTheme": "Choose the theme for this period"
+        },
+        "liquidGlass": {
+            "section": "Liquid Glass",
+            "title": "Liquid Glass customization",
+            "subtitle": "Glass, transparency, blur, reflections, borders, colors and animations.",
+            "open": "Open editor"
         }
     },
     "themeEditor": {
@@ -969,7 +1038,10 @@
             "artist": "Sample artist",
             "playing": "Now playing"
         },
-        "tab": { "background": "Background", "color": "Colors" },
+        "tab": {
+            "background": "Background",
+            "color": "Colors"
+        },
         "background": {
             "select": "Choose image",
             "replace": "Replace image",
@@ -1104,7 +1176,10 @@
             "one": "{count} follower",
             "other": "{count} followers"
         },
-        "worksCount": { "one": "{count} work", "other": "{count} works" },
+        "worksCount": {
+            "one": "{count} work",
+            "other": "{count} works"
+        },
         "empty": {
             "music": "No songs from this artist",
             "album": "No albums from this artist"
@@ -1114,7 +1189,9 @@
         "sourceMissingHint": "The plugin that provides this content was removed or disabled",
         "unsupported": "This source doesn't support artist works",
         "emptyWorks": "This artist has no works yet",
-        "a11y": { "expandDescription": "Expand {name}'s bio" }
+        "a11y": {
+            "expandDescription": "Expand {name}'s bio"
+        }
     },
     "pluginSourcePager": {
         "noSource": "No available source",
@@ -1196,7 +1273,10 @@
             }
         },
         "selecting": {
-            "title": { "one": "{count} selected", "other": "{count} selected" },
+            "title": {
+                "one": "{count} selected",
+                "other": "{count} selected"
+            },
             "confirmUninstall": {
                 "one": "Uninstall {count} plugin?",
                 "other": "Uninstall {count} plugins?"
@@ -1228,7 +1308,9 @@
     },
     "pluginSubscriptions": {
         "title": "Subscriptions",
-        "a11y": { "add": "Add subscription" },
+        "a11y": {
+            "add": "Add subscription"
+        },
         "empty": {
             "title": "No subscriptions yet",
             "description": "Add a subscription to batch-install its plugins",
@@ -1238,8 +1320,12 @@
         "deleteConfirm": "Delete subscription “{name}”?"
     },
     "pluginSubscriptionPanel": {
-        "add": { "title": "Add subscription" },
-        "edit": { "title": "Edit subscription" },
+        "add": {
+            "title": "Add subscription"
+        },
+        "edit": {
+            "title": "Edit subscription"
+        },
         "name": "Name",
         "url": "Subscription URL",
         "invalidUrl": "Enter a valid subscription URL (http or https)",
@@ -1248,7 +1334,9 @@
     "officialAccountPanel": {
         "title": "一只猫头猫",
         "scanHint": "Scan in WeChat to follow",
-        "a11y": { "qr": "一只猫头猫 WeChat official account QR code" }
+        "a11y": {
+            "qr": "一只猫头猫 WeChat official account QR code"
+        }
     },
     "developerWordsPanel": {
         "title": "A word from the developer",
@@ -1260,7 +1348,9 @@
     },
     "redistributionTermsPanel": {
         "title": "Redistribution terms",
-        "a11y": { "linkHint": "Opens in another app" }
+        "a11y": {
+            "linkHint": "Opens in another app"
+        }
     },
     "thirdPartyLicensesPanel": {
         "title": "Third-party licenses",
@@ -1516,7 +1606,9 @@
             "one": "Skipped {count} local song record from another device because its file isn't on this device.",
             "other": "Skipped {count} local song records from other devices because their files aren't on this device."
         },
-        "a11y": { "row": "{section}, {status}, {detail}" }
+        "a11y": {
+            "row": "{section}, {status}, {detail}"
+        }
     },
     "backupExportPanel": {
         "title": "Export backup",
@@ -1575,7 +1667,10 @@
                 "one": "{count} starred playlist",
                 "other": "{count} starred playlists"
             },
-            "plugins": { "one": "{count} plugin", "other": "{count} plugins" },
+            "plugins": {
+                "one": "{count} plugin",
+                "other": "{count} plugins"
+            },
             "subscriptions": {
                 "one": "{count} subscription",
                 "other": "{count} subscriptions"
@@ -1637,7 +1732,9 @@
     },
     "settings": {
         "title": "Settings",
-        "a11y": { "choiceValue": "{label}: {value}" },
+        "a11y": {
+            "choiceValue": "{label}: {value}"
+        },
         "qualityFallback": "When the preferred quality is unavailable",
         "qualityFallbackOption": {
             "asc": "Prefer higher quality",
@@ -1708,8 +1805,13 @@
         "interface": {
             "section": "Interface",
             "defaultView": "Default view on the now playing page",
-            "defaultViewOption": { "cover": "Cover", "lyric": "Lyrics" },
-            "keepScreenAwake": "Keep the screen on while now playing is open"
+            "defaultViewOption": {
+                "cover": "Cover",
+                "lyric": "Lyrics"
+            },
+            "keepScreenAwake": "Keep the screen on while now playing is open",
+            "appearance": "Appearance and theme",
+            "appearanceDescription": "Themes and Liquid Glass customization"
         },
         "appWidget": {
             "section": "Home screen widgets",
@@ -1992,7 +2094,10 @@
     "storage": {
         "title": "Storage",
         "used": "Space used by downloads",
-        "files": { "one": "{count} file", "other": "{count} files" },
+        "files": {
+            "one": "{count} file",
+            "other": "{count} files"
+        },
         "activeHint": {
             "one": "{count} download in progress",
             "other": "{count} downloads in progress"
@@ -2031,6 +2136,132 @@
             "devicesDescription": "Current playback device and real status.",
             "sleep": "Sleep timer",
             "sleepDescription": "Stop playback automatically."
+        }
+    },
+    "liquidGlass": {
+        "title": "Liquid Glass customization",
+        "subtitle": "Glass, light and motion — live preview, settings saved on this device.",
+        "preview": {
+            "title": "Live preview",
+            "home": "Home",
+            "search": "Search",
+            "library": "Library",
+            "playlist": "My playlist",
+            "playlistSubtitle": "12 tracks · 48 min",
+            "play": "Play",
+            "modalTitle": "Modal window",
+            "modalBody": "Glass keeps text readable.",
+            "nowPlaying": "Now playing",
+            "artist": "Artist"
+        },
+        "sections": {
+            "presets": "Presets",
+            "glass": "Glass intensity",
+            "borders": "Glass borders",
+            "colors": "Glass colors",
+            "animations": "Animations",
+            "customThemes": "My themes",
+            "sync": "Backup and sync"
+        },
+        "intensity": {
+            "label": "Glass intensity",
+            "low": "Low",
+            "medium": "Medium",
+            "strong": "Strong",
+            "custom": "Custom",
+            "hint": "Picks a balance of glass / blur / reflections / borders. Moving a slider switches to Custom."
+        },
+        "transparency": {
+            "label": "Transparency",
+            "hint": "0 % = dense glass, 100 % = very clear glass."
+        },
+        "blur": {
+            "label": "Blur intensity",
+            "hint": "Background blur for windows and notifications; clean fallback when blur is unavailable."
+        },
+        "reflection": {
+            "label": "Light reflections",
+            "off": "Off",
+            "subtle": "Subtle",
+            "medium": "Medium",
+            "intense": "Intense"
+        },
+        "borders": {
+            "intensity": "Border intensity",
+            "opacity": "Border opacity",
+            "width": "Thickness",
+            "radius": "Corner radius"
+        },
+        "colors": {
+            "label": "Glass color",
+            "black": "Black",
+            "gray": "Gray",
+            "white": "White",
+            "blue": "Blue",
+            "purple": "Purple",
+            "custom": "Custom",
+            "hue": "Free hue",
+            "hueValue": "{value}°",
+            "hex": "Color: {value}",
+            "swatchA11y": "Color {name}"
+        },
+        "animations": {
+            "intensity": "Animation intensity",
+            "speed": "Transition speed",
+            "animatedReflections": "Animated reflections",
+            "hoverGlow": "Hover light effects",
+            "windowAnimations": "Window animations",
+            "motionEffects": "Motion effects",
+            "reduceMotion": "Reduce motion",
+            "hint": "“Reduce motion” turns off movement, animated reflections and transitions."
+        },
+        "presets": {
+            "liquidDark": "Liquid Dark",
+            "liquidLight": "Liquid Light",
+            "liquidNeon": "Liquid Neon",
+            "liquidMidnight": "Liquid Midnight",
+            "liquidPurple": "Liquid Purple",
+            "liquidAurora": "Liquid Aurora",
+            "classicAdtify": "Classic Adtify",
+            "classicHint": "Classic dark without glass"
+        },
+        "custom": {
+            "empty": "No custom themes yet. Adjust the glass then save it.",
+            "save": "Save as custom theme",
+            "saveTitle": "Save theme",
+            "namePlaceholder": "Theme name",
+            "defaultName": "My Liquid theme",
+            "rename": "Rename",
+            "renameTitle": "Rename theme",
+            "delete": "Delete",
+            "deleteConfirm": "Delete “{name}”? The applied theme returns to Liquid Dark.",
+            "applied": "Theme “{name}” applied",
+            "limitReached": "You can create up to {count} themes",
+            "nameRequired": "Theme name cannot be empty",
+            "saved": "Theme “{name}” saved",
+            "renamed": "Theme renamed",
+            "deleted": "Theme deleted",
+            "active": "Applied",
+            "apply": "Apply"
+        },
+        "actions": {
+            "apply": "Apply",
+            "cancel": "Cancel",
+            "reset": "Reset",
+            "restoreOriginal": "Restore original theme",
+            "applySuccess": "Liquid Glass theme applied",
+            "resetSuccess": "Liquid Glass settings reset",
+            "originalSuccess": "Restored original theme (Classic Adtify)"
+        },
+        "status": {
+            "previewPreset": "Preset: {name}",
+            "previewCustom": "Custom theme: {name}",
+            "previewCustomSettings": "Custom settings (not saved)",
+            "previewClassic": "Glass off (Classic Adtify)"
+        },
+        "sync": {
+            "title": "Backup and sync",
+            "body": "Your settings and custom themes are saved automatically on this device and kept after closing or updating. Automatic sync between devices requires an account and a backend: the app has neither today. Manual backup remains available through the app’s backup export."
         }
     }
 }

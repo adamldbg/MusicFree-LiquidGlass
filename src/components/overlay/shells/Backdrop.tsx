@@ -23,7 +23,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useColors, zIndex } from '@/design';
+import { useColors, useGlassTokens, zIndex } from '@/design';
 
 import { useOverlayTransition } from './useOverlayTransition';
 
@@ -44,6 +44,7 @@ export function Backdrop({
     blurTarget: RefObject<ViewInstance | null>;
 }) {
     const colors = useColors();
+    const tokens = useGlassTokens();
     // 遮挡（拦触摸）比可见多撑一段：淡出没播完前继续挡，别让退场期的触摸穿到底层页面
     const [shielding, setShielding] = useState(visible);
     useEffect(() => {
@@ -100,12 +101,21 @@ export function Backdrop({
                     style={[StyleSheet.absoluteFill, fade]}
                     pointerEvents="none"
                 >
-                    {effect === 'blur' ? (
+                    {effect === 'blur' &&
+                    (!tokens.enabled || tokens.blurEnabled) ? (
                         <BlurView
                             blurTarget={blurTarget}
                             blurMethod="dimezisBlurViewSdk31Plus"
-                            intensity={BLUR_INTENSITY}
-                            tint="dark"
+                            intensity={
+                                tokens.enabled
+                                    ? Math.max(1, tokens.blurIntensity)
+                                    : BLUR_INTENSITY
+                            }
+                            tint={
+                                tokens.enabled && tokens.isLight
+                                    ? 'light'
+                                    : 'dark'
+                            }
                             style={StyleSheet.absoluteFill}
                         />
                     ) : null}
@@ -115,7 +125,11 @@ export function Backdrop({
                             {
                                 backgroundColor:
                                     effect === 'blur'
-                                        ? colors.coverScrim
+                                        ? tokens.enabled
+                                            ? tokens.isLight
+                                                ? 'rgba(17,24,39,0.26)'
+                                                : 'rgba(0,0,0,0.44)'
+                                            : colors.coverScrim
                                         : colors.mask,
                             },
                         ]}

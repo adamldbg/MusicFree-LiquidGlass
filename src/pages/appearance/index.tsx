@@ -1,9 +1,13 @@
+import { useNavigation } from '@react-navigation/native';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { AppBar } from '@/components/layout/AppBar';
 import { PaperPane } from '@/components/layout/PaperPane';
 import { Screen } from '@/components/layout/Screen';
+import { Button } from '@/components/ui/Button';
+import { GlassSurface } from '@/components/ui/GlassSurface';
 import { Section } from '@/components/ui/Section';
+import { Text } from '@/components/ui/Text';
 import { BUILTIN_THEME_PACKS } from '@/core/theme';
 import { layout, space } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
@@ -19,6 +23,7 @@ import { useThemePreferences } from './hooks/useThemePreferences';
 function AppearanceScreen() {
     const t = useT();
     const back = useBackAction();
+    const navigation = useNavigation();
     const { packs, selection } = useThemePreferences();
     const allPacks = [...BUILTIN_THEME_PACKS, ...packs];
     const actions = useThemePackActions(allPacks, selection);
@@ -37,6 +42,30 @@ function AppearanceScreen() {
                         column ? [styles.content, column] : styles.content
                     }
                 >
+                    <Section title={t('appearance.liquidGlass.section')}>
+                        <GlassSurface
+                            variant="card"
+                            animatedShimmer
+                            style={styles.liquidGlassCard}
+                        >
+                            <Text size="md" weight="bold">
+                                {t('appearance.liquidGlass.title')}
+                            </Text>
+                            <Text size="sm" color="textSecondary">
+                                {t('appearance.liquidGlass.subtitle')}
+                            </Text>
+                            <Button
+                                variant="filled"
+                                tone="primary"
+                                icon="sparkles"
+                                onPress={() =>
+                                    navigation.navigate('LiquidGlass')
+                                }
+                            >
+                                {t('appearance.liquidGlass.open')}
+                            </Button>
+                        </GlassSurface>
+                    </Section>
                     <Section title={t('appearance.theme.section')}>
                         <ThemePackGrid
                             packs={allPacks}
@@ -68,6 +97,10 @@ const styles = StyleSheet.create({
         gap: space.xl,
         paddingTop: space.md,
         paddingBottom: space.xl,
+    },
+    liquidGlassCard: {
+        padding: space.md,
+        gap: space.sm,
     },
 });
 

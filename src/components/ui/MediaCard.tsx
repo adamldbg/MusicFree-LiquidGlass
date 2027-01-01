@@ -2,8 +2,9 @@ import { Pressable, StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
-import { radius, space } from '@/design';
+import { radius, space, useColors, useGlassTokens } from '@/design';
 
+import { GlassDecor } from './GlassSurface';
 import { MediaCover } from './MediaCover';
 import { Text } from './Text';
 
@@ -41,7 +42,24 @@ export function MediaCard({
     fill,
     accessibilityLabel,
 }: MediaCardProps) {
+    const colors = useColors();
+    const tokens = useGlassTokens();
     const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(0.96);
+    const glassCard = tokens.enabled
+        ? {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              borderWidth: tokens.borderWidth,
+              borderRadius: tokens.radius,
+              padding: space.sm,
+              overflow: 'hidden' as const,
+              shadowColor: tokens.depthShadow,
+              shadowOpacity: 0.4,
+              shadowRadius: 8,
+              shadowOffset: { width: 0, height: 4 },
+              elevation: 2,
+          }
+        : null;
     return (
         <AnimatedPressable
             onPress={onPress}
@@ -49,8 +67,13 @@ export function MediaCard({
             onPressOut={onPressOut}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel ?? title}
-            style={[fill ? styles.cellFill : styles.cell, animatedStyle]}
+            style={[
+                fill ? styles.cellFill : styles.cell,
+                glassCard,
+                animatedStyle,
+            ]}
         >
+            {tokens.enabled ? <GlassDecor tokens={tokens} /> : null}
             <MediaCover
                 source={source}
                 fallbackIcon={fallbackIcon}
