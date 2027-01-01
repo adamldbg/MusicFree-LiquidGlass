@@ -64,7 +64,7 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
         showDownloadedMark ? t('musicRow.a11y.downloaded') : '',
     ]
         .filter(Boolean)
-        .join('，');
+        .join(', ');
 
     return (
         <ListItem

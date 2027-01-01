@@ -71,7 +71,7 @@ export function MediaRow(props: MediaRowProps) {
         props.item.platform,
     ]
         .filter(Boolean)
-        .join('，');
+        .join(', ');
 
     return (
         <ListItem

@@ -142,7 +142,7 @@ const LyricResultRow = memo(function LyricResultRowView({
     const a11yLabel = t('lyricSearchPanel.a11y.result', {
         fields: [title, ...metaParts, item.platform, previewLines[0]]
             .filter(Boolean)
-            .join('，'),
+            .join(', '),
     });
     return (
         <ListItem

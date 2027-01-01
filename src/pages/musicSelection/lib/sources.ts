@@ -58,7 +58,9 @@ function localPlaylistSource(playlistId: string): MusicSelectionSource {
             playlist.loadLocalPlaylist(playlistId).then(detail => {
                 // null = 歌单不存在（区别于合法空歌单），走错误分支
                 if (!detail) {
-                    throw new Error(`本地歌单不存在：${playlistId}`);
+                    throw new Error(
+                        `Playlist locale introuvable : ${playlistId}`,
+                    );
                 }
                 return detail.musicList;
             }),
@@ -159,7 +161,7 @@ function genericSource(ticket: string): MusicSelectionSource {
             }
             const snapshot = claim<readonly MusicItem[]>(ticket);
             if (!snapshot) {
-                throw new Error(`曲目快照已失效：${ticket}`);
+                throw new Error(`Instantané des morceaux expiré : ${ticket}`);
             }
             claimedSnapshots.set(ticket, snapshot);
             return snapshot;

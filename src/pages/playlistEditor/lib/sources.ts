@@ -48,7 +48,7 @@ export interface PlaylistEditorSource {
 /** 快照与 core 不一致（外部并发改动）：调用方应重新加载 */
 class SnapshotConflictError extends Error {
     constructor() {
-        super('playlistEditor：歌单快照已过期');
+        super('playlistEditor : instantané de la playlist expiré');
     }
 }
 

@@ -104,7 +104,7 @@ export function Toast({ entry }: { entry: ToastEntry }) {
     const t = useT();
     const actionPress = usePressAnimation(pressScale.compact);
     // 读屏标签：前缀类型（错误：<消息>），色盲/读屏都能辨类型
-    const a11yLabel = `${t(TYPE_LABEL_KEY[entry.type])}：${entry.message}`;
+    const a11yLabel = `${t(TYPE_LABEL_KEY[entry.type])} : ${entry.message}`;
     useAutoDismiss(entry.id, entry.duration);
     // iOS VoiceOver 不认 accessibilityLiveRegion（Android-only），出现时主动公告
     useEffect(() => {

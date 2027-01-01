@@ -112,7 +112,9 @@ async function resolvePosterFilePath(): Promise<string> {
         toFile: posterCachePath,
     }).promise;
     if (statusCode < 200 || statusCode >= 300) {
-        throw new Error(`下载海报图失败：HTTP ${statusCode}`);
+        throw new Error(
+            `Téléchargement de l'affiche impossible : HTTP ${statusCode}`,
+        );
     }
     return posterCachePath;
 }

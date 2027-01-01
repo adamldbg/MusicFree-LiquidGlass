@@ -82,7 +82,7 @@ const QueueRow = memo(
         // 当前曲身份由 ListItem 的 selected 语义播报，不在行名里重复前置
         const a11yLabel = [title, artist, item.platform]
             .filter(Boolean)
-            .join('，');
+            .join(', ');
         return (
             <ListItem
                 dense

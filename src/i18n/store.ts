@@ -19,9 +19,9 @@ export const SUPPORTED_LOCALES: readonly Locale[] = [
 /** 各语言的自称：语言选择器直接展示，不随当前语言翻译 */
 export const LOCALE_NAMES: Record<Locale, string> = {
     'fr-FR': 'Français',
-    'zh-CN': '简体中文',
-    'zh-TW': '繁體中文',
-    'en-US': 'English',
+    'zh-CN': 'Chinois simplifié',
+    'zh-TW': 'Chinois traditionnel',
+    'en-US': 'Anglais',
 };
 
 // 各 locale 结构须对齐源语言 zh-CN（缺 key 在此编译报错）
