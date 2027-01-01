@@ -71,11 +71,30 @@ export function usePlaylistActions() {
                         icon: 'pencil',
                         label: t('playlistDetail.edit'),
                         onPress: () => {
-                            if (navigationRef.isReady()) {
-                                navigationRef.navigate('EditPlaylistInfo', {
-                                    id: item.id,
+                            // Charge d'abord le détail dans le store : l'écran
+                            // d'édition n'affiche pas la liste tant qu'il n'est pas là
+                            playlist
+                                .loadLocalPlaylist(item.id)
+                                .then(detail => {
+                                    if (!detail) {
+                                        showToast(
+                                            t('feedback.operationFailed'),
+                                            { type: 'error' },
+                                        );
+                                        return;
+                                    }
+                                    if (navigationRef.isReady()) {
+                                        navigationRef.navigate(
+                                            'EditPlaylistInfo',
+                                            { id: item.id },
+                                        );
+                                    }
+                                })
+                                .catch(() => {
+                                    showToast(t('feedback.operationFailed'), {
+                                        type: 'error',
+                                    });
                                 });
-                            }
                         },
                     },
                     ...(item.kind === 'user'
