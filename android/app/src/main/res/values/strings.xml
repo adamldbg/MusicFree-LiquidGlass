@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name">MusicFree</string>
-    <string name="playback_channel_name">正在播放</string>
+    <string name="playback_channel_name">Lecture en cours</string>
     <!-- 车机 / 系统浏览树 -->
-    <string name="media_library_queue">Now playing</string>
-    <string name="media_library_favorite">Favorites</string>
-    <string name="media_library_history">Recently played</string>
-    <string name="media_library_not_ready_title">Open MusicFree on your phone</string>
-    <string name="media_library_not_ready_subtitle">Lists appear here automatically</string>
+    <string name="media_library_queue">Lecture en cours</string>
+    <string name="media_library_favorite">Favoris</string>
+    <string name="media_library_history">Écoutés récemment</string>
+    <string name="media_library_not_ready_title">Ouvrez MusicFree sur votre téléphone</string>
+    <string name="media_library_not_ready_subtitle">Les listes apparaissent ici automatiquement</string>
 </resources>

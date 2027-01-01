@@ -44,7 +44,7 @@ function toError(thrown: unknown): Error {
     try {
         described = String(thrown);
     } catch {
-        described = '[无法转为文本的抛出值]';
+        described = '[valeur levée non convertible en texte]';
     }
     return new Error(described);
 }

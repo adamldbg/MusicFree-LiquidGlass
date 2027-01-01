@@ -13,9 +13,9 @@ import { t } from './translate';
 export function formatCount(count: number): string {
     const locale = getLocale();
     const compact =
-        locale === 'en-US'
-            ? toCompactCountLatin(count)
-            : toCompactCountCJK(count);
+        locale === 'zh-CN' || locale === 'zh-TW'
+            ? toCompactCountCJK(count)
+            : toCompactCountLatin(count);
     if (compact.magnitude === 'none') {
         return String(compact.value);
     }

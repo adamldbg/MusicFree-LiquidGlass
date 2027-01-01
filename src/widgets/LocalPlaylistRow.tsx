@@ -1,7 +1,10 @@
+import { StyleSheet, View } from 'react-native';
+
+import { Icon } from '@/components/ui/Icon';
 import { ListItem } from '@/components/ui/ListItem';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
-import { layout } from '@/design';
+import { layout, radius, useColors } from '@/design';
 import { useT } from '@/i18n';
 
 import type { LocalPlaylist } from '@/core/playlist';
@@ -12,14 +15,14 @@ interface LocalPlaylistRowProps {
 }
 
 /**
- * 本地歌单行：封面缩略图（无则按 kind 回落图标）+ 名字 + 曲目数
- * 与 MediaRow 共用同一套列表密度和排版；收藏（远程）歌单走 MediaRow，那边是插件媒体、需要来源 Tag
+ * Ligne de playlist locale : vignette (ou icône de repli) + nom + nombre de morceaux.
+ * La playlist « J'aime » utilise un cœur dans un carré arrondi gris, comme la maquette.
  */
 export function LocalPlaylistRow({ item, onPress }: LocalPlaylistRowProps) {
     const t = useT();
+    const colors = useColors();
 
     const isFavorite = item.kind === 'favorite';
-    // favorite 的 title 存空、由 UI 按 kind 本地化
     const title = isFavorite
         ? t('media.favoritePlaylist')
         : item.title.trim() || t('media.unknownTitle');
@@ -28,16 +31,31 @@ export function LocalPlaylistRow({ item, onPress }: LocalPlaylistRowProps) {
     return (
         <ListItem
             onPress={onPress}
-            accessibilityLabel={`${title}，${subtitle}`}
+            accessibilityLabel={`${title}, ${subtitle}`}
             leading={
-                <MediaCover
-                    source={item.artwork}
-                    fallbackIcon={isFavorite ? 'heart' : 'list-music'}
-                    size={layout.mediaThumbnail}
-                />
+                isFavorite ? (
+                    <View
+                        style={[
+                            styles.favoriteWell,
+                            { backgroundColor: colors.surfaceVariant },
+                        ]}
+                    >
+                        <Icon name="heart" size="lg" color="textSecondary" />
+                    </View>
+                ) : (
+                    <MediaCover
+                        source={item.artwork}
+                        fallbackIcon="list-music"
+                        size={layout.mediaThumbnail}
+                    />
+                )
             }
             title={
-                <Text size="md" numberOfLines={1}>
+                <Text
+                    size="md"
+                    weight={isFavorite ? 'medium' : 'regular'}
+                    numberOfLines={1}
+                >
                     {title}
                 </Text>
             }
@@ -49,3 +67,13 @@ export function LocalPlaylistRow({ item, onPress }: LocalPlaylistRowProps) {
         />
     );
 }
+
+const styles = StyleSheet.create({
+    favoriteWell: {
+        width: layout.mediaThumbnail,
+        height: layout.mediaThumbnail,
+        borderRadius: radius.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+});

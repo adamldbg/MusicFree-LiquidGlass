@@ -10,10 +10,10 @@
 export const radius = {
     none: 0,
     sm: 4,
-    md: 8,
-    lg: 12,
-    xl: 16,
-    '2xl': 20,
+    md: 12,
+    lg: 14,
+    xl: 18,
+    '2xl': 22,
     /** 胶囊 / 圆形 */
     full: 9999,
 } as const;

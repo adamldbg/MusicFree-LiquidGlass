@@ -211,6 +211,8 @@ export function MusicBar() {
         <View
             style={{
                 backgroundColor: colors.surface,
+                borderTopColor: colors.border,
+                borderTopWidth: StyleSheet.hairlineWidth,
                 paddingBottom: insets.bottom,
             }}
         >
@@ -279,6 +281,7 @@ export function MusicBar() {
                 <IconButton
                     icon={playIcon}
                     busy={isBuffering}
+                    tone="primary"
                     accessibilityLabel={
                         inPlayback ? t('musicBar.a11y.pause') : t('common.play')
                     }

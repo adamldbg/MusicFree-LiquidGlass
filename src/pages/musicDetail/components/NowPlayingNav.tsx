@@ -1,5 +1,4 @@
 import { useNavigation } from '@react-navigation/native';
-import { BlurView } from 'expo-blur';
 import { Fragment, memo, type ReactNode } from 'react';
 import {
     Pressable,
@@ -116,14 +115,16 @@ export const NowPlayingNav = memo(function NowPlayingNavBase({
         ? [styles.nav, rowStyle]
         : styles.nav;
     return (
-        <View style={[navStyle, styles.glassNav]}>
-            <BlurView
-                intensity={38}
-                tint="dark"
-                pointerEvents="none"
-                style={StyleSheet.absoluteFill}
-            />
-            <View pointerEvents="none" style={styles.glassSheen} />
+        <View
+            style={[
+                navStyle,
+                styles.glassNav,
+                {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                },
+            ]}
+        >
             <IconButton
                 icon="chevron-left"
                 tone="coverText"
@@ -160,7 +161,7 @@ export const NowPlayingNav = memo(function NowPlayingNavBase({
                                     numberOfLines={1}
                                     color={
                                         mode === m
-                                            ? 'coverText'
+                                            ? 'coverAccent'
                                             : 'coverTextSecondary'
                                     }
                                     style={styles.tabLabel}
@@ -211,21 +212,9 @@ export const NowPlayingNav = memo(function NowPlayingNavBase({
 const styles = StyleSheet.create({
     glassNav: {
         marginHorizontal: 10,
-        borderRadius: 22,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: 'rgba(255,255,255,0.22)',
-        backgroundColor: 'rgba(255,255,255,0.055)',
+        borderRadius: radius.full,
+        borderWidth: 1,
         overflow: 'hidden',
-    },
-    glassSheen: {
-        position: 'absolute',
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-        borderTopWidth: 1,
-        borderTopColor: 'rgba(255,255,255,0.20)',
-        backgroundColor: 'rgba(255,255,255,0.025)',
     },
     nav: {
         height: PLAYER_NAV_HEIGHT,

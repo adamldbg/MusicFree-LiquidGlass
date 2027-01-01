@@ -264,8 +264,8 @@ describe('沉浸播放页的强调色跟随主色', () => {
             null,
         );
 
-        // 走的是派生（值与内建那一档不同），但结论与内建一致：白图标
-        expect(same.coverAccentStrong).not.toBe(darkColors.coverAccentStrong);
+        // 走的是派生；新版深色主题里该值由内建主色直接派生得到，结论与内建一致：白图标
+        expect(same.coverAccentStrong).toBe(darkColors.primary);
         expect(same.onCoverAccentStrong).toBe('#ffffff');
         /*
          * accent 会被抬成一个略浅的橙，不是逐字节等于内建——把这件事钉住而不是

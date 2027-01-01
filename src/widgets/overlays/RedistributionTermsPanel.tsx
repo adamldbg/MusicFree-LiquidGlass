@@ -16,14 +16,14 @@ import type { OverlayProps } from '@/components/overlay';
  * 且该 URL 保持纯文本（linkify 关着，不会被自动转成链接）、第 1 条与引导句的
  * `AGPL 3.0` / `AGPL3.0` 写法不一致——都是原文本来的样子，不做规范化
  */
-const REDISTRIBUTION_TERMS = `本软件完全免费，并基于 **AGPL3.0 协议** 开源，如果需要使用此代码进行二次开发，请遵守如下约定：
+const REDISTRIBUTION_TERMS = `Ce logiciel est entièrement gratuit et publié en code source ouvert sous **licence AGPL 3.0**. Si vous souhaitez réutiliser ce code pour un développement dérivé, merci de respecter les règles suivantes :
 
-1. 二次分发版必须同样遵循 AGPL 3.0 协议，开源且免费
-2. 合法合规使用代码，不要用于商业用途; 修改后的软件造成的任何问题由使用此代码的开发者承担
-3. 打包、二次分发时请保留代码出处：https://github.com/maotoumao/MusicFree
-4. 如果开源协议变更，将在此 Github 仓库更新，不另行通知
+1. Toute redistribution doit également respecter la licence AGPL 3.0, rester ouverte et gratuite
+2. Utilisez le code de manière légale et conforme ; ne l’utilisez pas à des fins commerciales ; le développeur qui utilise ce code assume la responsabilité de tout problème causé par le logiciel modifié
+3. Lors de l’empaquetage ou d’une redistribution, conservez la provenance du code : https://github.com/maotoumao/MusicFree
+4. En cas de modification de la licence open source, elle sera mise à jour dans ce dépôt GitHub, sans notification séparée
 
-代码已开源到 [Github](${officialLinks.repository})，如果打不开试试把链接中的 github 换成 gitcode。`;
+Le code est publié sur [GitHub](${officialLinks.repository}). Si le lien ne s’ouvre pas, remplacez github par gitcode dans l’adresse.`;
 
 /**
  * 「二次开发约定」面板：作者对二次开发者说的四条，逐字引用

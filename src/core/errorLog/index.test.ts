@@ -146,7 +146,7 @@ describe('记录', () => {
         expect(stack.startsWith('Error: 长栈\n    at head (bundle:1:1)')).toBe(
             true,
         );
-        expect(stack).toContain('已截断');
+        expect(stack).toContain('tronqués');
     });
 
     it('抛出的不是 Error 也能记——插件是第三方代码，什么都可能扔', () => {
@@ -197,7 +197,7 @@ describe('报告', () => {
         const report = log.formatReport(log.getRecords()[0]!.id) ?? '';
 
         expect(report).toContain('PlaylistDetail');
-        expect(report).toContain('未捕获异常');
+        expect(report).toContain('Erreur non interceptée');
     });
 
     it('只出已启用插件的 platform 与 version', () => {

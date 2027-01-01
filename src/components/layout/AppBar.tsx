@@ -147,7 +147,7 @@ export function AppBar({
                 styles.container,
                 {
                     paddingTop: insets.top,
-                    backgroundColor: colors.surface,
+                    backgroundColor: colors.background,
                     borderBottomColor: colors.border,
                 },
                 style,

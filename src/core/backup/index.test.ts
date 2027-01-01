@@ -2665,15 +2665,15 @@ describe('失败归类', () => {
                     status: Infinity,
                 }),
             ),
-        ).toBe('other');
+        ).toBe('autre erreur');
         expect(
             describeBackupFailure(
                 new Error('https://user:secret@example.com/file?token=secret'),
             ),
-        ).toBe('other');
+        ).toBe('autre erreur');
         expect(
             describeBackupFailure({ headers: { Authorization: 'secret' } }),
-        ).toBe('other');
+        ).toBe('autre erreur');
     });
     it.each([
         ['timeout' as const, 'timedOut'],
@@ -2811,7 +2811,9 @@ describe('WebDAV 备份', () => {
             name: 'BackupTooLargeError',
         });
         const error = await failure.catch((caught: unknown) => caught);
-        expect(describeBackupFailure(error)).toMatch(/^tooLarge: \d+ bytes$/);
+        expect(describeBackupFailure(error)).toMatch(
+            /^fichier trop volumineux : \d+ octets$/,
+        );
         expect(classifyBackupFailure(error)).toBe('tooLarge');
         expect(webdavStore.ensureDir).not.toHaveBeenCalled();
         expect(webdavStore.writeFile).not.toHaveBeenCalled();

@@ -238,7 +238,9 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
                 <Button
                     variant="ghost"
                     size="sm"
-                    tone="neutral"
+                    tone={
+                        repeatMode === RepeatMode.Single ? 'primary' : 'neutral'
+                    }
                     icon={REPEAT_ICON[repeatMode]}
                     style={styles.toolButton}
                     onPress={() => player.toggleRepeatMode().catch(() => {})}

@@ -3,18 +3,18 @@ import Animated from 'react-native-reanimated';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
 import { Icon } from '@/components/ui/Icon';
-import { GlassSurface } from '@/components/ui/GlassSurface';
 import { Text } from '@/components/ui/Text';
-import { layout, radius, space } from '@/design';
+import { borderWidth, layout, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 
-/** 只读入口视觉高度（组件专属几何）：比 44 命中区略矮，外层 Pressable 擑满命中区 */
-const ENTRY_HEIGHT = 36;
+/** Hauteur visuelle de la pilule de recherche (dp) */
+const ENTRY_HEIGHT = 44;
 
-/** 只读搜索入口：外观似搜索框，点按进搜索页；44 命中区包 36 视觉胶囊 */
+/** Entrée de recherche en forme de pilule sombre : loupe à gauche, texte indicatif gris. */
 export function SearchEntry({ onPress }: { onPress: () => void }) {
     const t = useT();
-    const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(1);
+    const colors = useColors();
+    const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(0.98);
     return (
         <Pressable
             onPress={onPress}
@@ -24,13 +24,25 @@ export function SearchEntry({ onPress }: { onPress: () => void }) {
             accessibilityLabel={t('home.searchPrompt')}
             style={styles.touch}
         >
-            <Animated.View style={[styles.animated, animatedStyle]}>
-                <GlassSurface style={styles.pill} intensity={32}>
-                    <Icon name="search" size="sm" color="textSecondary" />
-                    <Text size="md" color="textSecondary" numberOfLines={1} style={styles.placeholder}>
-                        {t('home.searchPrompt')}
-                    </Text>
-                </GlassSurface>
+            <Animated.View
+                style={[
+                    styles.pill,
+                    {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                    },
+                    animatedStyle,
+                ]}
+            >
+                <Icon name="search" size="md" color="textSecondary" />
+                <Text
+                    size="md"
+                    color="textSecondary"
+                    numberOfLines={1}
+                    style={styles.placeholder}
+                >
+                    {t('home.searchPrompt')}
+                </Text>
             </Animated.View>
         </Pressable>
     );
@@ -41,16 +53,13 @@ const styles = StyleSheet.create({
         height: layout.hitTarget,
         justifyContent: 'center',
     },
-    animated: {
-        height: ENTRY_HEIGHT,
-        borderRadius: radius.full,
-    },
     pill: {
         flexDirection: 'row',
         alignItems: 'center',
         height: ENTRY_HEIGHT,
-        paddingHorizontal: space.md,
+        paddingHorizontal: space.lg,
         borderRadius: radius.full,
+        borderWidth: borderWidth.hairline,
         gap: space.sm,
     },
     placeholder: {

@@ -128,7 +128,7 @@ export function classifyBackupFailure(error: unknown): BackupFailureKind {
 
 function describeBackupFailure(error: unknown): string {
     if (error instanceof BackupTooLargeError) {
-        return `tooLarge: ${error.sizeBytes} bytes`;
+        return `fichier trop volumineux : ${error.sizeBytes} octets`;
     }
     if (
         error instanceof Error &&
@@ -158,10 +158,25 @@ function describeBackupFailure(error: unknown): string {
         }
     }
     const kind = classifyBackupFailure(error);
-    return error instanceof TypeError
-        ? `${kind}: network or transport error`
-        : kind;
+    if (error instanceof TypeError) {
+        return 'erreur réseau ou de transport';
+    }
+    return FAILURE_REASON[kind];
 }
+
+/** Libellés français des échecs affichés dans le panneau WebDAV */
+const FAILURE_REASON: Record<BackupFailureKind, string> = {
+    cancelled: 'annulé',
+    timedOut: 'délai dépassé',
+    unauthorized: 'non autorisé',
+    forbidden: 'accès refusé',
+    notFound: 'introuvable',
+    rateLimited: 'trop de requêtes',
+    storageFull: 'stockage plein',
+    unsupported: 'non pris en charge',
+    tooLarge: 'fichier trop volumineux',
+    other: 'autre erreur',
+};
 
 /** 统计信封内的曲目数，用于互通保证区间的曲目维度 */
 function countMusicItems(sections: BackupSections): number {
@@ -590,7 +605,7 @@ export class Backup implements IBackup {
     #webdavCredentials(): WebdavCredentials {
         const url = this.#config.get('webdav.url');
         if (url === undefined || url.length === 0) {
-            throw new Error('尚未配置 WebDAV 服务器地址');
+            throw new Error('Adresse du serveur WebDAV non configurée');
         }
         return {
             url,

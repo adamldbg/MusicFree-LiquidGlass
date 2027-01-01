@@ -144,12 +144,15 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
     }),
 ]);
 
+/**
+ * 默认主题：深色（#0E0E0E 底 + 橙色强调），与新版界面一致。
+ * 用户仍可在「外观与主题」中改为浅色或跟随系统。
+ */
 const DEFAULT_PREFERENCES: ThemePreferences = Object.freeze({
     packs: Object.freeze([]),
     selection: Object.freeze({
-        kind: 'system' as const,
-        dayPackId: BUILTIN_LIGHT_PACK_ID,
-        nightPackId: BUILTIN_DARK_PACK_ID,
+        kind: 'fixed' as const,
+        packId: BUILTIN_DARK_PACK_ID,
     }),
 });
 

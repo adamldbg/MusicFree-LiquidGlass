@@ -84,9 +84,8 @@ const mockUnlink = jest.mocked(unlink);
 const mockWriteFile = jest.mocked(writeFile);
 
 const DEFAULT_SELECTION = {
-    kind: 'system',
-    dayPackId: BUILTIN_LIGHT_PACK_ID,
-    nightPackId: BUILTIN_DARK_PACK_ID,
+    kind: 'fixed',
+    packId: BUILTIN_DARK_PACK_ID,
 };
 
 function resolvedStat(size: number): Awaited<ReturnType<typeof stat>> {
@@ -290,7 +289,9 @@ describe('主题选择', () => {
         const listener = jest.fn();
         const unsubscribe = theme.subscribe(listener);
 
-        theme.selectSystemPacks(BUILTIN_LIGHT_PACK_ID, BUILTIN_DARK_PACK_ID);
+        // 默认已是深色：选同一项不写入
+        theme.selectPack(BUILTIN_DARK_PACK_ID);
+        expect(mockSetObject).not.toHaveBeenCalled();
         theme.selectPack(BUILTIN_LIGHT_PACK_ID);
         theme.selectPack(BUILTIN_LIGHT_PACK_ID);
 
@@ -558,7 +559,7 @@ describe('并发与生命周期', () => {
         const theme = new Theme({ errorLog });
         mockSetObject.mockReturnValueOnce(false);
 
-        expect(() => theme.selectPack(BUILTIN_DARK_PACK_ID)).toThrow(
+        expect(() => theme.selectPack(BUILTIN_LIGHT_PACK_ID)).toThrow(
             '主题偏好序列化失败',
         );
         expect(theme.getPreferences().selection).toEqual(DEFAULT_SELECTION);

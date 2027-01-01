@@ -29,15 +29,17 @@ function describe(error: Error): string {
     try {
         return `${error.name}: ${error.message}`;
     } catch {
-        return '未知错误 / Unknown error';
+        return 'Erreur inconnue';
     }
 }
 
 export function MinimalErrorScreen({ error, onCopy }: MinimalErrorScreenProps) {
     return (
         <View style={styles.root}>
-            <Text style={styles.title}>应用遇到了问题</Text>
-            <Text style={styles.subtitle}>Something went wrong</Text>
+            <Text style={styles.title}>Un problème est survenu</Text>
+            <Text style={styles.subtitle}>
+                MusicFree a rencontré une erreur inattendue
+            </Text>
             <View style={styles.detail}>
                 <Text style={styles.detailText} numberOfLines={6}>
                     {describe(error)}
@@ -48,7 +50,9 @@ export function MinimalErrorScreen({ error, onCopy }: MinimalErrorScreenProps) {
                 accessibilityRole="button"
                 style={styles.button}
             >
-                <Text style={styles.buttonText}>复制错误详情 / Copy</Text>
+                <Text style={styles.buttonText}>
+                    Copier les détails de l’erreur
+                </Text>
             </Pressable>
         </View>
     );

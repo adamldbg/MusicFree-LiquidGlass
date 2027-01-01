@@ -20,7 +20,7 @@ import type { Locale } from '@/i18n';
 import type { FloatingLyricMode, QualityKey } from '@/types';
 
 export interface ConfigSchema {
-    /** 界面语言；未设 = 跟随 i18n 默认（zh-CN） */
+    /** 界面语言；未设 = 跟随 i18n 默认（fr-FR） */
     'app.language': Locale;
     /** 插件订阅源列表（干净数组存储；读时兼容 legacy 双重编码字符串，见 core/plugin getSubscriptions） */
     'plugin.subscribeUrl': { name: string; url: string }[];
@@ -231,7 +231,7 @@ const isUnitInterval = numberInRange(0, 1);
  * 但它管不了「谓词比类型更窄」（如只认 'asc' 会漏掉 'desc'）与具体数值区间——那些由单元测试锁定
  */
 export const configRules = {
-    'app.language': oneOf('zh-CN', 'zh-TW', 'en-US'),
+    'app.language': oneOf('fr-FR', 'zh-CN', 'zh-TW', 'en-US'),
     'plugin.subscribeUrl': (
         value: unknown,
     ): value is ConfigSchema['plugin.subscribeUrl'] =>

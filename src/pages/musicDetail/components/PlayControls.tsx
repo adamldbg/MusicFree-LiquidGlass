@@ -185,7 +185,11 @@ export const PlayControls = memo(function PlayControlsBase({
                         <IconButton
                             icon={REPEAT_ICON[repeatMode]}
                             size="lg"
-                            tone="coverTextSecondary"
+                            tone={
+                                repeatMode === RepeatMode.Single
+                                    ? 'coverAccentStrong'
+                                    : 'coverTextSecondary'
+                            }
                             accessibilityLabel={t(
                                 `media.repeatMode.${REPEAT_KEY[repeatMode]}`,
                             )}

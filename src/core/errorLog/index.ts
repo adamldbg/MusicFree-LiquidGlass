@@ -39,9 +39,9 @@ import type { IPluginManager } from '@/core/plugin';
 
 /** 纯文本报告里的来源标签（报告本身不走 i18n，固定中文） */
 const SOURCE_LABEL: Record<ErrorSource, string> = {
-    render: '渲染异常',
-    uncaught: '未捕获异常',
-    localData: '本地数据异常',
+    render: 'Erreur de rendu',
+    uncaught: 'Erreur non interceptée',
+    localData: 'Erreur de données locales',
 };
 
 /**
@@ -254,27 +254,31 @@ export class ErrorLog implements IErrorLog {
 
     #format(record: ErrorRecord): string {
         const env = this.#env;
-        const repeat = record.count > 1 ? ` · 发生 ${record.count} 次` : '';
+        const repeat = record.count > 1 ? ` · ${record.count} occurrences` : '';
         const lines = [
-            'MusicFree 错误报告',
-            `版本 ${env.appVersion} (${env.buildNumber}) · ${env.os} ${env.osVersion} · ${env.deviceModel}`,
-            `设备标识 ${safeInstallationId()}`,
-            `时间 ${new Date(record.lastAt).toISOString()}`,
-            `页面 ${record.route ?? '未知'}`,
-            `来源 ${sourceLabel(record.source)}${repeat}`,
+            'Rapport d’erreur MusicFree',
+            `Version ${env.appVersion} (${env.buildNumber}) · ${env.os} ${env.osVersion} · ${env.deviceModel}`,
+            `Identifiant de l’appareil ${safeInstallationId()}`,
+            `Date ${new Date(record.lastAt).toISOString()}`,
+            `Page ${record.route ?? 'inconnue'}`,
+            `Source ${sourceLabel(record.source)}${repeat}`,
             '',
             `${record.name}: ${record.message}`,
             '',
-            '--- 调用栈（请保持原样，改动会导致无法定位）---',
+            '--- Pile d’appels (à conserver telle quelle, toute modification empêche la localisation) ---',
             record.stack,
         ];
         if (record.componentStack) {
-            lines.push('', '--- 组件栈 ---', record.componentStack);
+            lines.push(
+                '',
+                '--- Pile des composants ---',
+                record.componentStack,
+            );
         }
         lines.push(
             '',
-            '--- 已启用插件 ---',
-            record.plugins.length > 0 ? record.plugins.join('\n') : '无',
+            '--- Extensions activées ---',
+            record.plugins.length > 0 ? record.plugins.join('\n') : 'aucune',
         );
         return lines.join('\n');
     }
@@ -302,7 +306,9 @@ function truncateTail(text: string, limit: number): string {
     if (text.length <= limit) {
         return text;
     }
-    return `${text.slice(0, limit)}\n…（已截断 ${text.length - limit} 字符）`;
+    return `${text.slice(0, limit)}\n… (${
+        text.length - limit
+    } caractères tronqués)`;
 }
 
 /** 抛出的不一定是 Error：插件是第三方代码，什么都可能扔出来 */
@@ -325,7 +331,7 @@ function describeError(error: unknown): {
         name: 'NonError',
         message:
             described.length > MAX_NON_ERROR_CHARS
-                ? `${described.slice(0, MAX_NON_ERROR_CHARS)}…（已截断）`
+                ? `${described.slice(0, MAX_NON_ERROR_CHARS)}… (tronqué)`
                 : described,
         stack: '',
     };
@@ -351,7 +357,7 @@ function safeStringify(value: unknown): string {
     try {
         return String(value);
     } catch {
-        return '[无法转为文本的抛出值]';
+        return '[valeur levée non convertible en texte]';
     }
 }
 
@@ -369,7 +375,7 @@ function safeInstallationId(): string {
     try {
         return getInstallationId();
     } catch {
-        return '未知';
+        return 'inconnu';
     }
 }
 

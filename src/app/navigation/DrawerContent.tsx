@@ -50,17 +50,17 @@ type DrawerRoute =
 
 /** dev 屏标签不进 i18n：仅 __DEV__ 可见，翻译它没有受众 */
 const DEV_ROUTES: readonly { route: DrawerRoute; label: string }[] = [
-    { route: 'DevAudioProbe', label: 'Audio 冒烟' },
-    { route: 'DevPlayerProbe', label: 'Player 冒烟' },
-    { route: 'DevPlaylistProbe', label: 'Playlist 冒烟' },
-    { route: 'DevComponentGallery', label: '组件展示' },
-    { route: 'DevTagProbe', label: 'Tag 冒烟' },
-    { route: 'DevLocalMusicProbe', label: '本地音乐扫描' },
-    { route: 'DevReorderableListProbe', label: '拖拽重排' },
-    { route: 'DevSkiaListSpike', label: 'Skia 列表 spike' },
-    { route: 'DevSkiaRowCompare', label: 'Skia 行对比' },
-    { route: 'DevSkiaMediaListProbe', label: 'Skia 媒体列表' },
-    { route: 'DevDownloadProbe', label: '下载 冒烟' },
+    { route: 'DevAudioProbe', label: 'Test audio' },
+    { route: 'DevPlayerProbe', label: 'Test lecteur' },
+    { route: 'DevPlaylistProbe', label: 'Test playlists' },
+    { route: 'DevComponentGallery', label: 'Galerie de composants' },
+    { route: 'DevTagProbe', label: 'Test étiquettes' },
+    { route: 'DevLocalMusicProbe', label: 'Scan musique locale' },
+    { route: 'DevReorderableListProbe', label: 'Réorganisation par glisser' },
+    { route: 'DevSkiaListSpike', label: 'Liste Skia (essai)' },
+    { route: 'DevSkiaRowCompare', label: 'Comparaison lignes Skia' },
+    { route: 'DevSkiaMediaListProbe', label: 'Liste médias Skia' },
+    { route: 'DevDownloadProbe', label: 'Test téléchargement' },
 ];
 
 interface DrawerRowProps {
@@ -134,7 +134,7 @@ function SleepTimerDrawerRow() {
     );
 }
 
-/** 开发工具：仅 __DEV__，折叠且默认收起——它不是正式功能，不该占用正文的扫读带宽 */
+/** Outils de développement：仅 __DEV__，折叠且默认收起——它不是正式功能，不该占用正文的扫读带宽 */
 function DevSection({ go }: { go: (route: DrawerRoute) => void }) {
     const colors = useColors();
     const [expanded, setExpanded] = useState(false);
@@ -146,7 +146,7 @@ function DevSection({ go }: { go: (route: DrawerRoute) => void }) {
                 onPressIn={onPressIn}
                 onPressOut={onPressOut}
                 accessibilityRole="button"
-                accessibilityLabel="开发工具"
+                accessibilityLabel="Outils de développement"
                 accessibilityState={{ expanded }}
                 style={styles.devRow}
             >
@@ -160,7 +160,7 @@ function DevSection({ go }: { go: (route: DrawerRoute) => void }) {
                 />
                 <Icon name="code" size="sm" color="textDisabled" />
                 <Text size="sm" color="textDisabled" style={styles.rowLabel}>
-                    开发工具
+                    Outils de développement
                 </Text>
                 <Icon
                     name={expanded ? 'chevron-down' : 'chevron-right'}
@@ -194,7 +194,7 @@ function DevSection({ go }: { go: (route: DrawerRoute) => void }) {
 
 /**
  * Home 抽屉：一列导航目的地 + 一个全局动作（定时关闭）+ 一个终止动作（退出应用）
- * 分组只靠间距、不加分组标题；唯一的分割线用来隔开贴底的部分（开发工具 / 退出应用）
+ * 分组只靠间距、不加分组标题；唯一的分割线用来隔开贴底的部分（Outils de développement / 退出应用）
  */
 export function DrawerContent(props: DrawerContentComponentProps) {
     const colors = useColors();
@@ -289,7 +289,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                         onPress={() => go('About')}
                     />
 
-                    {/* 贴底：开发工具与退出应用都不属于正文入口，共用一条分割线隔开 */}
+                    {/* 贴底：Outils de développement与退出应用都不属于正文入口，共用一条分割线隔开 */}
                     {__DEV__ || Platform.OS === 'android' ? (
                         <View style={styles.bottom}>
                             <View
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
         marginHorizontal: layout.screenGutter,
         marginVertical: space.sm,
     },
-    /** 贴底区：开发工具 + 退出应用，被 marginTop:auto 推到抽屉底部 */
+    /** 贴底区：Outils de développement + 退出应用，被 marginTop:auto 推到抽屉底部 */
     bottom: {
         marginTop: 'auto',
     },
