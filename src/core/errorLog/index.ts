@@ -256,7 +256,7 @@ export class ErrorLog implements IErrorLog {
         const env = this.#env;
         const repeat = record.count > 1 ? ` · ${record.count} occurrences` : '';
         const lines = [
-            'Rapport d’erreur MusicFree',
+            'Rapport d’erreur adtify',
             `Version ${env.appVersion} (${env.buildNumber}) · ${env.os} ${env.osVersion} · ${env.deviceModel}`,
             `Identifiant de l’appareil ${safeInstallationId()}`,
             `Date ${new Date(record.lastAt).toISOString()}`,

@@ -69,7 +69,7 @@ class MusicFreeDownloadService : Service() {
                 if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                     nm.createNotificationChannel(
                         // 使用语言中立品牌串；A4 再由 JS 交付本地化渠道名
-                        NotificationChannel(CHANNEL_ID, "MusicFree", NotificationManager.IMPORTANCE_LOW),
+                        NotificationChannel(CHANNEL_ID, "adtify", NotificationManager.IMPORTANCE_LOW),
                     )
                 }
             }
@@ -100,7 +100,7 @@ class MusicFreeDownloadService : Service() {
         private fun buildNotification(context: Context): Notification =
             NotificationCompat.Builder(context, CHANNEL_ID)
                 // 引导态仅显示语言中立品牌标题；下载中的本地化文案由 A4 的 setNotificationContext 提供
-                .setContentTitle("MusicFree")
+                .setContentTitle("adtify")
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)

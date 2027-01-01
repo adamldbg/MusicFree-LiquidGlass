@@ -2,6 +2,7 @@ import type { ArtistDetailParams } from '@/pages/artistDetail';
 import type { DirectoryBrowserParams } from '@/pages/directoryBrowser';
 import type { EditLyricParams } from '@/pages/editLyric';
 import type { EditPlaylistInfoParams } from '@/pages/editPlaylistInfo';
+import type { LibraryParams } from '@/pages/library';
 import type { LocalCollectionDetailParams } from '@/pages/localCollectionDetail';
 import type { MusicCommentsParams } from '@/pages/musicComments';
 import type { MusicSelectionParams } from '@/pages/musicSelection';
@@ -19,7 +20,8 @@ import type { TopListDetailParams } from '@/pages/topListDetail';
 /** 生产路由注册表：新增路由 = 在此加一行 + 建对应屏；带参路由的参数类型由对应页 own、在此 import 组装（经下方全局增强供 useNavigation 类型） */
 type RootStackParamList = {
     Home: undefined;
-    SearchPage: undefined;
+    SearchPage: { fromTab?: boolean } | undefined;
+    Library: LibraryParams;
     History: undefined;
     LocalMusic: undefined;
     LocalCollectionDetail: LocalCollectionDetailParams;

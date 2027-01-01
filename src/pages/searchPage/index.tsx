@@ -2,6 +2,7 @@
  * 搜索页壳：编辑态（输入 + 历史）↔ 结果态（真实结果列表）
  * 会话态用本页私有 atoms（store）；提交 = 存历史 + 落 submittedQuery + 转结果态
  */
+import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAtom } from 'jotai';
 import { useCallback, useEffect } from 'react';
 import { Keyboard } from 'react-native';
@@ -11,6 +12,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Input } from '@/components/ui/Input';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
+import { BottomTabBar } from '@/widgets/BottomTabBar';
 import { MusicBar } from '@/widgets/MusicBar';
 
 import { SearchHistorySection } from './components/SearchHistorySection';
@@ -22,6 +24,14 @@ import { draftQueryAtom, phaseAtom, submittedQueryAtom } from './store';
 export default function SearchPage() {
     const t = useT();
     const back = useBackAction();
+    const route =
+        useRoute<
+            RouteProp<
+                { SearchPage: { fromTab?: boolean } | undefined },
+                'SearchPage'
+            >
+        >();
+    const fromTab = route.params?.fromTab === true;
     const [draftQuery, setDraftQuery] = useAtom(draftQueryAtom);
     const [phase, setPhase] = useAtom(phaseAtom);
     const [submittedQuery, setSubmittedQuery] = useAtom(submittedQueryAtom);
@@ -52,9 +62,9 @@ export default function SearchPage() {
     );
 
     return (
-        <Screen edges={['bottom']}>
+        <Screen edges={[]}>
             <AppBar
-                leading={back}
+                leading={fromTab ? undefined : back}
                 center={
                     <Input
                         value={draftQuery}
@@ -84,7 +94,8 @@ export default function SearchPage() {
             ) : (
                 <SearchResultsPane query={submittedQuery} />
             )}
-            <MusicBar />
+            <MusicBar bottomInset={false} />
+            <BottomTabBar active="search" />
         </Screen>
     );
 }

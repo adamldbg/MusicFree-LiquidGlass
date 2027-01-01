@@ -31,16 +31,14 @@ import {
     usePlaybackState,
     useProgress,
 } from '@/core/player';
-import { layout, space, useColors } from '@/design';
+import { layout, radius, space, useColors } from '@/design';
 import { useCompactHeight } from '@/hooks/useCompactHeight';
 import { useLayoutClass, type LayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
 import { firstNonBlank } from '@/utils/text';
 
-import { showPlayQueuePanel } from './overlays/PlayQueuePanel';
-
 // 组件专属几何字面量（无对应 token）
-const COVER = 40;
+const COVER = 44;
 const PROGRESS_HEIGHT = 2;
 
 /** 行的共有排布；两档行高各自 spread 出一份静态样式 */
@@ -87,7 +85,9 @@ function MusicBarProgress() {
  * 迷你播放条：贴底展示当前曲 + 传输控制，主区横滑切歌、点按进播放详情
  * drop-in widget，页面按需引入；无当前曲时不渲染
  */
-export function MusicBar() {
+export function MusicBar({
+    bottomInset = true,
+}: { bottomInset?: boolean } = {}) {
     const t = useT();
     const colors = useColors();
     const insets = useSafeAreaInsets();
@@ -118,9 +118,6 @@ export function MusicBar() {
     }, []);
     const skipPrev = useCallback(() => {
         player.skipToPrevious().catch(() => {});
-    }, []);
-    const openQueue = useCallback(() => {
-        showPlayQueuePanel();
     }, []);
 
     // 手势回调是 worklet，经 scheduleOnRN 回 JS 切歌 / 进详情
@@ -192,12 +189,8 @@ export function MusicBar() {
         state === PlaybackState.Buffering || state === PlaybackState.Loading;
     // 插件 DTO 不可信：展示字段非字符串 / 全空白一律当缺失
     const title = firstNonBlank(current.title) ?? t('media.unknownTitle');
-    const subtitle = [
-        firstNonBlank(current.artist),
-        firstNonBlank(current.album),
-    ]
-        .filter(Boolean)
-        .join(' · ');
+    const subtitle =
+        firstNonBlank(current.artist) ?? firstNonBlank(current.album);
     const playIcon = state === PlaybackState.Playing ? 'pause' : 'play';
     const mainLabel = isBuffering
         ? t('musicBar.a11y.buffering', { title })
@@ -213,7 +206,7 @@ export function MusicBar() {
                 backgroundColor: colors.surface,
                 borderTopColor: colors.border,
                 borderTopWidth: StyleSheet.hairlineWidth,
-                paddingBottom: insets.bottom,
+                paddingBottom: bottomInset ? insets.bottom : 0,
             }}
         >
             <MusicBarProgress />
@@ -259,11 +252,11 @@ export function MusicBar() {
                         <MediaCover
                             source={current.artwork}
                             fallbackIcon="disc-3"
-                            round
                             size={COVER}
+                            radius={radius.lg}
                         />
                         <View style={styles.textCol}>
-                            <Text size="md" numberOfLines={1}>
+                            <Text size="md" weight="bold" numberOfLines={1}>
                                 {title}
                             </Text>
                             {subtitle ? (
@@ -281,7 +274,7 @@ export function MusicBar() {
                 <IconButton
                     icon={playIcon}
                     busy={isBuffering}
-                    tone="primary"
+                    tone="text"
                     accessibilityLabel={
                         inPlayback ? t('musicBar.a11y.pause') : t('common.play')
                     }
@@ -294,9 +287,11 @@ export function MusicBar() {
                     }}
                 />
                 <IconButton
-                    icon="list-music"
-                    accessibilityLabel={t('musicBar.a11y.queue')}
-                    onPress={openQueue}
+                    icon="skip-forward"
+                    tone="text"
+                    disabled={!canSkip}
+                    accessibilityLabel={t('musicBar.a11y.next')}
+                    onPress={skipNext}
                 />
             </View>
         </View>

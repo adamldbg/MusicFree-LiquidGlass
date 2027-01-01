@@ -20,12 +20,11 @@ import { contentGutterFor } from '@/hooks/useContentColumn';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
+import { CollectionCover } from '@/widgets/CollectionCover';
 import { useCurrentMusicKey } from '@/widgets/hooks/useCurrentMusicKey';
 import { MusicRow } from '@/widgets/MusicRow';
 import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
 import { PlayAllBar } from '@/widgets/PlayAllBar';
-
-import { CollectionCover } from './CollectionCover';
 
 import type { SelectedCollection } from '../store';
 import type { IconName } from '@/components/ui/icons.generated';

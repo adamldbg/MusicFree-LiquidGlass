@@ -6,8 +6,7 @@ import { MediaList } from '@/components/ui/MediaList';
 import { Text } from '@/components/ui/Text';
 import { useLocalCollections } from '@/core/localMusic';
 import { useT } from '@/i18n';
-
-import { CollectionCover } from './CollectionCover';
+import { CollectionCover } from '@/widgets/CollectionCover';
 
 import type { LocalCollection, LocalCollectionView } from '@/core/localMusic';
 

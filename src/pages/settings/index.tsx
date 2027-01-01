@@ -10,6 +10,8 @@ import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
+import { BottomTabBar } from '@/widgets/BottomTabBar';
+import { MusicBar } from '@/widgets/MusicBar';
 
 import { SettingsNavPane } from './components/SettingsNavPane';
 import {
@@ -26,6 +28,8 @@ import { activeSectionAtom } from './store';
  */
 export type SettingsParams = {
     pickedDownloadDir?: string;
+    /** Ouvert depuis la barre d'onglets : pas de bouton retour. */
+    fromTab?: boolean;
 };
 
 /**
@@ -48,6 +52,7 @@ export default function SettingsScreen() {
     // 目录浏览器把选中的下载目录回传到本屏，而消费它的 hook 住在「下载」分区里；
     // 平板横屏只渲染当前分区，故带着回传参数回来时先把分区切过去，否则这次选择没人接
     const pickedDownloadDir = route.params?.pickedDownloadDir;
+    const fromTab = route.params?.fromTab === true;
     useEffect(() => {
         // 只有横屏才需要：其余布局一列到底、各分区都在场，改这个共享状态属于多余副作用
         if (
@@ -64,8 +69,11 @@ export default function SettingsScreen() {
             VISIBLE_SETTINGS_SECTIONS.find(s => s.key === activeKey) ??
             PLAYBACK_SECTION;
         return (
-            <Screen edges={['bottom']}>
-                <AppBar title={t('settings.title')} leading={back} />
+            <Screen edges={[]}>
+                <AppBar
+                    title={t('settings.title')}
+                    leading={fromTab ? undefined : back}
+                />
                 <View style={styles.panes}>
                     <SettingsNavPane
                         sections={VISIBLE_SETTINGS_SECTIONS}
@@ -81,15 +89,17 @@ export default function SettingsScreen() {
                         <active.Component />
                     </ScrollView>
                 </View>
+                <MusicBar bottomInset={false} />
+                <BottomTabBar active="settings" />
             </Screen>
         );
     }
 
     return (
-        <Screen edges={['bottom']}>
+        <Screen edges={[]}>
             <AppBar
                 title={t('settings.title')}
-                leading={back}
+                leading={fromTab ? undefined : back}
                 contentWidth="reading"
             />
             <ScrollView
@@ -101,6 +111,8 @@ export default function SettingsScreen() {
                     <section.Component key={section.key} />
                 ))}
             </ScrollView>
+            <MusicBar bottomInset={false} />
+            <BottomTabBar active="settings" />
         </Screen>
     );
 }

@@ -202,7 +202,7 @@ export const PlayControls = memo(function PlayControlsBase({
                 <IconButton
                     icon="skip-back"
                     size="lg"
-                    tone="coverText"
+                    tone="coverTextSecondary"
                     edgeAlign={tight ? 'start' : undefined}
                     accessibilityLabel={t('musicDetail.a11y.previous')}
                     onPress={() => player.skipToPrevious().catch(() => {})}
@@ -227,7 +227,7 @@ export const PlayControls = memo(function PlayControlsBase({
                 <IconButton
                     icon="skip-forward"
                     size="lg"
-                    tone="coverText"
+                    tone="coverTextSecondary"
                     accessibilityLabel={t('musicDetail.a11y.next')}
                     onPress={() => player.skipToNext().catch(() => {})}
                 />
@@ -249,6 +249,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 5,
         borderRadius: 32,
+        backgroundColor: 'transparent',
+        borderWidth: 0,
     },
     row: {
         flexDirection: 'row',

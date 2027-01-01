@@ -298,7 +298,7 @@
         "fontSize": "Size",
         "lockedHint": "Locked. Unlock it in floating lyrics settings",
         "a11y": {
-            "openApp": "Open MusicFree",
+            "openApp": "Open adtify",
             "close": "Close floating lyrics",
             "lock": "Lock lyrics card",
             "settings": "Floating lyrics settings",
@@ -314,7 +314,7 @@
         "title": "Overlay Permission Required",
         "message": "Floating lyrics need to display over other apps. Grant the overlay permission in system settings.",
         "confirm": "Open Settings",
-        "backgroundHint": "Overlay permission required. Open MusicFree and try again.",
+        "backgroundHint": "Overlay permission required. Open adtify and try again.",
         "openSettingsFailed": "Couldn't open system settings. Please grant \"Display over other apps\" manually."
     },
     "equalizerPanel": {
@@ -347,8 +347,14 @@
         "title": "Sleep timer",
         "subtitle": "Pick a duration; playback stops when it runs out",
         "off": "Off",
-        "minutes": { "one": "{count} minute", "other": "{count} minutes" },
-        "hours": { "one": "{count} hour", "other": "{count} hours" },
+        "minutes": {
+            "one": "{count} minute",
+            "other": "{count} minutes"
+        },
+        "hours": {
+            "one": "{count} hour",
+            "other": "{count} hours"
+        },
         "hoursMinutes": "{hours} h {minutes} min",
         "custom": "Custom…",
         "lastCustom": "Last: {duration}",
@@ -386,7 +392,9 @@
         "title": "Select category",
         "pinned": "Featured",
         "all": "All",
-        "a11y": { "tag": "Category, {title}" }
+        "a11y": {
+            "tag": "Category, {title}"
+        }
     },
     "musicCollectionDetail": {
         "addToPlaylist": "Add to playlist",
@@ -698,7 +706,29 @@
             "openDownloadManager": "Open downloads",
             "openTopList": "Open charts",
             "openRecommendPlaylists": "Open recommended playlists"
-        }
+        },
+        "greeting": "Good afternoon",
+        "greetingSubtitle": "What do you want to listen to?",
+        "seeAll": "See all",
+        "sections": {
+            "recent": "Recently played",
+            "mix": "Made for you",
+            "playlists": "Your playlists"
+        },
+        "recentEmptyHint": "Tracks you play will appear here",
+        "mix": {
+            "local": "Local Mix",
+            "localHint": "Music on this device",
+            "favorite": "Favorites Mix",
+            "favoriteHint": "Tracks you love",
+            "discover": "Discovery Mix",
+            "discoverHint": "Charts",
+            "downloads": "Downloads Mix",
+            "downloadsHint": "Listen offline",
+            "recommend": "Discover",
+            "recommendHint": "Recommended playlists"
+        },
+        "recentA11y": "Play {title}"
     },
     "importMedia": {
         "music": "Import track",
@@ -795,7 +825,9 @@
                 "one": "Currently {count} song",
                 "other": "Currently {count} songs"
             },
-            "a11y": { "start": "Start scanning this device for music" }
+            "a11y": {
+                "start": "Start scanning this device for music"
+            }
         },
         "scan": {
             "enumerating": "Getting file list…",
@@ -840,7 +872,10 @@
             }
         },
         "collections": {
-            "albumCount": { "one": "{count} album", "other": "{count} albums" },
+            "albumCount": {
+                "one": "{count} album",
+                "other": "{count} albums"
+            },
             "a11y": {
                 "folder": "Folder {name}",
                 "album": "Album {name} · {artist}",
@@ -1329,7 +1364,7 @@
             "notFound": "The remote file or directory was not found. Check the server address and backup path.",
             "rateLimited": "Too many requests. Try again later.",
             "storageFull": "The server has insufficient storage or quota.",
-            "tooLarge": "This backup exceeds MusicFree’s 64 MiB backup limit, so select fewer items in “What to back up” and try again.",
+            "tooLarge": "This backup exceeds adtify’s 64 MiB backup limit, so select fewer items in “What to back up” and try again.",
             "unsupported": "The server does not support this request. Check the request method and status code in the error log."
         },
         "title": "Backup & restore",
@@ -1355,7 +1390,7 @@
             },
             "overReadLimit": {
                 "title": "Backup finished",
-                "message": "Your backup was saved. It exceeds 64 MiB, so this version of MusicFree can’t restore it, even on this device. Select fewer items in “What to back up,” then choose “Save to Downloads” again."
+                "message": "Your backup was saved. It exceeds 64 MiB, so this version of adtify can’t restore it, even on this device. Select fewer items in “What to back up,” then choose “Save to Downloads” again."
             }
         },
         "webdav": {
@@ -1378,7 +1413,7 @@
             "urlConfirm": "Read backup",
             "notBackup": {
                 "title": "Invalid backup",
-                "message": "Use a valid backup exported by MusicFree."
+                "message": "Use a valid backup exported by adtify."
             },
             "corrupt": {
                 "title": "Invalid backup data",
@@ -1584,7 +1619,10 @@
                 "one": "{count} starred playlist",
                 "other": "{count} starred playlists"
             },
-            "plugins": { "one": "{count} plugin", "other": "{count} plugins" },
+            "plugins": {
+                "one": "{count} plugin",
+                "other": "{count} plugins"
+            },
             "subscriptions": {
                 "one": "{count} subscription",
                 "other": "{count} subscriptions"
@@ -1641,7 +1679,7 @@
         "insecureWarning": "This address isn't HTTPS. Your username, password, and backup contents travel in the clear",
         "test": "Test connection",
         "testOk": "Connected",
-        "testFailed": "Connection failed: {reason}. You can still save these settings; MusicFree will try to connect again when WebDAV is used",
+        "testFailed": "Connection failed: {reason}. You can still save these settings; adtify will try to connect again when WebDAV is used",
         "testTimedOut": "Connection timed out: the server never responded. Check the address, port, and network, then try again. You can still save these settings"
     },
     "settings": {
@@ -1771,5 +1809,38 @@
             "overlay": "Display over other apps",
             "overlayHint": "Needed to show floating lyrics"
         }
+    },
+    "library": {
+        "title": "Library",
+        "openLocalMusic": "Local music",
+        "filters": {
+            "playlists": "Playlists",
+            "albums": "Albums",
+            "artists": "Artists",
+            "downloaded": "Downloaded"
+        },
+        "types": {
+            "playlist": "Playlist",
+            "remotePlaylist": "Online playlist",
+            "album": "Album",
+            "artist": "Artist",
+            "downloaded": "Downloaded"
+        },
+        "empty": {
+            "playlistsTitle": "No playlists yet",
+            "playlistsDescription": "Create a playlist from Home to find it here.",
+            "albumsTitle": "No albums yet",
+            "albumsDescription": "Scan your local music to show your albums.",
+            "artistsTitle": "No artists yet",
+            "artistsDescription": "Scan your local music to show your artists.",
+            "downloadedTitle": "No downloads yet",
+            "downloadedDescription": "Downloaded tracks will appear here."
+        }
+    },
+    "nav": {
+        "home": "Home",
+        "search": "Search",
+        "library": "Library",
+        "settings": "Settings"
     }
 }

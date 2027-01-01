@@ -38,7 +38,7 @@ export function MinimalErrorScreen({ error, onCopy }: MinimalErrorScreenProps) {
         <View style={styles.root}>
             <Text style={styles.title}>Un problème est survenu</Text>
             <Text style={styles.subtitle}>
-                MusicFree a rencontré une erreur inattendue
+                adtify a rencontré une erreur inattendue
             </Text>
             <View style={styles.detail}>
                 <Text style={styles.detailText} numberOfLines={6}>

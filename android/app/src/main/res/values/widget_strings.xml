@@ -10,7 +10,7 @@
     <string name="app_widget_standard_description">Affiche la pochette, le titre et la barre de progression, avec un bouton favori en haut à droite et les boutons précédent, lecture/pause et suivant.</string>
     <string name="app_widget_lyric_description">Affiche la ligne de paroles actuelle et la suivante, avec les boutons favori, précédent, lecture/pause et suivant.</string>
     <string name="app_widget_empty_title">Aucune lecture en cours</string>
-    <string name="app_widget_empty_hint">Appuyez pour ouvrir MusicFree</string>
+    <string name="app_widget_empty_hint">Appuyez pour ouvrir adtify</string>
     <string name="app_widget_preview_title">Moonlag</string>
     <string name="app_widget_preview_artist">Cloudbuttons</string>
     <string name="app_widget_preview_subtitle">Cloudbuttons · Button Star Atlas</string>

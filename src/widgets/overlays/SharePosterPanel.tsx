@@ -158,7 +158,7 @@ function SharePosterPanelView({ payload }: OverlayProps<SharePosterPayload>) {
         }
         try {
             const path = await resolvePosterFilePath();
-            await saveImageToPhotoLibrary(path, 'MusicFree');
+            await saveImageToPhotoLibrary(path, 'adtify');
             showToast(t('feedback.saved'), { type: 'success' });
         } catch (ex) {
             console.log(ex);

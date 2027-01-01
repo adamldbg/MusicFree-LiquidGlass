@@ -66,6 +66,7 @@ export const CoverStage = memo(function CoverStageBase({
                     {artist ? (
                         <Text
                             size="md"
+                            weight="medium"
                             color="coverTextSecondary"
                             lineHeight="tight"
                             numberOfLines={1}

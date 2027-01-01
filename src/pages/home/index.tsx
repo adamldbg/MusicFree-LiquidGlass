@@ -7,6 +7,7 @@ import { AppBar } from '@/components/layout/AppBar';
 import { Screen } from '@/components/layout/Screen';
 import { showToast } from '@/components/overlay';
 import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
+import { Text } from '@/components/ui/Text';
 import {
     LOCAL_PLAYLIST_TITLE_MAX_LENGTH,
     playlist,
@@ -18,13 +19,13 @@ import { isCompactHeight } from '@/hooks/useCompactHeight';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { mediaKey } from '@/utils/media';
+import { BottomTabBar } from '@/widgets/BottomTabBar';
 import { LocalPlaylistRow } from '@/widgets/LocalPlaylistRow';
 import { MediaRow } from '@/widgets/MediaRow';
 import { MusicBar } from '@/widgets/MusicBar';
 import { showTextPromptPanel } from '@/widgets/overlays/TextPromptPanel';
 
-import { HomeBottomInset } from './components/HomeBottomInset';
-import { HomeEntries } from './components/HomeEntries';
+import { HomeDiscover } from './components/HomeDiscover';
 import { PlaylistTabs, type PlaylistTab } from './components/PlaylistTabs';
 import { SearchEntry } from './components/SearchEntry';
 
@@ -163,12 +164,23 @@ export default function HomeScreen() {
                     contentContainerStyle={styles.content}
                     ListHeaderComponent={
                         <View style={styles.header}>
-                            <HomeEntries />
-                            {constrain ? (
-                                <View style={styles.constrained}>{tabs}</View>
-                            ) : (
-                                tabs
-                            )}
+                            <View
+                                style={
+                                    constrain ? styles.constrained : undefined
+                                }
+                            >
+                                <HomeDiscover />
+                                <View style={styles.playlists}>
+                                    <Text
+                                        size="xl"
+                                        weight="bold"
+                                        style={styles.playlistsTitle}
+                                    >
+                                        {t('home.sections.playlists')}
+                                    </Text>
+                                    {tabs}
+                                </View>
+                            </View>
                         </View>
                     }
                     ListEmptyComponent={
@@ -178,10 +190,10 @@ export default function HomeScreen() {
                             style={styles.empty}
                         />
                     }
-                    ListFooterComponent={<HomeBottomInset />}
                 />
             </View>
-            <MusicBar />
+            <MusicBar bottomInset={false} />
+            <BottomTabBar active="home" />
         </Screen>
     );
 }
@@ -197,6 +209,13 @@ const styles = StyleSheet.create({
     header: {
         gap: space.xl,
         paddingBottom: space.sm,
+    },
+    playlists: {
+        gap: space.md,
+        marginTop: space.xs,
+    },
+    playlistsTitle: {
+        marginHorizontal: layout.screenGutter,
     },
     /** 宽屏下把行 / Tab 收窄居中；手机上这一层压根不会挂 */
     constrained: {

@@ -15,8 +15,7 @@ import {
 } from '@/hooks/useGridColumns';
 import { useT } from '@/i18n';
 import { firstNonBlank } from '@/utils/text';
-
-import { CollectionCover } from './CollectionCover';
+import { CollectionCover } from '@/widgets/CollectionCover';
 
 import type { LocalCollection, LocalCollectionView } from '@/core/localMusic';
 
