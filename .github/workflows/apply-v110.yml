@@ -1,0 +1,30 @@
+name: apply-v110
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Apply patch and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://envs.sh/LBhhrHcx.xz" -o /tmp/v110.patch.xz
+          echo "5306da311e7b46fce5b93fe60d2aae87dd7232cdc2ee56c48c1117d05368132f  /tmp/v110.patch.xz" | sha256sum -c -
+          xz -dc /tmp/v110.patch.xz > /tmp/v110.patch
+          git apply --binary /tmp/v110.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: refonte UI Adtify v1.1.0 (coque Spotify, lecteur permanent, accueil, bibliothèque, recherche)"
+          git push origin HEAD:main
