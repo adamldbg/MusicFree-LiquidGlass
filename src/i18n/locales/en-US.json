@@ -378,7 +378,11 @@
     },
     "playAllBar": {
         "playAll": "Play all",
-        "a11y": { "sort": "Sort songs", "batchManage": "Batch manage songs" }
+        "a11y": {
+            "sort": "Sort songs",
+            "batchManage": "Batch manage songs",
+            "download": "Download songs in this list"
+        }
     },
     "playlistDetail": {
         "createdAt": "Created on {date}",
@@ -702,6 +706,7 @@
         "exploreTopList": "Charts",
         "exploreRecommend": "Recommended playlists",
         "exploreDownloads": "Downloads",
+        "exploreFeatures": "Features",
         "friendsA11y": "Open Friends",
         "settingsA11y": "Open settings"
     },
@@ -752,7 +757,8 @@
         },
         "progress": {
             "determinate": "{percent}% · {downloaded} / {total}",
-            "unknownTotal": "{downloaded} downloaded · Getting file size"
+            "unknownTotal": "{downloaded} downloaded · Getting file size",
+            "speed": "{speed}/s"
         },
         "empty": {
             "inProgress": "No download tasks in progress",
@@ -767,13 +773,23 @@
             "title": "Cancel all downloads?",
             "message": "Active and queued download tasks will be canceled. Finished files are not affected."
         },
+        "deleteDone": {
+            "one": "{count} file deleted",
+            "other": "{count} files deleted"
+        },
+        "deletePartial": "Partly deleted: {deleted} removed, {failed} failed.",
+        "deleteConfirm": {
+            "title": "Delete download?",
+            "message": "Delete “{title}”?\nThe local file will also be removed from your device."
+        },
         "a11y": {
             "pause": "Pause download of {title}",
             "resume": "Resume download of {title}",
             "retry": "Retry download of {title}",
             "cancel": "Cancel download of {title}",
             "remove": "Remove {title}",
-            "progress": "{title}, {status}"
+            "progress": "{title}, {status}",
+            "deleteDownloaded": "Delete download of {title}"
         }
     },
     "localMusic": {
@@ -1861,5 +1877,57 @@
         "playA11y": "Play {name}",
         "emptyTitle": "No mix available",
         "emptyDescription": "Add tracks to your library to create mixes."
+    },
+    "downloadQualityPanel": {
+        "title": "Choose quality",
+        "checking": "Checking available qualities…",
+        "chooseHint": "Choose the quality to download for “{title}”.",
+        "defaultNote": "This plugin does not offer several qualities. The default stream will be used.",
+        "defaultButton": "Download default stream",
+        "unavailable": "No download source is available for this song (plugin missing or disabled)."
+    },
+    "storage": {
+        "title": "Storage",
+        "used": "Space used by downloads",
+        "files": { "one": "{count} file", "other": "{count} files" },
+        "activeHint": {
+            "one": "{count} download in progress",
+            "other": "{count} downloads in progress"
+        },
+        "pathLabel": "Download folder",
+        "emptyTitle": "No downloaded files yet",
+        "emptyDescription": "Downloaded songs will appear here with their size.",
+        "deleteAll": "Delete all downloads",
+        "deleteAllA11y": "Delete all downloaded files",
+        "deleteConfirmTitle": "Delete all downloads?",
+        "deleteConfirmMessage": "All {count} downloaded files will be permanently removed from your device.",
+        "deleteNote": "Deleted files must be downloaded again to be restored."
+    },
+    "features": {
+        "title": "Features",
+        "intro": "All Adtify features in one place.",
+        "nextPhase": "Next phase",
+        "downloadsSummary": {
+            "one": "{count} downloaded track · {size}",
+            "other": "{count} downloaded tracks · {size}"
+        },
+        "downloadsActive": {
+            "one": "{count} download in progress",
+            "other": "{count} downloads in progress"
+        },
+        "cards": {
+            "downloads": "Downloads",
+            "downloadsEmpty": "Download tracks to listen offline.",
+            "lyrics": "Lyrics & Singing",
+            "lyricsDescription": "Karaoke — coming in a later phase.",
+            "dj": "Your DJ",
+            "djDescription": "Personalised recommendations — coming in a later phase.",
+            "equalizer": "Equalizer & effects",
+            "equalizerDescription": "Adjust the audio equalizer.",
+            "devices": "Devices",
+            "devicesDescription": "Current playback device and real status.",
+            "sleep": "Sleep timer",
+            "sleepDescription": "Stop playback automatically."
+        }
     }
 }

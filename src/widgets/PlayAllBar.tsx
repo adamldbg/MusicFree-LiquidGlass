@@ -26,6 +26,8 @@ interface PlayAllBarProps {
     onSort?(): void;
     /** 有 → 渲染批量管理 */
     onMultiSelect?(): void;
+    /** 有 → 渲染「Télécharger」批量下载整个列表 */
+    onDownload?(): void;
     /** 排序置灰（degraded 只读时） */
     sortDisabled?: boolean;
 }
@@ -35,6 +37,7 @@ export function PlayAllBar({
     musicList,
     onSort,
     onMultiSelect,
+    onDownload,
     sortDisabled,
 }: PlayAllBarProps) {
     const t = useT();
@@ -74,6 +77,13 @@ export function PlayAllBar({
                     </Text>
                 </Text>
             </Pressable>
+            {onDownload ? (
+                <IconButton
+                    icon="download"
+                    accessibilityLabel={t('playAllBar.a11y.download')}
+                    onPress={onDownload}
+                />
+            ) : null}
             {onSort ? (
                 <IconButton
                     icon="arrow-up-down"

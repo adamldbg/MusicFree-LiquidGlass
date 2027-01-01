@@ -50,6 +50,7 @@ import type { TransferIdentity } from './transfer/types';
 import type {
     DownloadDeps,
     DownloadRecord,
+    EnqueueDownloadOptions,
     IDownload,
     SetDownloadDirResult,
 } from './types';
@@ -115,9 +116,15 @@ export class Download implements IDownload {
         return this.#setupOnce;
     }
 
-    enqueue(items: readonly DeepReadonly<MusicItem>[]): number {
+    enqueue(
+        items: readonly DeepReadonly<MusicItem>[],
+        options?: EnqueueDownloadOptions,
+    ): number {
+        // 单曲显式选定的音质优先；批量与未指定时沿用设置里的默认下载音质
         const requestedQuality =
-            this.#config.get('basic.defaultDownloadQuality') ?? 'standard';
+            options?.quality ??
+            this.#config.get('basic.defaultDownloadQuality') ??
+            'standard';
         let accepted = 0;
         for (const item of items) {
             // 本地来源的歌指向设备上已有的 file:// 文件，没有可供下载的 HTTP 源；
@@ -505,6 +512,7 @@ export type {
     DownloadDeps,
     DownloadRecord,
     DownloadRecordState,
+    EnqueueDownloadOptions,
     IDownload,
     SetDownloadDirResult,
 } from './types';
@@ -523,6 +531,8 @@ export type {
 } from './transfer/types';
 
 export { useDownloadedCount, useDownloadedList } from './downloaded/hooks';
+
+export { probeDownloadQualities } from './transfer/source';
 
 export {
     useDownloadPendingPhase,

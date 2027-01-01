@@ -383,7 +383,8 @@
         "playAll": "Tout lire",
         "a11y": {
             "sort": "Trier les morceaux",
-            "batchManage": "Gérer les morceaux par lot"
+            "batchManage": "Gérer les morceaux par lot",
+            "download": "Télécharger les morceaux de la liste"
         }
     },
     "playlistDetail": {
@@ -720,6 +721,7 @@
         "exploreTopList": "Classements",
         "exploreRecommend": "Playlists recommandées",
         "exploreDownloads": "Téléchargements",
+        "exploreFeatures": "Fonctionnalités",
         "friendsA11y": "Ouvrir Amis",
         "settingsA11y": "Ouvrir les réglages"
     },
@@ -770,7 +772,8 @@
         },
         "progress": {
             "determinate": "{percent} % · {downloaded} / {total}",
-            "unknownTotal": "{downloaded} téléchargés · Taille du fichier en cours de récupération"
+            "unknownTotal": "{downloaded} téléchargés · Taille du fichier en cours de récupération",
+            "speed": "{speed}/s"
         },
         "empty": {
             "inProgress": "Aucun téléchargement en cours",
@@ -785,13 +788,23 @@
             "title": "Annuler tous les téléchargements ?",
             "message": "Les téléchargements actifs et en attente seront annulés. Les fichiers terminés ne sont pas affectés."
         },
+        "deleteDone": {
+            "one": "{count} fichier supprimé",
+            "other": "{count} fichiers supprimés"
+        },
+        "deletePartial": "Suppression partielle : {deleted} supprimé(s), {failed} échec(s).",
+        "deleteConfirm": {
+            "title": "Supprimer le téléchargement ?",
+            "message": "Supprimer « {title} » ?\nLe fichier local sera aussi effacé de votre appareil."
+        },
         "a11y": {
             "pause": "Mettre en pause le téléchargement de {title}",
             "resume": "Reprendre le téléchargement de {title}",
             "retry": "Réessayer le téléchargement de {title}",
             "cancel": "Annuler le téléchargement de {title}",
             "remove": "Retirer {title}",
-            "progress": "{title}, {status}"
+            "progress": "{title}, {status}",
+            "deleteDownloaded": "Supprimer le téléchargement de {title}"
         }
     },
     "localMusic": {
@@ -1884,5 +1897,57 @@
         "playA11y": "Lire {name}",
         "emptyTitle": "Aucun mix disponible",
         "emptyDescription": "Ajoutez des morceaux à votre bibliothèque pour créer des mix."
+    },
+    "downloadQualityPanel": {
+        "title": "Choisir la qualité",
+        "checking": "Vérification des qualités disponibles…",
+        "chooseHint": "Choisissez la qualité à télécharger pour « {title} ».",
+        "defaultNote": "Ce plugin ne propose pas plusieurs qualités. Le flux par défaut sera utilisé.",
+        "defaultButton": "Télécharger le flux par défaut",
+        "unavailable": "Aucune source de téléchargement n’est disponible pour ce morceau (plugin introuvable ou désactivé)."
+    },
+    "storage": {
+        "title": "Stockage",
+        "used": "Espace utilisé par les téléchargements",
+        "files": { "one": "{count} fichier", "other": "{count} fichiers" },
+        "activeHint": {
+            "one": "{count} téléchargement en cours",
+            "other": "{count} téléchargements en cours"
+        },
+        "pathLabel": "Dossier de téléchargement",
+        "emptyTitle": "Aucun fichier téléchargé",
+        "emptyDescription": "Les morceaux téléchargés apparaîtront ici avec leur taille.",
+        "deleteAll": "Supprimer tous les téléchargements",
+        "deleteAllA11y": "Supprimer tous les fichiers téléchargés",
+        "deleteConfirmTitle": "Supprimer tous les téléchargements ?",
+        "deleteConfirmMessage": "Les {count} fichiers téléchargés seront effacés définitivement de votre appareil.",
+        "deleteNote": "Les fichiers supprimés devront être retéléchargés pour être récupérés."
+    },
+    "features": {
+        "title": "Fonctionnalités",
+        "intro": "Toutes les fonctions d’Adtify au même endroit.",
+        "nextPhase": "Phase suivante",
+        "downloadsSummary": {
+            "one": "{count} morceau téléchargé · {size}",
+            "other": "{count} morceaux téléchargés · {size}"
+        },
+        "downloadsActive": {
+            "one": "{count} téléchargement en cours",
+            "other": "{count} téléchargements en cours"
+        },
+        "cards": {
+            "downloads": "Téléchargements",
+            "downloadsEmpty": "Téléchargez des morceaux pour les écouter hors ligne.",
+            "lyrics": "Paroles & Chant",
+            "lyricsDescription": "Karaoké — disponible dans une phase suivante.",
+            "dj": "Votre DJ",
+            "djDescription": "Recommandations personnalisées — phase suivante.",
+            "equalizer": "Égaliseur & effets",
+            "equalizerDescription": "Régler l’égaliseur audio.",
+            "devices": "Appareils",
+            "devicesDescription": "Appareil de lecture et état réel.",
+            "sleep": "Minuteur de sommeil",
+            "sleepDescription": "Arrêter la lecture automatiquement."
+        }
     }
 }

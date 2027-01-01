@@ -88,6 +88,14 @@ export type SetDownloadDirResult =
      */
     | 'staleFiles';
 
+/**
+ * 入队选项：不传音质时沿用设置里的默认下载音质（原有行为）
+ * quality 来自用户对单曲显式选择的可用音质，任务内仍按音质回退链解析
+ */
+export interface EnqueueDownloadOptions {
+    readonly quality?: QualityKey;
+}
+
 /** 下载端口：UX / 其他 core 经此单门读写（DI 注入 IDownload） */
 export interface IDownload {
     /**
@@ -105,7 +113,10 @@ export interface IDownload {
      * 音质不作为参数：它是全局设置，不是每首歌的属性。
      * 想换音质走「删除文件 → 改设置 → 重新下载」
      */
-    enqueue(items: readonly DeepReadonly<MusicItem>[]): number;
+    enqueue(
+        items: readonly DeepReadonly<MusicItem>[],
+        options?: EnqueueDownloadOptions,
+    ): number;
 
     /*
      * —— 落盘目录 ——

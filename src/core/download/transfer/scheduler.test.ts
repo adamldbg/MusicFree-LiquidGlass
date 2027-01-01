@@ -287,6 +287,26 @@ describe('入队', () => {
         expect(request.finalName).toBe('t-1 - a');
     });
 
+    it(' qualité explicite par morceau : prime sur le réglage par défaut', async () => {
+        const plugin = pluginWithSource();
+        const download = await started(
+            makeDeps({
+                config: { 'basic.defaultDownloadQuality': 'standard' },
+                plugin,
+            }),
+        );
+
+        expect(download.enqueue([itemOf('1')], { quality: 'high' })).toBe(1);
+        await flush();
+
+        const request = mockStart.mock.calls[0]![0];
+        expect(request.contentKey).toBe(contentKeyOf(itemOf('1'), 'high'));
+        expect(plugin.methods.getMediaSource).toHaveBeenCalledWith(
+            expect.anything(),
+            'high',
+        );
+    });
+
     /**
      * 换下载目录不要求队列为空，代价是同一批任务可能分居两个目录：`.part` 躺在哪，
      * 续传就必须回到哪。若这里现读配置（改动前的做法），改过目录之后的每一次续传

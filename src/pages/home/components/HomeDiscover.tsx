@@ -718,6 +718,11 @@ export function HomeDiscover() {
                         />
                     ) : null}
                     <ExploreTile
+                        icon="sparkles"
+                        label={t('home.exploreFeatures')}
+                        onPress={() => navigation.navigate('Features')}
+                    />
+                    <ExploreTile
                         icon="trophy"
                         label={t('home.exploreTopList')}
                         onPress={() => navigation.navigate('TopList')}

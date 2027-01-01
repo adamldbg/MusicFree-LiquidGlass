@@ -169,10 +169,11 @@ function MusicItemOptionsPanelView({
         player.enqueue(item).catch(failed);
         close();
     };
-    // 下载：按设置里的默认下载音质入队；判重与回执与正在播放页共用一处实现
+    // 下载：先关本面板再开质量选择面板（同一事件替换，避免叠两层）；
+    // 判重与回执与正在播放页共用一处实现
     const startDownload = () => {
-        requestDownload(item as MusicItem);
         close();
+        requestDownload(item as MusicItem);
     };
     // 分享走海报面板：它是这条手势链上的下一张纸，exclusive 正好把上一张清掉
     const share = () => {

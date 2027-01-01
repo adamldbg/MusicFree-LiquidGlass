@@ -4,6 +4,7 @@ import { showToast } from '@/components/overlay';
 import { download } from '@/core/download';
 import { mediaMeta } from '@/core/mediaMeta';
 import { useT } from '@/i18n';
+import { showDownloadQualityPanel } from '@/widgets/overlays/DownloadQualityPanel';
 
 import type { MusicItem } from '@/types';
 
@@ -36,12 +37,9 @@ export function useRequestDownload(): (item: MusicItem) => void {
                 showToast(t('feedback.download.inQueue'), { type: 'info' });
                 return;
             }
-            // 记录非法或落库失败都会被拒，按实际入队数给结论，别把失败报成成功
-            if (download.enqueue([item]) === 0) {
-                showToast(t('feedback.operationFailed'), { type: 'error' });
-                return;
-            }
-            showToast(t('feedback.download.addedToQueue'), { type: 'success' });
+            // 打开真实的音质选择面板：探测插件实际可用的档位；
+            // 只有一档或没有档位时明确告知按默认流下载，绝不虚构多档选择
+            showDownloadQualityPanel({ item });
         },
         [t],
     );

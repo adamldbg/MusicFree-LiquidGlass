@@ -24,6 +24,7 @@ type RootStackParamList = {
     Library: LibraryParams;
     Friends: undefined;
     Dj: undefined;
+    Features: undefined;
     Devices: undefined;
     Mixes: undefined;
     History: undefined;
@@ -34,6 +35,7 @@ type RootStackParamList = {
     PluginManager: undefined;
     PluginSubscriptions: undefined;
     DownloadManager: undefined;
+    Storage: undefined;
     /** view : ouvre directement l'onglet paroles (bouton paroles du lecteur) */
     MusicDetail: { view?: 'cover' | 'lyric' } | undefined;
     MusicComments: MusicCommentsParams;

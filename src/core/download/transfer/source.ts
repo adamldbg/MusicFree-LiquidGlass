@@ -60,6 +60,37 @@ export async function resolveDownloadSource(
     return null;
 }
 
+/**
+ * 探测某插件对一首歌实际可返回的音质档位（供单曲下载前的真实音质选择）
+ *
+ * 协议只提供「按档取源」，没有「列出可用档位」的接口，故按四档各请求一次、
+ * 只采信能归一成可下载直链的档位。任一档抛错或返回非法候选都只跳过该档；
+ * 全部失败返空数组（调用方据此按默认流处理，不替插件编造不存在的档位）。
+ * 超时归调用方：探测不应把面板永久卡在加载态
+ */
+export async function probeDownloadQualities(
+    plugin: Plugin,
+    music: DeepReadonly<MusicItem>,
+): Promise<QualityKey[]> {
+    if (!plugin.supportedMethods.has('getMediaSource')) {
+        return [];
+    }
+    const probes = await Promise.all(
+        QUALITY_KEYS.map(async quality => {
+            // 每次独立普通快照：插件不可信，并行调用不能共享同一个可变对象
+            const snapshot = cloneJson(music) as MusicItem | undefined;
+            if (!snapshot) {
+                return null;
+            }
+            const ms = await plugin.methods
+                .getMediaSource(snapshot, quality)
+                .catch(() => null);
+            return normalizeSource(ms, quality) ? quality : null;
+        }),
+    );
+    return probes.filter((q): q is QualityKey => q !== null);
+}
+
 /** 把插件候选归一为可下载源；非法（非字符串 url / 非 http(s) / HLS·DASH）返回 null */
 function normalizeSource(
     ms: MediaSource | null,

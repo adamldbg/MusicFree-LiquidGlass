@@ -347,7 +347,11 @@
     },
     "playAllBar": {
         "playAll": "全部播放",
-        "a11y": { "sort": "排序歌曲", "batchManage": "批量管理歌曲" }
+        "a11y": {
+            "sort": "排序歌曲",
+            "batchManage": "批量管理歌曲",
+            "download": "下載清單中的歌曲"
+        }
     },
     "playlistDetail": {
         "createdAt": "建立於 {date}",
@@ -642,6 +646,7 @@
         "exploreTopList": "排行榜",
         "exploreRecommend": "推薦歌單",
         "exploreDownloads": "下載",
+        "exploreFeatures": "功能",
         "friendsA11y": "開啟好友",
         "settingsA11y": "開啟設定"
     },
@@ -692,7 +697,8 @@
         },
         "progress": {
             "determinate": "{percent}% · {downloaded} / {total}",
-            "unknownTotal": "已下載 {downloaded} · 正在取得檔案大小"
+            "unknownTotal": "已下載 {downloaded} · 正在取得檔案大小",
+            "speed": "{speed}/s"
         },
         "empty": {
             "inProgress": "沒有進行中的下載任務",
@@ -707,13 +713,23 @@
             "title": "取消全部下載？",
             "message": "進行中和排隊中的下載任務都會被取消，已下完的檔案不受影響。"
         },
+        "deleteDone": {
+            "one": "已刪除 {count} 個檔案",
+            "other": "已刪除 {count} 個檔案"
+        },
+        "deletePartial": "部分刪除：已刪除 {deleted} 個，{failed} 個失敗。",
+        "deleteConfirm": {
+            "title": "刪除下載？",
+            "message": "刪除「{title}」？\n本機檔案也會從裝置中移除。"
+        },
         "a11y": {
             "pause": "暫停下載 {title}",
             "resume": "繼續下載 {title}",
             "retry": "重試下載 {title}",
             "cancel": "取消下載 {title}",
             "remove": "移除 {title}",
-            "progress": "{title}，{status}"
+            "progress": "{title}，{status}",
+            "deleteDownloaded": "刪除 {title} 的下載"
         }
     },
     "localMusic": {
@@ -1677,5 +1693,57 @@
         "playA11y": "播放 {name}",
         "emptyTitle": "暫無可用的 Mix",
         "emptyDescription": "向曲庫新增歌曲後即可產生 Mix。"
+    },
+    "downloadQualityPanel": {
+        "title": "選擇音質",
+        "checking": "正在檢查可用音質…",
+        "chooseHint": "選擇「{title}」要下載的音質。",
+        "defaultNote": "此外掛程式沒有提供多個音質，將使用預設音源下載。",
+        "defaultButton": "下載預設音源",
+        "unavailable": "這首歌沒有可用的下載來源（外掛程式不存在或已停用）。"
+    },
+    "storage": {
+        "title": "儲存空間",
+        "used": "下載佔用的空間",
+        "files": { "one": "{count} 個檔案", "other": "{count} 個檔案" },
+        "activeHint": {
+            "one": "{count} 個下載任務進行中",
+            "other": "{count} 個下載任務進行中"
+        },
+        "pathLabel": "下載資料夾",
+        "emptyTitle": "還沒有下載檔案",
+        "emptyDescription": "下載的歌曲會顯示在這裡，並給出佔用空間。",
+        "deleteAll": "刪除全部下載",
+        "deleteAllA11y": "刪除全部下載檔案",
+        "deleteConfirmTitle": "刪除全部下載？",
+        "deleteConfirmMessage": "將永久刪除裝置上的 {count} 個已下載檔案。",
+        "deleteNote": "刪除的檔案需要重新下載才能恢復。"
+    },
+    "features": {
+        "title": "功能",
+        "intro": "Adtify 的全部功能集中在這裡。",
+        "nextPhase": "後續階段",
+        "downloadsSummary": {
+            "one": "已下載 {count} 首 · {size}",
+            "other": "已下載 {count} 首 · {size}"
+        },
+        "downloadsActive": {
+            "one": "{count} 個下載任務進行中",
+            "other": "{count} 個下載任務進行中"
+        },
+        "cards": {
+            "downloads": "下載",
+            "downloadsEmpty": "下載歌曲以便離線收聽。",
+            "lyrics": "歌詞與演唱",
+            "lyricsDescription": "卡拉 OK — 後續階段推出。",
+            "dj": "你的 DJ",
+            "djDescription": "個人化推薦 — 後續階段推出。",
+            "equalizer": "等化器與音效",
+            "equalizerDescription": "調節音訊等化器。",
+            "devices": "裝置",
+            "devicesDescription": "目前播放裝置與真實狀態。",
+            "sleep": "睡眠定時器",
+            "sleepDescription": "到時自動停止播放。"
+        }
     }
 }

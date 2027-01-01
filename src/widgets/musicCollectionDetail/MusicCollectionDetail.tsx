@@ -11,8 +11,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppBar } from '@/components/layout/AppBar';
 import { ContentColumn } from '@/components/layout/ContentColumn';
 import { ImmersiveAppBar } from '@/components/layout/ImmersiveAppBar';
+import { showToast } from '@/components/overlay';
 import { MediaList } from '@/components/ui/MediaList';
 import { Text } from '@/components/ui/Text';
+import { download, isDownloadSupported } from '@/core/download';
 import { player, useHasCurrentMusic } from '@/core/player';
 import { chromeIsDarkAtom, space } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
@@ -20,7 +22,7 @@ import { useContentGutter } from '@/hooks/useContentColumn';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
-import { mediaKey } from '@/utils/media';
+import { isLocalPlatform, mediaKey } from '@/utils/media';
 import { useCurrentMusicKey } from '@/widgets/hooks/useCurrentMusicKey';
 import { MusicRow } from '@/widgets/MusicRow';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
@@ -165,6 +167,31 @@ export function MusicCollectionDetail({ source }: MusicCollectionDetailProps) {
         );
     }, [musicList, itemOptionsSource, navigation]);
 
+    // Télécharger l'album / la playlist : seuls les morceaux distants ont un flux
+    const downloadableCount = useMemo(
+        () => musicList.filter(item => !isLocalPlatform(item.platform)).length,
+        [musicList],
+    );
+    const canDownload =
+        isDownloadSupported && listState === 'ready' && downloadableCount > 0;
+    const downloadAll = useCallback(() => {
+        const accepted = download.enqueue(musicList);
+        if (accepted === 0) {
+            showToast(t('musicSelection.downloadNoneEnqueued'), {
+                type: 'info',
+            });
+            return;
+        }
+        showToast(
+            accepted === downloadableCount
+                ? t('musicSelection.downloadEnqueued', { count: accepted })
+                : t('musicSelection.downloadPartlyEnqueued', {
+                      count: accepted,
+                  }),
+            { type: 'success' },
+        );
+    }, [downloadableCount, musicList, t]);
+
     const openDescription = useCallback(() => {
         if (header.description) {
             showMediaDescriptionPanel({
@@ -199,6 +226,15 @@ export function MusicCollectionDetail({ source }: MusicCollectionDetailProps) {
     const menuActions: CollectionMenuAction[] = [
         ...(hasMusic
             ? [
+                  ...(canDownload
+                      ? [
+                            {
+                                icon: 'download' as const,
+                                label: t('common.download'),
+                                onPress: downloadAll,
+                            },
+                        ]
+                      : []),
                   {
                       icon: 'list-checks' as const,
                       label: t('musicCollectionDetail.batchManage'),
@@ -264,6 +300,7 @@ export function MusicCollectionDetail({ source }: MusicCollectionDetailProps) {
                         musicList={musicList}
                         onSort={sort ? pickSort : undefined}
                         onMultiSelect={openMultiSelect}
+                        onDownload={canDownload ? downloadAll : undefined}
                         sortDisabled={!canEdit}
                     />
                 </ContentColumn>
@@ -330,6 +367,7 @@ export function MusicCollectionDetail({ source }: MusicCollectionDetailProps) {
                         musicList={hasMusic ? musicList : []}
                         onSort={sort ? pickSort : undefined}
                         onMultiSelect={openMultiSelect}
+                        onDownload={canDownload ? downloadAll : undefined}
                         sortDisabled={!canEdit}
                     />
                     <View style={styles.listPane}>

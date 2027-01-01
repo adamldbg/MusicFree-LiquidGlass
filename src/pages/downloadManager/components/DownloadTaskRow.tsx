@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Box } from '@/components/ui/Box';
@@ -16,7 +17,7 @@ import { useT } from '@/i18n';
 import { formatFileSize } from '@/utils/number';
 import { firstNonBlank } from '@/utils/text';
 
-import type { ActiveDownloadRecord } from '@/core/download';
+import type { ActiveDownloadRecord, DownloadProgress } from '@/core/download';
 
 /** 封面边长（dp）：设计稿为下载行专门定的方形封面，比媒体行的缩略图略大 */
 const COVER_SIZE = 48;
@@ -34,6 +35,7 @@ interface DownloadTaskRowProps {
 export function DownloadTaskRow({ record }: DownloadTaskRowProps) {
     const t = useT();
     const progress = useDownloadProgress(record.mediaKey);
+    const speed = useDownloadSpeed(progress);
     // 库里同为 pending 的任务处境很不一样：有的已占槽在解析音源，有的在等闸门或间隔
     const pendingPhase = useDownloadPendingPhase(record.mediaKey, record.state);
     const { item } = record;
@@ -53,7 +55,12 @@ export function DownloadTaskRow({ record }: DownloadTaskRowProps) {
     function statusTextOf(): string {
         switch (record.state) {
             case 'downloading':
-                return progressTextOf();
+                return speed !== undefined && progress?.totalBytes
+                    ? `${progressTextOf()} · ${t(
+                          'downloadManager.progress.speed',
+                          { speed: formatFileSize(speed) },
+                      )}`
+                    : progressTextOf();
             case 'paused':
                 return t('downloadManager.status.paused');
             case 'failed':
@@ -167,6 +174,34 @@ export function DownloadTaskRow({ record }: DownloadTaskRowProps) {
             }
         />
     );
+}
+
+/**
+ * Débit instantané estimé à partir de deux mesures de progression successives.
+ * Une seule mesure ne suffit pas : on n'affiche rien tant qu'on n'a pas de delta.
+ */
+function useDownloadSpeed(
+    progress: DownloadProgress | undefined,
+): number | undefined {
+    const sample = useRef<{ bytes: number; at: number } | null>(null);
+    const [speed, setSpeed] = useState<number | undefined>(undefined);
+    useEffect(() => {
+        if (!progress || progress.totalBytes <= 0) {
+            sample.current = null;
+            setSpeed(undefined);
+            return;
+        }
+        const now = Date.now();
+        const prev = sample.current;
+        sample.current = { bytes: progress.downloadedBytes, at: now };
+        if (prev && now > prev.at && progress.downloadedBytes >= prev.bytes) {
+            const bytesPerSecond =
+                ((progress.downloadedBytes - prev.bytes) * 1000) /
+                (now - prev.at);
+            setSpeed(bytesPerSecond > 0 ? bytesPerSecond : undefined);
+        }
+    }, [progress]);
+    return speed;
 }
 
 /**

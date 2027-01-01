@@ -116,11 +116,21 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
                             {subtitle}
                         </Text>
                         {showDownloadedMark ? (
-                            <Icon
-                                name="circle-check"
-                                size="xs"
-                                color="success"
-                            />
+                            <>
+                                <Icon
+                                    name="circle-check"
+                                    size="xs"
+                                    color="success"
+                                />
+                                <Text
+                                    size="xs"
+                                    color="success"
+                                    numberOfLines={1}
+                                    style={styles.downloadedLabel}
+                                >
+                                    {t('musicDetail.tools.downloaded')}
+                                </Text>
+                            </>
                         ) : null}
                     </Box>
                 ) : undefined
@@ -151,9 +161,12 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
 }
 
 const styles = StyleSheet.create({
-    // 副标题让位给尾部的已下载标志：文字可压缩，图标不被挤出行外
+    // 副标题让位给尾部的已下载标志：文字可压缩，标志不被挤出行外
     subtitleText: {
         flexShrink: 1,
+    },
+    downloadedLabel: {
+        flexShrink: 0,
     },
     // 固定 24 列占位（标题起点不随序号位数移动）
     positionSlot: {

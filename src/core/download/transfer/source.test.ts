@@ -1,4 +1,8 @@
-import { getQualityFallbackOrder, resolveDownloadSource } from './source';
+import {
+    getQualityFallbackOrder,
+    probeDownloadQualities,
+    resolveDownloadSource,
+} from './source';
 
 import type { Plugin } from '@/core/plugin';
 import type { MediaSource, MusicItem, QualityKey } from '@/types';
@@ -110,5 +114,48 @@ describe('resolveDownloadSource', () => {
         }));
         const r = await resolveDownloadSource(plugin, music, 'standard', 'asc');
         expect(r?.headers['User-Agent']).toBe('UA/1');
+    });
+});
+
+describe('probeDownloadQualities', () => {
+    const probePlugin = (
+        getMediaSource: (
+            m: MusicItem,
+            q: QualityKey,
+        ) => Promise<MediaSource | null>,
+    ): Plugin =>
+        ({
+            methods: { getMediaSource },
+            supportedMethods: new Set(['getMediaSource']),
+        } as unknown as Plugin);
+
+    it('renvoie uniquement les qualités réellement téléchargeables, dans l’ordre', async () => {
+        const plugin = probePlugin(async (_m, q) => {
+            if (q === 'standard') return { url: 'https://x/s.mp3' };
+            if (q === 'super') return { url: 'https://x/s.flac' };
+            return null;
+        });
+        expect(await probeDownloadQualities(plugin, music)).toEqual([
+            'standard',
+            'super',
+        ]);
+    });
+
+    it('ignore les erreurs, les candidats HLS et les URL invalides', async () => {
+        const plugin = probePlugin(async (_m, q) => {
+            if (q === 'low') throw new Error('boom');
+            if (q === 'standard') return { url: 'https://x/a.m3u8' };
+            if (q === 'high') return { url: 'ftp://x/a.mp3' };
+            return { url: 'https://x/a.mp3' };
+        });
+        expect(await probeDownloadQualities(plugin, music)).toEqual(['super']);
+    });
+
+    it('plugin sans getMediaSource : aucune qualité annoncée', async () => {
+        const plugin = {
+            methods: {},
+            supportedMethods: new Set(),
+        } as unknown as Plugin;
+        expect(await probeDownloadQualities(plugin, music)).toEqual([]);
     });
 });

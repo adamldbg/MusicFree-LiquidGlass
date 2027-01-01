@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { useAtom } from 'jotai';
 import { useEffect, useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +27,7 @@ import type { DownloadPane } from './store';
 export default function DownloadManagerScreen() {
     const t = useT();
     const back = useBackAction();
+    const navigation = useNavigation();
     const insets = useSafeAreaInsets();
     const hasCurrent = useHasCurrentMusic();
 
@@ -102,6 +104,13 @@ export default function DownloadManagerScreen() {
             <AppBar
                 title={t('downloadManager.title')}
                 leading={back}
+                actions={[
+                    {
+                        icon: 'database',
+                        label: t('storage.title'),
+                        onPress: () => navigation.navigate('Storage'),
+                    },
+                ]}
                 overflow={overflow}
                 contentWidth="list"
             />

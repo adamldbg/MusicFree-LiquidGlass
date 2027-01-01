@@ -48,6 +48,7 @@ type SidebarRoute =
     | 'Library'
     | 'Friends'
     | 'Dj'
+    | 'Features'
     | 'Settings'
     | 'PluginManager'
     | 'Appearance'
@@ -376,6 +377,11 @@ export function SidebarContent({
                     >
                         {t('sidebar.tools')}
                     </Text>
+                    <ToolRow
+                        icon="sparkles"
+                        label={t('features.title')}
+                        onPress={() => go('Features')}
+                    />
                     <ToolRow
                         icon="puzzle"
                         label={t('pluginManager.title')}

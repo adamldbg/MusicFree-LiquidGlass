@@ -1,7 +1,10 @@
+import { useNavigation } from '@react-navigation/native';
+
 import { Section } from '@/components/ui/Section';
-import { isDownloadSupported } from '@/core/download';
+import { isDownloadSupported, useDownloadedList } from '@/core/download';
 import { localMusic, useAddDownloadsToLibrary } from '@/core/localMusic';
 import { useT } from '@/i18n';
+import { formatFileSize } from '@/utils/number';
 
 import { useDownloadDirSetting } from '../hooks/useDownloadDirSetting';
 
@@ -39,14 +42,27 @@ const INTERVAL_CHOICES = [0, 1000, 3000, 5000, 10000] as const;
  */
 export function DownloadSection(): ReactElement | null {
     const t = useT();
+    const navigation = useNavigation();
     // hook 必须无条件调用，故放在平台判定之前（无下载引擎的平台整块不渲染，值也就没人看）
     const downloadDir = useDownloadDirSetting();
     const addDownloadsToLibrary = useAddDownloadsToLibrary();
+    const downloaded = useDownloadedList();
+    const downloadedBytes = downloaded.reduce(
+        (sum, entry) => sum + entry.file.sizeBytes,
+        0,
+    );
     if (!isDownloadSupported) {
         return null;
     }
     return (
         <Section title={t('settings.download.section')}>
+            <ActionRow
+                label={t('storage.title')}
+                description={`${t('storage.files', {
+                    count: downloaded.length,
+                })} · ${formatFileSize(downloadedBytes)}`}
+                onPress={() => navigation.navigate('Storage')}
+            />
             {/*
              * 目录放在分区最前：它决定「文件去哪了」，是用户最想先确认的一条；
              * 副标题给完整路径（不截断——用户要靠它去文件管理器里找歌）

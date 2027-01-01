@@ -9,16 +9,19 @@ import { FlashList } from '@shopify/flash-list';
 import { memo, useCallback, useMemo } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { definePanel, useOverlayStatus } from '@/components/overlay';
+import { definePanel, showToast, useOverlayStatus } from '@/components/overlay';
 import { Box } from '@/components/ui/Box';
 import { Button } from '@/components/ui/Button';
 import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
+import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListItem } from '@/components/ui/ListItem';
 import { Loading } from '@/components/ui/Loading';
 import { PlayingIndicator } from '@/components/ui/PlayingIndicator';
 import { Tag } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
+import { download, isDownloadSupported } from '@/core/download';
+import { useHasLocalFile } from '@/core/mediaMeta';
 import {
     PlaybackState,
     RepeatMode,
@@ -32,7 +35,12 @@ import {
 import { borderWidth, layout, space, useColors } from '@/design';
 import { useOrientation } from '@/hooks/useOrientation';
 import { useT } from '@/i18n';
-import { isSameMediaRef, localizedPlatform, mediaKey } from '@/utils/media';
+import {
+    isLocalPlatform,
+    isSameMediaRef,
+    localizedPlatform,
+    mediaKey,
+} from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 
 import type { OverlayProps } from '@/components/overlay';
@@ -80,9 +88,20 @@ const QueueRow = memo(
         // 插件 DTO 不可信：展示字段非字符串 / 全空白一律当缺失
         const title = firstNonBlank(item.title) ?? t('media.unknownTitle');
         const artist = firstNonBlank(item.artist);
+        const hasLocalFile = useHasLocalFile({
+            platform: item.platform,
+            id: item.id,
+        });
+        const showDownloadedMark =
+            !isLocalPlatform(item.platform) && hasLocalFile;
         // 行读屏名含标题·歌手·平台（Tag / 律动条自身 a11y 隐藏，由行名统一念）
         // 当前曲身份由 ListItem 的 selected 语义播报，不在行名里重复前置
-        const a11yLabel = [title, artist, platformLabel(item.platform)]
+        const a11yLabel = [
+            title,
+            artist,
+            platformLabel(item.platform),
+            showDownloadedMark ? t('musicDetail.tools.downloaded') : '',
+        ]
             .filter(Boolean)
             .join(', ');
         return (
@@ -113,6 +132,13 @@ const QueueRow = memo(
                             >
                                 {` - ${artist}`}
                             </Text>
+                        ) : null}
+                        {showDownloadedMark ? (
+                            <Icon
+                                name="circle-check"
+                                size="xs"
+                                color="success"
+                            />
                         ) : null}
                     </Box>
                 }
@@ -193,6 +219,25 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
         player.clearQueue().catch(() => {});
         close();
     }, [close]);
+    // Télécharger toute la file : les morceaux locaux / déjà présents sont
+    // ignorés par le moteur ; le toast dit exactement combien ont été ajoutés
+    const downloadQueue = useCallback(() => {
+        const accepted = download.enqueue(queue);
+        if (accepted === 0) {
+            showToast(t('musicSelection.downloadNoneEnqueued'), {
+                type: 'info',
+            });
+            return;
+        }
+        showToast(
+            accepted === queue.length
+                ? t('musicSelection.downloadEnqueued', { count: accepted })
+                : t('musicSelection.downloadPartlyEnqueued', {
+                      count: accepted,
+                  }),
+            { type: 'success' },
+        );
+    }, [queue, t]);
 
     // 稳定 renderItem：仅当前曲身份或播放态变化时换引用，减少 FlashList 逐 cell 重算
     const renderItem = useCallback(
@@ -253,6 +298,17 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
                     )}
                     onPress={() => player.toggleRepeatMode().catch(() => {})}
                 />
+                {isDownloadSupported ? (
+                    <IconButton
+                        icon="download"
+                        size="xs"
+                        compact
+                        tone="textSecondary"
+                        disabled={queue.length === 0}
+                        accessibilityLabel={t('playAllBar.a11y.download')}
+                        onPress={downloadQueue}
+                    />
+                ) : null}
                 <Button
                     variant="ghost"
                     size="sm"

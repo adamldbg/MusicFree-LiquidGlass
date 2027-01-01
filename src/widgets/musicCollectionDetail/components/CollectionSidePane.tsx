@@ -39,6 +39,7 @@ interface CollectionSidePaneProps {
     musicList: readonly MusicItem[];
     onSort?(): void;
     onMultiSelect?(): void;
+    onDownload?(): void;
     sortDisabled?: boolean;
 }
 
@@ -60,6 +61,7 @@ export function CollectionSidePane({
     musicList,
     onSort,
     onMultiSelect,
+    onDownload,
     sortDisabled,
 }: CollectionSidePaneProps) {
     const colors = useColors();
@@ -93,6 +95,7 @@ export function CollectionSidePane({
             musicList={musicList}
             onSort={onSort}
             onMultiSelect={onMultiSelect}
+            onDownload={onDownload}
             sortDisabled={sortDisabled}
         />
     ) : null;

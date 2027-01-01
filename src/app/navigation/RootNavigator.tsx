@@ -22,6 +22,7 @@ import DownloadManagerScreen from '@/pages/downloadManager';
 import EditLyricScreen from '@/pages/editLyric';
 import EditPlaylistInfoScreen from '@/pages/editPlaylistInfo';
 import ErrorLogScreen from '@/pages/errorLog';
+import FeaturesScreen from '@/pages/features';
 import FriendsScreen from '@/pages/friends';
 import HistoryScreen from '@/pages/history';
 import LibraryScreen from '@/pages/library';
@@ -43,6 +44,7 @@ import ScanSettingsScreen from '@/pages/scanSettings';
 import SearchInListScreen from '@/pages/searchInList';
 import SearchPageScreen from '@/pages/searchPage';
 import SettingsScreen from '@/pages/settings';
+import StorageScreen from '@/pages/storage';
 import ThemeEditorScreen from '@/pages/themeEditor';
 import TopListScreen from '@/pages/topList';
 import TopListDetailScreen from '@/pages/topListDetail';
@@ -76,6 +78,7 @@ export function RootNavigator() {
                 <Stack.Screen name="Library" component={LibraryScreen} />
                 <Stack.Screen name="Friends" component={FriendsScreen} />
                 <Stack.Screen name="Dj" component={DjScreen} />
+                <Stack.Screen name="Features" component={FeaturesScreen} />
                 <Stack.Screen name="Devices" component={DevicesScreen} />
                 <Stack.Screen name="Mixes" component={MixesScreen} />
                 <Stack.Screen name="History" component={HistoryScreen} />
@@ -164,6 +167,7 @@ export function RootNavigator() {
                     name="DownloadManager"
                     component={DownloadManagerScreen}
                 />
+                <Stack.Screen name="Storage" component={StorageScreen} />
                 <Stack.Screen
                     name="RestoreResult"
                     component={RestoreResultScreen}
