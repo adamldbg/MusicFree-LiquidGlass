@@ -691,7 +691,7 @@
         "resumePlay": "Resume {title}",
         "resumeOpen": "Open player",
         "djTitle": "Your DJ",
-        "djSubtitle": "Your personal recommendations arrive in the next phase.",
+        "djSubtitle": "8 local moods to build your queue.",
         "djOpen": "Open Your DJ",
         "shortcutsTitle": "Quick access",
         "shortcutLiked": "Liked songs",
@@ -1852,7 +1852,110 @@
         "emptyTitle": "Recommendations arrive in the next phase",
         "body": "Your DJ will analyse your listening to build custom mixes. This phase is not delivered yet: no recommendation is generated for now.",
         "resume": "Keep listening",
-        "openLiked": "Open my liked songs"
+        "openLiked": "Open my liked songs",
+        "intro": "Recommendations built on this device from your likes, listening history and playlists.",
+        "localBadge": "100% local · no account",
+        "stats": {
+            "liked": {
+                "one": "{count} liked track",
+                "other": "{count} liked tracks"
+            },
+            "history": {
+                "one": "{count} listen",
+                "other": "{count} listens"
+            },
+            "playlists": {
+                "one": "{count} playlist",
+                "other": "{count} playlists"
+            },
+            "local": {
+                "one": "{count} local track",
+                "other": "{count} local tracks"
+            },
+            "downloaded": {
+                "one": "{count} downloaded track",
+                "other": "{count} downloaded tracks"
+            },
+            "genres": {
+                "one": "{count} genre",
+                "other": "{count} genres"
+            }
+        },
+        "loading": "Loading your recommendations…",
+        "moodsTitle": "Choose a mood",
+        "selectedMood": "Selected mood",
+        "trackCount": {
+            "one": "{count} suggested track",
+            "other": "{count} suggested tracks"
+        },
+        "playQueue": "Play queue",
+        "refresh": "Refresh",
+        "refreshA11y": "Refresh suggestions",
+        "recommendedTitle": "Suggestions",
+        "reasons": "Why these tracks?",
+        "playTrackA11y": "Play {title} — {artist}",
+        "nowPlaying": "Now playing",
+        "limited": {
+            "title": "Little data: limited suggestions",
+            "few": {
+                "one": "{count} track available for now.",
+                "other": "{count} tracks available for now."
+            },
+            "missingLiked": "No liked tracks yet.",
+            "missingHistory": "Listening history is empty.",
+            "missingPlaylists": "No personal playlist with tracks.",
+            "missingOffline": "No local or downloaded tracks.",
+            "missingGenres": "Genres are not provided by the sources.",
+            "forcedArtist": "All available tracks are by the same artist."
+        },
+        "empty": {
+            "title": "This mood cannot be filled yet",
+            "noData": "Add liked tracks, listen to music or create a playlist so Your DJ can build a queue.",
+            "noLiked": "No liked tracks yet. Like tracks with the heart, then try this mood again.",
+            "recentOnly": "All matching tracks were played recently. Refresh or try another mood.",
+            "noDiscover": "All available tracks have already been played. Explore new tracks or try another mood.",
+            "noThrowback": "Your history is still too short to bring back older tracks. Listen to a few more tracks.",
+            "noArtists": "Not enough data about your artists yet. Like tracks or add them to a playlist.",
+            "noDuration": "Track duration is unknown from the sources.",
+            "noOffline": "No local or downloaded tracks yet. Download tracks or scan your local music."
+        },
+        "alternatives": "Try instead",
+        "alternativeMood": "Try “{mood}”",
+        "openSearch": "Search for tracks",
+        "moods": {
+            "mix": {
+                "title": "For you",
+                "description": "A balanced mix of your likes, listens and playlists."
+            },
+            "favorites": {
+                "title": "Favourites",
+                "description": "Your liked tracks and the artists you enjoy."
+            },
+            "discover": {
+                "title": "Discover",
+                "description": "Tracks in the app that you have never played."
+            },
+            "throwback": {
+                "title": "Throwback",
+                "description": "Older tracks from your history, to rediscover."
+            },
+            "artists": {
+                "title": "Loyal artists",
+                "description": "Artists that keep coming back in your likes and playlists."
+            },
+            "long": {
+                "title": "Long listen",
+                "description": "Longer tracks for a relaxed listen."
+            },
+            "short": {
+                "title": "Quick listen",
+                "description": "Short tracks for a quick break."
+            },
+            "offline": {
+                "title": "Offline",
+                "description": "Your local music and downloads, without a connection."
+            }
+        }
     },
     "friends": {
         "title": "Friends",
@@ -1921,7 +2024,7 @@
             "lyrics": "Lyrics & Singing",
             "lyricsDescription": "Karaoke — coming in a later phase.",
             "dj": "Your DJ",
-            "djDescription": "Personalised recommendations — coming in a later phase.",
+            "djDescription": "Local moods built from your listening.",
             "equalizer": "Equalizer & effects",
             "equalizerDescription": "Adjust the audio equalizer.",
             "devices": "Devices",

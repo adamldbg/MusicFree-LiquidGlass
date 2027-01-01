@@ -629,7 +629,7 @@
         "resumePlay": "继续播放 {title}",
         "resumeOpen": "打开播放页",
         "djTitle": "你的 DJ",
-        "djSubtitle": "个性化推荐将在下一阶段上线。",
+        "djSubtitle": "8 种本地氛围，为你生成播放队列。",
         "djOpen": "打开你的 DJ",
         "shortcutsTitle": "快捷入口",
         "shortcutLiked": "我喜欢的音乐",
@@ -1666,7 +1666,110 @@
         "emptyTitle": "推荐功能将在下一阶段上线",
         "body": "你的 DJ 将根据收听记录生成专属 Mix。该阶段尚未交付，目前不会生成任何推荐。",
         "resume": "继续收听",
-        "openLiked": "打开我喜欢的音乐"
+        "openLiked": "打开我喜欢的音乐",
+        "intro": "根据本机上的喜欢、收听历史和歌单生成推荐。",
+        "localBadge": "100% 本地 · 无需账号",
+        "stats": {
+            "liked": {
+                "one": "{count} 首喜欢的歌曲",
+                "other": "{count} 首喜欢的歌曲"
+            },
+            "history": {
+                "one": "{count} 次收听",
+                "other": "{count} 次收听"
+            },
+            "playlists": {
+                "one": "{count} 个歌单",
+                "other": "{count} 个歌单"
+            },
+            "local": {
+                "one": "{count} 首本地歌曲",
+                "other": "{count} 首本地歌曲"
+            },
+            "downloaded": {
+                "one": "{count} 首已下载",
+                "other": "{count} 首已下载"
+            },
+            "genres": {
+                "one": "{count} 种曲风",
+                "other": "{count} 种曲风"
+            }
+        },
+        "loading": "正在加载推荐…",
+        "moodsTitle": "选择一种氛围",
+        "selectedMood": "已选氛围",
+        "trackCount": {
+            "one": "推荐 {count} 首歌曲",
+            "other": "推荐 {count} 首歌曲"
+        },
+        "playQueue": "播放队列",
+        "refresh": "刷新",
+        "refreshA11y": "刷新推荐",
+        "recommendedTitle": "推荐歌曲",
+        "reasons": "为什么推荐这些歌曲？",
+        "playTrackA11y": "播放 {title} — {artist}",
+        "nowPlaying": "正在播放",
+        "limited": {
+            "title": "数据较少：推荐有限",
+            "few": {
+                "one": "目前只有 {count} 首歌曲可用。",
+                "other": "目前只有 {count} 首歌曲可用。"
+            },
+            "missingLiked": "还没有喜欢的歌曲。",
+            "missingHistory": "收听历史为空。",
+            "missingPlaylists": "没有含歌曲的个人歌单。",
+            "missingOffline": "没有本地或已下载的歌曲。",
+            "missingGenres": "来源未提供曲风信息。",
+            "forcedArtist": "所有可用歌曲都来自同一位歌手。"
+        },
+        "empty": {
+            "title": "该氛围暂时无法生成",
+            "noData": "添加喜欢的歌曲、收听音乐或创建歌单，才能生成推荐。",
+            "noLiked": "还没有喜欢的歌曲。点按爱心添加歌曲后再试。",
+            "recentOnly": "匹配的歌曲最近都听过。请刷新或换一种氛围。",
+            "noDiscover": "所有可用歌曲都已听过。去探索新歌或换一种氛围。",
+            "noThrowback": "收听历史还太短，暂时无法找回旧歌。再多听几首吧。",
+            "noArtists": "关于歌手的数据还不够。喜欢一些歌曲或把它们加入歌单。",
+            "noDuration": "来源未提供歌曲时长。",
+            "noOffline": "还没有本地或已下载的歌曲。下载歌曲或扫描本地音乐。"
+        },
+        "alternatives": "换一个试试",
+        "alternativeMood": "尝试「{mood}」",
+        "openSearch": "搜索歌曲",
+        "moods": {
+            "mix": {
+                "title": "为你推荐",
+                "description": "均衡混合你的喜欢、收听和歌单。"
+            },
+            "favorites": {
+                "title": "心动之选",
+                "description": "你喜欢的歌曲和偏爱的歌手。"
+            },
+            "discover": {
+                "title": "发现",
+                "description": "应用里你还从未听过的歌曲。"
+            },
+            "throwback": {
+                "title": "重温",
+                "description": "来自收听历史的较早歌曲，重新发现。"
+            },
+            "artists": {
+                "title": "常听歌手",
+                "description": "在你喜欢和歌单中反复出现的歌手。"
+            },
+            "long": {
+                "title": "长时聆听",
+                "description": "较长的歌曲，适合放松聆听。"
+            },
+            "short": {
+                "title": "快速一听",
+                "description": "较短的歌曲，适合短暂休息。"
+            },
+            "offline": {
+                "title": "离线",
+                "description": "本地音乐和已下载歌曲，无需联网。"
+            }
+        }
     },
     "friends": {
         "title": "好友",
@@ -1735,7 +1838,7 @@
             "lyrics": "歌词与演唱",
             "lyricsDescription": "卡拉 OK — 后续阶段推出。",
             "dj": "你的 DJ",
-            "djDescription": "个性化推荐 — 后续阶段推出。",
+            "djDescription": "根据收听记录生成本地氛围推荐。",
             "equalizer": "均衡器与音效",
             "equalizerDescription": "调节音频均衡器。",
             "devices": "设备",

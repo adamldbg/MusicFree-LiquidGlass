@@ -706,7 +706,7 @@
         "resumePlay": "Reprendre {title}",
         "resumeOpen": "Ouvrir le lecteur",
         "djTitle": "Votre DJ",
-        "djSubtitle": "Vos recommandations personnalisées arrivent à la prochaine phase.",
+        "djSubtitle": "8 ambiances locales pour composer votre file.",
         "djOpen": "Ouvrir Votre DJ",
         "shortcutsTitle": "Accès rapides",
         "shortcutLiked": "Titres aimés",
@@ -1872,7 +1872,110 @@
         "emptyTitle": "Les recommandations arrivent à la prochaine phase",
         "body": "Votre DJ analysera vos écoutes pour composer des mix personnalisés. Cette phase n’est pas encore livrée : aucune recommandation n’est générée pour l’instant.",
         "resume": "Reprendre l’écoute",
-        "openLiked": "Ouvrir mes titres aimés"
+        "openLiked": "Ouvrir mes titres aimés",
+        "intro": "Des recommandations construites sur cet appareil à partir de vos favoris, de votre historique et de vos playlists.",
+        "localBadge": "100 % local · sans compte",
+        "stats": {
+            "liked": {
+                "one": "{count} titre aimé",
+                "other": "{count} titres aimés"
+            },
+            "history": {
+                "one": "{count} écoute",
+                "other": "{count} écoutes"
+            },
+            "playlists": {
+                "one": "{count} playlist",
+                "other": "{count} playlists"
+            },
+            "local": {
+                "one": "{count} morceau local",
+                "other": "{count} morceaux locaux"
+            },
+            "downloaded": {
+                "one": "{count} téléchargé",
+                "other": "{count} téléchargés"
+            },
+            "genres": {
+                "one": "{count} genre",
+                "other": "{count} genres"
+            }
+        },
+        "loading": "Chargement de vos recommandations…",
+        "moodsTitle": "Choisissez une ambiance",
+        "selectedMood": "Ambiance sélectionnée",
+        "trackCount": {
+            "one": "{count} titre proposé",
+            "other": "{count} titres proposés"
+        },
+        "playQueue": "Lancer la file",
+        "refresh": "Rafraîchir",
+        "refreshA11y": "Rafraîchir les suggestions",
+        "recommendedTitle": "Suggestions",
+        "reasons": "Pourquoi ces titres ?",
+        "playTrackA11y": "Lire {title} — {artist}",
+        "nowPlaying": "En cours de lecture",
+        "limited": {
+            "title": "Peu de données : suggestions limitées",
+            "few": {
+                "one": "{count} titre disponible pour l’instant.",
+                "other": "{count} titres disponibles pour l’instant."
+            },
+            "missingLiked": "Aucun titre aimé pour l’instant.",
+            "missingHistory": "Historique d’écoute vide.",
+            "missingPlaylists": "Aucune playlist personnelle avec des morceaux.",
+            "missingOffline": "Aucun morceau local ni téléchargé.",
+            "missingGenres": "Genres non fournis par les sources.",
+            "forcedArtist": "Tous les titres disponibles viennent du même artiste."
+        },
+        "empty": {
+            "title": "Cette ambiance ne peut pas encore être remplie",
+            "noData": "Ajoutez des titres aimés, écoutez de la musique ou créez une playlist pour que Votre DJ puisse composer une file.",
+            "noLiked": "Aucun titre aimé pour l’instant. Ajoutez des morceaux avec le cœur, puis relancez cette ambiance.",
+            "recentOnly": "Tous les titres correspondants ont été écoutés récemment. Rafraîchissez ou essayez une autre ambiance.",
+            "noDiscover": "Tous les morceaux disponibles ont déjà été écoutés. Explorez de nouveaux titres ou essayez une autre ambiance.",
+            "noThrowback": "Votre historique est encore trop court pour ressortir d’anciens titres. Écoutez quelques morceaux de plus.",
+            "noArtists": "Pas encore assez de données sur vos artistes. Aimez des titres ou ajoutez-les à une playlist.",
+            "noDuration": "La durée des morceaux n’est pas connue par les sources.",
+            "noOffline": "Aucun morceau local ou téléchargé pour l’instant. Téléchargez des morceaux ou analysez votre musique locale."
+        },
+        "alternatives": "Essayer plutôt",
+        "alternativeMood": "Essayer « {mood} »",
+        "openSearch": "Rechercher des morceaux",
+        "moods": {
+            "mix": {
+                "title": "Pour vous",
+                "description": "Un mélange équilibré de vos favoris, écoutes et playlists."
+            },
+            "favorites": {
+                "title": "Coups de cœur",
+                "description": "Vos titres aimés et les artistes qui vous plaisent."
+            },
+            "discover": {
+                "title": "Découverte",
+                "description": "Des morceaux présents dans l’app que vous n’avez jamais écoutés."
+            },
+            "throwback": {
+                "title": "Retrouvailles",
+                "description": "Des titres plus anciens de votre historique, à redécouvrir."
+            },
+            "artists": {
+                "title": "Artistes fidèles",
+                "description": "Les artistes qui reviennent dans vos favoris et playlists."
+            },
+            "long": {
+                "title": "Longue écoute",
+                "description": "Des morceaux plus longs, pour une écoute posée."
+            },
+            "short": {
+                "title": "Écoute rapide",
+                "description": "Des morceaux courts, pour une pause express."
+            },
+            "offline": {
+                "title": "Hors ligne",
+                "description": "Votre musique locale et vos téléchargements, sans connexion."
+            }
+        }
     },
     "friends": {
         "title": "Amis",
@@ -1941,7 +2044,7 @@
             "lyrics": "Paroles & Chant",
             "lyricsDescription": "Karaoké — disponible dans une phase suivante.",
             "dj": "Votre DJ",
-            "djDescription": "Recommandations personnalisées — phase suivante.",
+            "djDescription": "Des ambiances locales construites à partir de vos écoutes.",
             "equalizer": "Égaliseur & effets",
             "equalizerDescription": "Régler l’égaliseur audio.",
             "devices": "Appareils",

@@ -631,7 +631,7 @@
         "resumePlay": "繼續播放 {title}",
         "resumeOpen": "開啟播放頁",
         "djTitle": "你的 DJ",
-        "djSubtitle": "個人化推薦將在下一階段上線。",
+        "djSubtitle": "8 種本地氛圍，為你產生播放佇列。",
         "djOpen": "開啟你的 DJ",
         "shortcutsTitle": "快速入口",
         "shortcutLiked": "我喜歡的音樂",
@@ -1667,8 +1667,111 @@
         "title": "你的 DJ",
         "emptyTitle": "推薦功能將在下一階段上線",
         "body": "你的 DJ 將根據聆聽紀錄產生專屬 Mix。此階段尚未交付，目前不會產生任何推薦。",
-        "resume": "繼續聆聽",
-        "openLiked": "開啟我喜歡的音樂"
+        "resume": "繼續收聽",
+        "openLiked": "開啟我喜歡的音樂",
+        "intro": "根據本機上的喜歡、收聽歷史和歌單產生推薦。",
+        "localBadge": "100% 本地 · 無需帳號",
+        "stats": {
+            "liked": {
+                "one": "{count} 首喜歡的歌曲",
+                "other": "{count} 首喜歡的歌曲"
+            },
+            "history": {
+                "one": "{count} 次收聽",
+                "other": "{count} 次收聽"
+            },
+            "playlists": {
+                "one": "{count} 個歌單",
+                "other": "{count} 個歌單"
+            },
+            "local": {
+                "one": "{count} 首本地歌曲",
+                "other": "{count} 首本地歌曲"
+            },
+            "downloaded": {
+                "one": "{count} 首已下載",
+                "other": "{count} 首已下載"
+            },
+            "genres": {
+                "one": "{count} 種曲風",
+                "other": "{count} 種曲風"
+            }
+        },
+        "loading": "正在載入推薦…",
+        "moodsTitle": "選擇一種氛圍",
+        "selectedMood": "已選氛圍",
+        "trackCount": {
+            "one": "推薦 {count} 首歌曲",
+            "other": "推薦 {count} 首歌曲"
+        },
+        "playQueue": "播放佇列",
+        "refresh": "重新整理",
+        "refreshA11y": "重新整理推薦",
+        "recommendedTitle": "推薦歌曲",
+        "reasons": "為什麼推薦這些歌曲？",
+        "playTrackA11y": "播放 {title} — {artist}",
+        "nowPlaying": "正在播放",
+        "limited": {
+            "title": "資料較少：推薦有限",
+            "few": {
+                "one": "目前只有 {count} 首歌曲可用。",
+                "other": "目前只有 {count} 首歌曲可用。"
+            },
+            "missingLiked": "還沒有喜歡的歌曲。",
+            "missingHistory": "收聽歷史為空。",
+            "missingPlaylists": "沒有含歌曲的個人歌單。",
+            "missingOffline": "沒有本地或已下載的歌曲。",
+            "missingGenres": "來源未提供曲風資訊。",
+            "forcedArtist": "所有可用歌曲都來自同一位歌手。"
+        },
+        "empty": {
+            "title": "此氛圍暫時無法產生",
+            "noData": "加入喜歡的歌曲、收聽音樂或建立歌單，才能產生推薦。",
+            "noLiked": "還沒有喜歡的歌曲。點按愛心加入歌曲後再試。",
+            "recentOnly": "符合的歌曲最近都聽過。請重新整理或換一種氛圍。",
+            "noDiscover": "所有可用歌曲都已聽過。去探索新歌或換一種氛圍。",
+            "noThrowback": "收聽歷史還太短，暫時無法找回舊歌。再多聽幾首吧。",
+            "noArtists": "關於歌手的資料還不夠。喜歡一些歌曲或把它們加入歌單。",
+            "noDuration": "來源未提供歌曲長度。",
+            "noOffline": "還沒有本地或已下載的歌曲。下載歌曲或掃描本地音樂。"
+        },
+        "alternatives": "換一個試試",
+        "alternativeMood": "嘗試「{mood}」",
+        "openSearch": "搜尋歌曲",
+        "moods": {
+            "mix": {
+                "title": "為你推薦",
+                "description": "均衡混合你的喜歡、收聽和歌單。"
+            },
+            "favorites": {
+                "title": "心動之選",
+                "description": "你喜歡的歌曲和偏愛的歌手。"
+            },
+            "discover": {
+                "title": "發現",
+                "description": "應用裡你還從未聽過的歌曲。"
+            },
+            "throwback": {
+                "title": "重溫",
+                "description": "來自收聽歷史的較早歌曲，重新發現。"
+            },
+            "artists": {
+                "title": "常聽歌手",
+                "description": "在你喜歡和歌單中反覆出現的歌手。"
+            },
+            "long": {
+                "title": "長時聆聽",
+                "description": "較長的歌曲，適合放鬆聆聽。"
+            },
+            "short": {
+                "title": "快速一聽",
+                "description": "較短的歌曲，適合短暫休息。"
+            },
+            "offline": {
+                "title": "離線",
+                "description": "本地音樂和已下載歌曲，無需連網。"
+            }
+        }
     },
     "friends": {
         "title": "好友",
@@ -1737,7 +1840,7 @@
             "lyrics": "歌詞與演唱",
             "lyricsDescription": "卡拉 OK — 後續階段推出。",
             "dj": "你的 DJ",
-            "djDescription": "個人化推薦 — 後續階段推出。",
+            "djDescription": "根據聆聽紀錄產生本地氛圍推薦。",
             "equalizer": "等化器與音效",
             "equalizerDescription": "調節音訊等化器。",
             "devices": "裝置",
