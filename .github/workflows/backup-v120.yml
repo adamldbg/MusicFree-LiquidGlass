@@ -1,0 +1,19 @@
+name: Backup v1.1.0 base
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Push backup branch
+        run: |
+          set -euo pipefail
+          git push origin 404ba80b3f6b5e7c9f6d4e3a2b1c0d9e8f7a6b5c:refs/heads/backup/v1.1.0-base
