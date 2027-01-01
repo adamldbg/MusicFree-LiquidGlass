@@ -1,0 +1,39 @@
+name: upload-v140-assets
+on:
+  push:
+    paths:
+      - '.github/workflows/upload-v140-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/18427290640/zip" -o /tmp/apk.zip
+          unzip -o /tmp/apk.zip -d /tmp/apk
+          ls -l /tmp/apk
+          mv /tmp/apk/MusicFree-universal-release.apk MusicFree-universal-release-v1.4.0.apk
+      - name: Build source zip
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix=MusicFree-LiquidGlass/ -o MusicFree-LiquidGlass-v1.4.0-src.zip v1.4.0
+          ls -l MusicFree-universal-release-v1.4.0.apk MusicFree-LiquidGlass-v1.4.0-src.zip
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view v1.4.0 >/dev/null 2>&1; then
+            gh release create v1.4.0 --verify-tag --title "Adtify v1.4.0 — Liquid Glass" --notes "Theme Liquid Glass complet, editeur de personnalisation, 7 prereglages, themes personnels, sauvegarde automatique, 4 langues. APK universel (4 ABI, signature v2)."
+          fi
+          gh release upload v1.4.0 MusicFree-universal-release-v1.4.0.apk MusicFree-LiquidGlass-v1.4.0-src.zip --clobber
