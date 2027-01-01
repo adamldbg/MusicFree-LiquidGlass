@@ -1,0 +1,30 @@
+name: apply-v104
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Apply patch and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://envs.sh/WX4NEJIv.xz" -o /tmp/v104.patch.xz
+          echo "0b439e3baa236968af06828d2c38f6243a7be71fd8841dd98d50220218e54ccd  /tmp/v104.patch.xz" | sha256sum -c -
+          xz -dc /tmp/v104.patch.xz > /tmp/v104.patch
+          git apply --binary /tmp/v104.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: adtify, nouvelle icône et accueil style Spotify"
+          git push origin HEAD:main
