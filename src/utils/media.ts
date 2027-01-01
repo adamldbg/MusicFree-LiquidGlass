@@ -26,6 +26,17 @@ export function isLocalPlatform(platform: string | undefined): boolean {
     return platform === LOCAL_MEDIA_PLATFORM;
 }
 
+/** Libellé d'affichage d'une plateforme : le plugin local est traduit, les plugins externes gardent leur nom */
+export function localizedPlatform(
+    platform: string | undefined,
+    localLabel: string,
+): string {
+    if (!platform) {
+        return '';
+    }
+    return isLocalPlatform(platform) ? localLabel : platform;
+}
+
 /**
  * 音质从低到高的排位：回退顺序与合法性校验的共同来源
  * 新增音质档需同步改此数组与 `QualityKey` 类型；UI 展示顺序另行决定，不必跟随此排位

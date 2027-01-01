@@ -30,7 +30,7 @@ export interface EntryCardItem {
 /** Hauteur de carte (dp) */
 const CARD_HEIGHT = 72;
 /** Côté du carré arrondi de l'icône (dp) */
-const ICON_WELL = 44;
+const ICON_WELL = 38;
 /** Espacement entre cartes (dp) */
 const GAP = space.md;
 
@@ -81,9 +81,11 @@ function EntryCard({ item, width }: { item: EntryCardItem; width: number }) {
                 <Icon name={item.icon} size="lg" color="onPrimarySoft" />
             </View>
             <Text
-                size="md"
+                size="sm"
                 weight="medium"
                 numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.9}
                 style={styles.label}
             >
                 {item.label}
@@ -138,8 +140,8 @@ const styles = StyleSheet.create({
         borderWidth: borderWidth.hairline,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.md,
-        paddingHorizontal: space.md,
+        gap: space.sm,
+        paddingHorizontal: 10,
     },
     iconWell: {
         width: ICON_WELL,

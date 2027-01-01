@@ -113,7 +113,7 @@ export default function AboutScreen() {
                                 )}
                             />
                             <ChannelChip
-                                icon="brand-xiaohongshu"
+                                icon="external-link"
                                 label={t('about.channel.xiaohongshu')}
                                 onPress={() =>
                                     openLink(officialLinks.xiaohongshu)

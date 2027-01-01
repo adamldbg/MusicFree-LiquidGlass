@@ -205,6 +205,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
     },
     empty: {
+        flex: 0,
         paddingVertical: space['3xl'],
     },
 });

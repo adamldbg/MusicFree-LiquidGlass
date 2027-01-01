@@ -71,7 +71,7 @@ it('专辑：封面 / 标题 / 歌手为非字符串时不崩溃并回落', () =
     expect(texts(renderer)).toEqual(['media.unknownAlbum']);
     expect(
         renderer.root.findByType('ListItem' as never).props.accessibilityLabel,
-    ).toBe('media.type.album，media.unknownAlbum，p');
+    ).toBe('media.type.album, media.unknownAlbum, p');
 });
 
 it('歌手：名字 / 头像为非字符串时不崩溃并回落', () => {

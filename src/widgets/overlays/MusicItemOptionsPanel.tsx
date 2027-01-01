@@ -17,7 +17,7 @@ import { useT } from '@/i18n';
 import { copyText } from '@/infra/clipboard';
 import { navigationRef } from '@/infra/navigation';
 import { stash } from '@/infra/stash';
-import { isLocalPlatform } from '@/utils/media';
+import { isLocalPlatform, localizedPlatform } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 import { useRequestDownload } from '@/widgets/hooks/useRequestDownload';
 import { useSleepTimerSummary } from '@/widgets/hooks/useSleepTimerSummary';
@@ -80,6 +80,8 @@ function MusicItemOptionsPanelView({
 }: OverlayProps<MusicItemOptionsInput, void>) {
     const { item, source, showPlaybackRate } = payload;
     const t = useT();
+    const platformLabel = (value?: string) =>
+        localizedPlatform(value, t('media.localPlatform'));
     const isFavorited = useIsFavorite(item);
     const rate = usePlaybackRate();
     // 两根轴，别混：身份字段是不是本地平台 vs 设备上此刻有没有这个文件
@@ -374,10 +376,10 @@ function MusicItemOptionsPanelView({
                 <PanelRow
                     icon="puzzle"
                     label={t('musicItemOptionsPanel.info.source', {
-                        value: item.platform,
+                        value: platformLabel(item.platform),
                     })}
                     accessibilityHint={copyHint}
-                    onPress={() => copy(item.platform)}
+                    onPress={() => copy(platformLabel(item.platform))}
                 />
                 <PanelRow
                     icon="id-card"

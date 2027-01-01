@@ -10,7 +10,7 @@ import { useHasLocalFile } from '@/core/mediaMeta';
 import { player, useIsCurrentMusic } from '@/core/player';
 import { space } from '@/design';
 import { useT } from '@/i18n';
-import { isLocalPlatform } from '@/utils/media';
+import { isLocalPlatform, localizedPlatform } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 
 import type { MusicItem } from '@/types';
@@ -31,6 +31,8 @@ interface MusicRowProps {
  */
 export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
     const t = useT();
+    const platformLabel = (value?: string) =>
+        localizedPlatform(value, t('media.localPlatform'));
     const isCurrent = useIsCurrentMusic(item);
     /**
      * 「已下载」标志：**非本地来源** + 设备上有文件
@@ -60,7 +62,7 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
     const a11yLabel = [
         title,
         subtitle,
-        item.platform,
+        platformLabel(item.platform),
         showDownloadedMark ? t('musicRow.a11y.downloaded') : '',
     ]
         .filter(Boolean)
@@ -98,7 +100,7 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
                         {title}
                     </Text>
                     <View style={styles.tagSlot}>
-                        <Tag label={item.platform} />
+                        <Tag label={platformLabel(item.platform)} />
                     </View>
                 </Box>
             }

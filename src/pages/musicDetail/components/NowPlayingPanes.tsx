@@ -60,7 +60,7 @@ import { Text } from '@/components/ui/Text';
 import { useCurrentMusic } from '@/core/player';
 import { layout, space } from '@/design';
 import { useT } from '@/i18n';
-import { mediaKey } from '@/utils/media';
+import { localizedPlatform, mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 
 import {
@@ -252,7 +252,12 @@ function IdentityRow({
     title: string;
     current: MusicItem | null;
 }) {
+    const t = useT();
     const artist = firstNonBlank(current?.artist);
+    const platform = localizedPlatform(
+        current?.platform,
+        t('media.localPlatform'),
+    );
     return (
         <View style={styles.identityRow}>
             <Text
@@ -276,11 +281,11 @@ function IdentityRow({
                     {artist}
                 </Text>
             ) : null}
-            {current?.platform ? (
+            {platform ? (
                 <Tag
-                    label={current.platform}
+                    label={platform}
                     tone="cover"
-                    accessibilityLabel={current.platform}
+                    accessibilityLabel={platform}
                     style={styles.platform}
                 />
             ) : null}

@@ -32,7 +32,7 @@ import {
 import { borderWidth, layout, space, useColors } from '@/design';
 import { useOrientation } from '@/hooks/useOrientation';
 import { useT } from '@/i18n';
-import { isSameMediaRef, mediaKey } from '@/utils/media';
+import { isSameMediaRef, localizedPlatform, mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 
 import type { OverlayProps } from '@/components/overlay';
@@ -75,12 +75,14 @@ const QueueRow = memo(
         onRemove,
     }: QueueRowProps) {
         const t = useT();
+        const platformLabel = (value?: string) =>
+            localizedPlatform(value, t('media.localPlatform'));
         // 插件 DTO 不可信：展示字段非字符串 / 全空白一律当缺失
         const title = firstNonBlank(item.title) ?? t('media.unknownTitle');
         const artist = firstNonBlank(item.artist);
         // 行读屏名含标题·歌手·平台（Tag / 律动条自身 a11y 隐藏，由行名统一念）
         // 当前曲身份由 ListItem 的 selected 语义播报，不在行名里重复前置
-        const a11yLabel = [title, artist, item.platform]
+        const a11yLabel = [title, artist, platformLabel(item.platform)]
             .filter(Boolean)
             .join(', ');
         return (
@@ -116,7 +118,7 @@ const QueueRow = memo(
                 }
                 trailing={
                     <Box row align="center" gap="xs">
-                        <Tag label={item.platform} />
+                        <Tag label={platformLabel(item.platform)} />
                         <IconButton
                             icon="x"
                             size="sm"
@@ -212,8 +214,9 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
     return (
         <View style={landscape ? styles.rootFill : { height: portraitHeight }}>
             <View style={[styles.header, { borderBottomColor: colors.border }]}>
-                {/* 与右侧两个按钮同为居中对齐：基线对齐会让标题组的文字线与按钮文字线错开 */}
-                <Box row align="center" gap="sm" flex={1}>
+                {/* Titre et nombre de morceaux empilés : les libellés français des
+                    actions sont plus longs que les icônes seules ne le suggéraient */}
+                <View style={styles.headerTitle}>
                     <Text
                         size="xl"
                         weight="bold"
@@ -222,10 +225,10 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
                     >
                         {t('playQueuePanel.title')}
                     </Text>
-                    <Text size="sm" color="textSecondary">
+                    <Text size="xs" color="textSecondary" numberOfLines={1}>
                         {t('media.songCount', { count: queue.length })}
                     </Text>
-                </Box>
+                </View>
                 <IconButton
                     icon="shuffle"
                     size="xs"
@@ -235,18 +238,21 @@ function PlayQueuePanelView({ close }: OverlayProps<void, void>) {
                     accessibilityLabel={t('media.repeatMode.shuffle')}
                     onPress={() => player.toggleShuffle().catch(() => {})}
                 />
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    tone={
-                        repeatMode === RepeatMode.Single ? 'primary' : 'neutral'
-                    }
+                <IconButton
                     icon={REPEAT_ICON[repeatMode]}
-                    style={styles.toolButton}
+                    size="xs"
+                    compact
+                    checked={repeatMode === RepeatMode.Single}
+                    tone={
+                        repeatMode === RepeatMode.Single
+                            ? 'primary'
+                            : 'textSecondary'
+                    }
+                    accessibilityLabel={t(
+                        `media.repeatMode.${REPEAT_LABEL[repeatMode]}`,
+                    )}
                     onPress={() => player.toggleRepeatMode().catch(() => {})}
-                >
-                    {t(`media.repeatMode.${REPEAT_LABEL[repeatMode]}`)}
-                </Button>
+                />
                 <Button
                     variant="ghost"
                     size="sm"
@@ -304,6 +310,11 @@ const styles = StyleSheet.create({
         paddingBottom: space.md,
         /** 固定头部与滚动列表的轻分隔 */
         borderBottomWidth: borderWidth.hairline,
+    },
+    headerTitle: {
+        flex: 1,
+        minWidth: 0,
+        justifyContent: 'center',
     },
     /** 标题行的密集工具位：sm 档默认的 lg 内距过肥，收到 sm 让两个按钮成组 */
     toolButton: {

@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text';
 import { layout } from '@/design';
 import { useT } from '@/i18n';
 import { isFiniteNumber } from '@/utils/guards';
+import { localizedPlatform } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 
 import type { AlbumItemBase, ArtistItem, PlaylistItemBase } from '@/types';
@@ -32,6 +33,8 @@ const TYPE_LABEL_KEY = {
 export function MediaRow(props: MediaRowProps) {
     const { type, onPress } = props;
     const t = useT();
+    const platformLabel = (value?: string) =>
+        localizedPlatform(value, t('media.localPlatform'));
 
     // 曲数同样来自插件：只认有限数字
     const songCount = (n: unknown): string | undefined =>
@@ -68,7 +71,7 @@ export function MediaRow(props: MediaRowProps) {
         t(TYPE_LABEL_KEY[type]),
         title,
         subtitle,
-        props.item.platform,
+        platformLabel(props.item.platform),
     ]
         .filter(Boolean)
         .join(', ');
@@ -95,7 +98,7 @@ export function MediaRow(props: MediaRowProps) {
                         {title}
                     </Text>
                     <View style={styles.tagSlot}>
-                        <Tag label={props.item.platform} />
+                        <Tag label={platformLabel(props.item.platform)} />
                     </View>
                 </Box>
             }

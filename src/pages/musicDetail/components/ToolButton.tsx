@@ -78,7 +78,10 @@ export function ToolButton({
                 <Text
                     size="xs"
                     color={showAccent ? accentColor : 'coverTextSecondary'}
-                    numberOfLines={1}
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.82}
+                    style={styles.label}
                 >
                     {label}
                 </Text>
@@ -98,7 +101,12 @@ const styles = StyleSheet.create({
         opacity: opacity.disabled,
     },
     toolInner: {
+        width: '100%',
         alignItems: 'center',
         gap: space.xs,
+        paddingHorizontal: 2,
+    },
+    label: {
+        textAlign: 'center',
     },
 });
