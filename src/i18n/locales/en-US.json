@@ -2327,10 +2327,17 @@
     },
     "welcome": {
         "title": "Welcome to Adtify",
-        "subtitle": "Your music, your rules. Everything stays on your device.",
-        "spotify": "Continue with Spotify",
-        "deezer": "Continue with Deezer",
+        "tagline": "Your music, your rules.",
+        "subtitle": "Player, library, local DJ and real discoveries. Everything stays on your device.",
+        "spotify": "Sign in with Spotify",
+        "spotifyBusy": "Opening Spotify…",
+        "deezer": "Sign in with Deezer",
         "continueWithout": "Continue without an account",
+        "or": "or",
+        "actionsTitle": "Connect your account",
+        "actionsSubtitle": "Import your Spotify playlists, or use everything without an account.",
+        "connectingTitle": "Signed in",
+        "connectingSubtitle": "Welcome {name} · Spotify is connected",
         "footer": "Search works without an account on Deezer and Apple Music (30 s previews); a source plugin is still required for full online playback.",
         "points": {
             "library": {
@@ -2350,7 +2357,13 @@
             "spotifyTitle": "Spotify is not configured yet",
             "spotifyBody": "This build has no Spotify client ID. Create an app in the Spotify developer dashboard, add the redirect URL below, then enter the client ID. No login is simulated: without this setup, nothing opens.",
             "configButton": "Configure Spotify",
-            "spotifyConfigured": "Spotify is configured. Tap “Continue with Spotify” to sign in."
+            "spotifyConfigured": "Spotify is configured. Tap “Sign in with Spotify” to sign in."
+        },
+        "deezerNotice": {
+            "title": "Deezer sign-in is not available yet",
+            "body": "Deezer no longer accepts new developer signups and says public unauthenticated access will end in January 2027. Adtify is ready to enable sign-in as soon as Deezer reopens: no login is simulated and your Deezer password is never requested in the app.",
+            "portal": "Deezer developer portal",
+            "close": "Close"
         }
     },
     "accounts": {

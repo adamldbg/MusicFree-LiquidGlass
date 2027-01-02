@@ -2327,10 +2327,17 @@
     },
     "welcome": {
         "title": "Bienvenue sur Adtify",
-        "subtitle": "Votre musique, vos règles. Tout reste sur votre appareil.",
-        "spotify": "Continuer avec Spotify",
-        "deezer": "Continuer avec Deezer",
+        "tagline": "Votre musique, vos règles.",
+        "subtitle": "Lecteur, bibliothèque, DJ local et vraies découvertes. Tout reste sur votre appareil.",
+        "spotify": "Se connecter avec Spotify",
+        "spotifyBusy": "Ouverture de Spotify…",
+        "deezer": "Se connecter avec Deezer",
         "continueWithout": "Continuer sans compte",
+        "or": "ou",
+        "actionsTitle": "Connecte ton compte",
+        "actionsSubtitle": "Importe tes playlists Spotify, ou profite de tout sans compte.",
+        "connectingTitle": "Connexion réussie",
+        "connectingSubtitle": "Bienvenue {name} · Spotify est connecté",
         "footer": "La recherche fonctionne sans compte sur Deezer et Apple Music (extraits 30 s) ; un plugin source reste nécessaire pour la lecture complète en ligne.",
         "points": {
             "library": {
@@ -2350,7 +2357,13 @@
             "spotifyTitle": "Spotify n’est pas encore configuré",
             "spotifyBody": "Cette version n’a pas d’identifiant client Spotify. Créez une app dans le tableau de bord développeur Spotify, ajoutez l’URL de redirection ci-dessous, puis renseignez l’identifiant client. Aucune connexion n’est simulée : sans cette configuration, rien ne s’ouvre.",
             "configButton": "Configurer Spotify",
-            "spotifyConfigured": "Spotify est configuré. Appuyez sur « Continuer avec Spotify » pour vous connecter."
+            "spotifyConfigured": "Spotify est configuré. Appuyez sur « Se connecter avec Spotify » pour vous connecter."
+        },
+        "deezerNotice": {
+            "title": "Connexion Deezer pas encore disponible",
+            "body": "Deezer n’accepte plus de nouvelles inscriptions développeur et annonce couper l’accès public non authentifié en janvier 2027. Adtify est prêt à activer la connexion dès que Deezer rouvrira : aucune connexion n’est simulée et votre mot de passe Deezer ne sera jamais demandé dans l’application.",
+            "portal": "Portail développeur Deezer",
+            "close": "Fermer"
         }
     },
     "accounts": {

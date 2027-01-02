@@ -1,13 +1,15 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
     useWindowDimensions,
 } from 'react-native';
 
+import { PressableScale } from '@/components/motion/PressableScale';
+import { Reveal } from '@/components/motion/Reveal';
+import { Shimmer } from '@/components/motion/Shimmer';
 import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
@@ -66,10 +68,10 @@ function createInitialStates(): FeedStates {
 /**
  * Sections musicales réelles de l’accueil (Tendances, Sélection de la semaine,
  * Pour découvrir, genres, Recommandé pour toi). Chaque section charge, échoue
- * et réessaie indépendamment ; le chargement affiche des squelettes de cartes,
- * jamais de fausses données. « Recommandé pour toi » se base sur l’historique
- * et les favoris locaux quand ils existent, sinon sur une sélection générale
- * explicitement neutre.
+ * et réessaie indépendamment ; le chargement affiche des squelettes de cartes
+ * avec reflet animé, jamais de fausses données. « Recommandé pour toi » se base
+ * sur l’historique et les favoris locaux quand ils existent, sinon sur une
+ * sélection générale explicitement neutre.
  */
 export function HomeFeed() {
     const t = useT();
@@ -172,7 +174,7 @@ export function HomeFeed() {
 
     return (
         <View style={styles.root}>
-            {SECTION_IDS.map(id => {
+            {SECTION_IDS.map((id, sectionIndex) => {
                 const state = states[id];
                 const title = t(TITLE_KEYS[id]);
                 const recommendationNote =
@@ -186,7 +188,12 @@ export function HomeFeed() {
                     .map(entry => entry.item as MusicItem);
 
                 return (
-                    <View key={id} style={styles.section}>
+                    <Reveal
+                        key={id}
+                        delay={sectionIndex * 45}
+                        distance={14}
+                        style={styles.section}
+                    >
                         <View style={styles.heading}>
                             <Text
                                 size="xl"
@@ -210,10 +217,9 @@ export function HomeFeed() {
                         {state.status === 'loading' ? (
                             <View
                                 accessible
-                                accessibilityLabel={t(
-                                    'home.feed.loadingA11y',
-                                    { title },
-                                )}
+                                accessibilityLabel={t('home.feed.loadingA11y', {
+                                    title,
+                                })}
                             >
                                 <ScrollView
                                     horizontal
@@ -224,11 +230,16 @@ export function HomeFeed() {
                                     {Array.from(
                                         { length: SKELETON_COUNT },
                                         (_, index) => (
-                                            <View
+                                            <Shimmer
                                                 key={index}
                                                 style={[
                                                     styles.card,
-                                                    { width: cardWidth },
+                                                    styles.skeletonCard,
+                                                    {
+                                                        width: cardWidth,
+                                                        backgroundColor:
+                                                            colors.surfaceVariant,
+                                                    },
                                                 ]}
                                             >
                                                 <View
@@ -247,7 +258,8 @@ export function HomeFeed() {
                                                         styles.skeletonLine,
                                                         {
                                                             width:
-                                                                cardWidth * 0.78,
+                                                                cardWidth *
+                                                                0.78,
                                                             backgroundColor:
                                                                 colors.surfaceVariant,
                                                         },
@@ -259,24 +271,25 @@ export function HomeFeed() {
                                                         styles.skeletonShort,
                                                         {
                                                             width:
-                                                                cardWidth * 0.52,
+                                                                cardWidth *
+                                                                0.52,
                                                             backgroundColor:
                                                                 colors.surfaceVariant,
                                                         },
                                                     ]}
                                                 />
-                                            </View>
+                                            </Shimmer>
                                         ),
                                     )}
                                 </ScrollView>
                             </View>
-                        ) : state.status === 'error' || state.items.length === 0 ? (
+                        ) : state.status === 'error' ||
+                          state.items.length === 0 ? (
                             <View
                                 style={[
                                     styles.errorBox,
                                     {
-                                        marginHorizontal:
-                                            layout.screenGutter,
+                                        marginHorizontal: layout.screenGutter,
                                         backgroundColor: colors.card,
                                         borderColor: colors.border,
                                     },
@@ -301,12 +314,12 @@ export function HomeFeed() {
                                 contentContainerStyle={styles.rail}
                             >
                                 {state.items.map(entry => (
-                                    <Pressable
+                                    <PressableScale
                                         key={entry.key}
                                         onPress={() =>
                                             openEntry(entry, musicQueue)
                                         }
-                                        accessibilityRole="button"
+                                        pressedScale={0.95}
                                         accessibilityLabel={
                                             entry.mediaType === 'album'
                                                 ? t('home.feed.a11yOpenAlbum', {
@@ -318,12 +331,9 @@ export function HomeFeed() {
                                                       artist: entry.artist,
                                                   })
                                         }
-                                        style={({ pressed }) => [
+                                        style={[
                                             styles.card,
-                                            {
-                                                width: cardWidth,
-                                                opacity: pressed ? 0.88 : 1,
-                                            },
+                                            { width: cardWidth },
                                         ]}
                                     >
                                         <MediaCover
@@ -347,11 +357,11 @@ export function HomeFeed() {
                                         >
                                             {entry.artist}
                                         </Text>
-                                    </Pressable>
+                                    </PressableScale>
                                 ))}
                             </ScrollView>
                         )}
-                    </View>
+                    </Reveal>
                 );
             })}
         </View>
@@ -378,6 +388,10 @@ const styles = StyleSheet.create({
     },
     card: {
         gap: 2,
+    },
+    skeletonCard: {
+        borderRadius: radius.lg,
+        overflow: 'hidden',
     },
     cardTitle: {
         marginTop: space.xs,

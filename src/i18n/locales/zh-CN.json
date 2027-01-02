@@ -2260,10 +2260,17 @@
     },
     "welcome": {
         "title": "欢迎使用 Adtify",
-        "subtitle": "你的音乐，由你做主。所有内容都留在你的设备上。",
-        "spotify": "使用 Spotify 继续",
-        "deezer": "使用 Deezer 继续",
+        "tagline": "你的音乐，由你做主。",
+        "subtitle": "播放器、音乐库、本地 DJ 和真实发现。所有内容都留在你的设备上。",
+        "spotify": "使用 Spotify 登录",
+        "spotifyBusy": "正在打开 Spotify…",
+        "deezer": "使用 Deezer 登录",
         "continueWithout": "不登录，继续使用",
+        "or": "或",
+        "actionsTitle": "连接账号",
+        "actionsSubtitle": "导入你的 Spotify 歌单，或不登录直接使用全部功能。",
+        "connectingTitle": "登录成功",
+        "connectingSubtitle": "欢迎 {name} · Spotify 已连接",
         "footer": "搜索无需账户即可使用 Deezer 和 Apple Music（30 秒试听）；完整在线播放仍需要源插件。",
         "points": {
             "library": {
@@ -2283,7 +2290,13 @@
             "spotifyTitle": "Spotify 尚未配置",
             "spotifyBody": "此版本没有 Spotify 客户端 ID。请在 Spotify 开发者控制台创建应用，添加下方重定向 URL，然后填写客户端 ID。不会模拟登录：未配置时不会打开任何登录页。",
             "configButton": "配置 Spotify",
-            "spotifyConfigured": "Spotify 已配置。点击“使用 Spotify 继续”进行登录。"
+            "spotifyConfigured": "Spotify 已配置。点击“使用 Spotify 登录”进行登录。"
+        },
+        "deezerNotice": {
+            "title": "Deezer 登录暂不可用",
+            "body": "Deezer 不再接受新的开发者注册，并宣布于 2027 年 1 月关闭未认证的公共访问。Deezer 重新开放后 Adtify 即可启用登录：不会模拟登录，应用也永远不会索取你的 Deezer 密码。",
+            "portal": "Deezer 开发者门户",
+            "close": "关闭"
         }
     },
     "accounts": {

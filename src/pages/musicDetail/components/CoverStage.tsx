@@ -1,9 +1,12 @@
 import { memo, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
+import { AudioVisualizer } from '@/components/motion/AudioVisualizer';
+import { Reveal } from '@/components/motion/Reveal';
 import { Tag } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
-import { fontSize, lineHeightMultiplier, space } from '@/design';
+import { PlaybackState, usePlaybackState } from '@/core/player';
+import { fontSize, lineHeightMultiplier, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { localizedPlatform } from '@/utils/media';
 
@@ -35,6 +38,9 @@ export const CoverStage = memo(function CoverStageBase({
 }: CoverStageProps) {
     // 封面取可用宽高较小值成正方，随底部控件挤压自适应缩放、不溢出；平板再按 maxSize 封顶
     const t = useT();
+    const colors = useColors();
+    const playback = usePlaybackState();
+    const playing = playback === PlaybackState.Playing;
     const platformText = localizedPlatform(platform, t('media.localPlatform'));
     const [box, setBox] = useState({ w: 0, h: 0 });
     const fitted = Math.min(box.w, box.h);
@@ -52,7 +58,12 @@ export const CoverStage = memo(function CoverStageBase({
             <View style={styles.artArea} onLayout={onArtLayout}>
                 <PlayerCoverArt artwork={artwork} size={size} />
             </View>
-            <View style={styles.meta}>
+            <Reveal
+                key={`${title}|${artist ?? ''}`}
+                distance={8}
+                duration={220}
+                style={styles.meta}
+            >
                 <Text
                     size="2xl"
                     weight="bold"
@@ -83,8 +94,17 @@ export const CoverStage = memo(function CoverStageBase({
                             style={styles.platform}
                         />
                     ) : null}
+                    <AudioVisualizer
+                        playing={playing}
+                        color={colors.coverAccent}
+                        barCount={5}
+                        height={16}
+                        barWidth={2.5}
+                        gap={2.5}
+                        style={styles.visualizer}
+                    />
                 </View>
-            </View>
+            </Reveal>
         </View>
     );
 });
@@ -115,5 +135,8 @@ const styles = StyleSheet.create({
     },
     platform: {
         maxWidth: '45%',
+    },
+    visualizer: {
+        marginLeft: space.xs,
     },
 });

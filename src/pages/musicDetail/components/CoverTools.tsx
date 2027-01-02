@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { memo, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { layout, space } from '@/design';
+import { layout, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { showEqualizerPanel } from '@/widgets/overlays/EqualizerPanel';
@@ -20,6 +20,7 @@ import { ToolButton } from './ToolButton';
 
 export const CoverTools = memo(function CoverToolsBase() {
     const t = useT();
+    const colors = useColors();
     const navigation = useNavigation();
     // 判据与短窗口的溢出菜单共用一份（见 hooks/useNowPlayingSongTools）
     const {
@@ -79,6 +80,8 @@ export const CoverTools = memo(function CoverToolsBase() {
                     accent={isFavorited}
                     selected={isFavorited}
                     pulseKey={isFavorited}
+                    burst
+                    burstColor={colors.coverAccent}
                     accessibilityLabel={t('musicDetail.tools.favorite')}
                     onPress={toggleFavorite}
                 />

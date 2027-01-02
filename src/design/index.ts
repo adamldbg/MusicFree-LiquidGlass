@@ -72,7 +72,7 @@ export {
     lineHeightMultiplier,
 } from './tokens/typography';
 export { elevation } from './tokens/elevation';
-export { duration, easing, pressScale } from './tokens/motion';
+export { duration, easing, pressScale, spring } from './tokens/motion';
 export { opacity } from './tokens/opacity';
 export { zIndex } from './tokens/zIndex';
 export { layout } from './tokens/layout';

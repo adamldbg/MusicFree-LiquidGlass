@@ -1,10 +1,17 @@
 import { memo, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+    Easing,
+    useAnimatedReaction,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from 'react-native-reanimated';
 
 import { useSlider } from '@/components/hooks/useSlider';
 import { layout, radius as radiusTokens, useColors } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { colord } from '@/utils/color';
 
 /** 视觉字面量（无对应 token） */
@@ -129,9 +136,28 @@ export const SeekBar = memo(function SeekBarBase({
     });
 
     const bufferedFrac = buffered != null ? valueToFraction(buffered) : 0;
+    const budget = useMotionBudget();
+    // Remplissage lissé : les ticks de position arrivent par pas (~500 ms), la
+    // largeur glisse linéairement entre deux ticks ; pendant un glissement du
+    // doigt la position reste directe pour un suivi immédiat.
+    const smoothFrac = useSharedValue(posFrac.value);
+    useAnimatedReaction(
+        () => ({ pos: posFrac.value, drag: dragProg.value }),
+        current => {
+            if (!budget.micro || current.drag > 0.05) {
+                smoothFrac.value = current.pos;
+                return;
+            }
+            smoothFrac.value = withTiming(current.pos, {
+                duration: 480,
+                easing: Easing.linear,
+            });
+        },
+        [budget.micro],
+    );
 
     const fillStyle = useAnimatedStyle(() => ({
-        width: posFrac.value * trackWidth.value,
+        width: smoothFrac.value * trackWidth.value,
     }));
     const thumbWrapStyle = useAnimatedStyle(() => ({
         transform: [{ translateX: posFrac.value * trackWidth.value }],
@@ -145,6 +171,11 @@ export const SeekBar = memo(function SeekBarBase({
             height: s,
             borderRadius: s / 2,
             marginLeft: -s / 2,
+            shadowColor: thumbBg,
+            shadowOpacity: 0.55,
+            shadowRadius: 6,
+            shadowOffset: { width: 0, height: 0 },
+            elevation: 3,
         };
     });
 

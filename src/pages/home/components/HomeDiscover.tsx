@@ -9,6 +9,8 @@ import {
     useWindowDimensions,
 } from 'react-native';
 
+import { PressableScale } from '@/components/motion/PressableScale';
+import { Reveal } from '@/components/motion/Reveal';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { MediaCover } from '@/components/ui/MediaCover';
@@ -93,15 +95,11 @@ function Shortcut({
     onPress: () => void;
 }) {
     return (
-        <Pressable
+        <PressableScale
             onPress={onPress}
-            accessibilityRole="button"
             accessibilityLabel={label}
-            style={({ pressed }) => [
-                styles.shortcut,
-                { width: size + 12 },
-                pressed ? styles.pressed : null,
-            ]}
+            pressedScale={0.94}
+            style={[styles.shortcut, { width: size + 12 }]}
         >
             <MediaCover
                 source={artwork}
@@ -117,7 +115,7 @@ function Shortcut({
             >
                 {label}
             </Text>
-        </Pressable>
+        </PressableScale>
     );
 }
 
@@ -278,7 +276,7 @@ export function HomeDiscover() {
     return (
         <View style={styles.root}>
             {/* En-tête immersif : menu (téléphone), profil, salutation, amis, réglages */}
-            <View style={styles.header}>
+            <Reveal delay={0} distance={10} style={styles.header}>
                 <View style={styles.headerRow}>
                     {!wideSidebar ? (
                         <IconButton
@@ -336,25 +334,24 @@ export function HomeDiscover() {
                         onPress={() => navigation.navigate('SearchPage')}
                     />
                 </View>
-            </View>
+            </Reveal>
 
             {/* Reprendre l'écoute */}
-            <View style={styles.section}>
+            <Reveal delay={60} distance={14} style={styles.section}>
                 <SectionHeading title={t('home.resumeTitle')} />
                 {lastItem ? (
-                    <Pressable
+                    <PressableScale
                         onPress={openResumeCard}
-                        accessibilityRole="button"
+                        pressedScale={0.98}
                         accessibilityLabel={t('home.resumePlay', {
                             title: lastTitle,
                         })}
-                        style={({ pressed }) => [
+                        style={[
                             styles.resumeCard,
                             {
                                 backgroundColor: colors.card,
                                 borderColor: colors.border,
                                 marginHorizontal: gutter,
-                                opacity: pressed ? 0.92 : 1,
                             },
                         ]}
                     >
@@ -412,19 +409,18 @@ export function HomeDiscover() {
                                 color="onPrimary"
                             />
                         </Pressable>
-                    </Pressable>
+                    </PressableScale>
                 ) : (
-                    <Pressable
+                    <PressableScale
                         onPress={resume}
-                        accessibilityRole="button"
+                        pressedScale={0.98}
                         accessibilityLabel={t('home.resumeEmptyTitle')}
-                        style={({ pressed }) => [
+                        style={[
                             styles.resumeCard,
                             {
                                 backgroundColor: colors.card,
                                 borderColor: colors.border,
                                 marginHorizontal: gutter,
-                                opacity: pressed ? 0.92 : 1,
                             },
                         ]}
                     >
@@ -448,23 +444,22 @@ export function HomeDiscover() {
                                 {t('home.resumeEmptyHint')}
                             </Text>
                         </View>
-                    </Pressable>
+                    </PressableScale>
                 )}
-            </View>
+            </Reveal>
 
             {/* Votre DJ */}
-            <View style={styles.section}>
-                <Pressable
+            <Reveal delay={110} distance={14} style={styles.section}>
+                <PressableScale
                     onPress={() => navigation.navigate('Dj')}
-                    accessibilityRole="button"
+                    pressedScale={0.98}
                     accessibilityLabel={t('home.djOpen')}
-                    style={({ pressed }) => [
+                    style={[
                         styles.djCard,
                         {
                             backgroundColor: colors.card,
                             borderColor: colors.border,
                             marginHorizontal: gutter,
-                            opacity: pressed ? 0.92 : 1,
                         },
                     ]}
                 >
@@ -489,14 +484,14 @@ export function HomeDiscover() {
                         size="lg"
                         color="textSecondary"
                     />
-                </Pressable>
-            </View>
+                </PressableScale>
+            </Reveal>
 
             {/* Sections musicales réelles (Tendances, sélection, genres, recommandations) */}
             <HomeFeed />
 
             {/* Raccourcis circulaires */}
-            <View style={styles.section}>
+            <Reveal delay={160} distance={14} style={styles.section}>
                 <SectionHeading title={t('home.shortcutsTitle')} />
                 <ScrollView
                     horizontal
@@ -558,10 +553,10 @@ export function HomeDiscover() {
                         onPress={() => navigation.navigate('Mixes')}
                     />
                 </ScrollView>
-            </View>
+            </Reveal>
 
             {/* Vos playlists */}
-            <View style={styles.section}>
+            <Reveal delay={210} distance={14} style={styles.section}>
                 <View style={styles.playlistHeading}>
                     <View style={styles.playlistHeadingText}>
                         <Text size="xl" weight="bold" numberOfLines={1}>
@@ -586,14 +581,11 @@ export function HomeDiscover() {
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.playlistRail}
                 >
-                    <Pressable
+                    <PressableScale
                         onPress={createPlaylist}
-                        accessibilityRole="button"
+                        pressedScale={0.96}
                         accessibilityLabel={t('home.createPlaylistA11y')}
-                        style={({ pressed }) => [
-                            styles.playlistCard,
-                            { width: cardWidth, opacity: pressed ? 0.9 : 1 },
-                        ]}
+                        style={[styles.playlistCard, { width: cardWidth }]}
                     >
                         <View
                             style={[
@@ -620,7 +612,7 @@ export function HomeDiscover() {
                         >
                             {t('home.playlists.createPlaylist')}
                         </Text>
-                    </Pressable>
+                    </PressableScale>
                     {playlists.length === 0 ? (
                         <View
                             style={[
@@ -649,23 +641,20 @@ export function HomeDiscover() {
                         </View>
                     ) : (
                         playlists.map(item => (
-                            <Pressable
+                            <PressableScale
                                 key={item.key}
                                 onPress={() =>
                                     navigation.navigate('PlaylistDetail', {
                                         id: item.id,
                                     })
                                 }
-                                accessibilityRole="button"
+                                pressedScale={0.96}
                                 accessibilityLabel={t('home.openPlaylistA11y', {
                                     name: item.title,
                                 })}
-                                style={({ pressed }) => [
+                                style={[
                                     styles.playlistCard,
-                                    {
-                                        width: cardWidth,
-                                        opacity: pressed ? 0.9 : 1,
-                                    },
+                                    { width: cardWidth },
                                 ]}
                             >
                                 <MediaCover
@@ -700,14 +689,14 @@ export function HomeDiscover() {
                                         count: item.count,
                                     })}
                                 </Text>
-                            </Pressable>
+                            </PressableScale>
                         ))
                     )}
                 </ScrollView>
-            </View>
+            </Reveal>
 
             {/* Explorer : entrées existantes conservées */}
-            <View style={styles.section}>
+            <Reveal delay={260} distance={14} style={styles.section}>
                 <SectionHeading title={t('home.exploreTitle')} />
                 <View
                     style={[styles.exploreGrid, { paddingHorizontal: gutter }]}
@@ -746,7 +735,7 @@ export function HomeDiscover() {
                         }
                     />
                 </View>
-            </View>
+            </Reveal>
 
             {localMusic.length === 0 && albums.length === 0 ? (
                 <View style={styles.footerSpace} />
@@ -766,16 +755,15 @@ function ExploreTile({
 }) {
     const colors = useColors();
     return (
-        <Pressable
+        <PressableScale
             onPress={onPress}
-            accessibilityRole="button"
+            pressedScale={0.96}
             accessibilityLabel={label}
-            style={({ pressed }) => [
+            style={[
                 styles.exploreTile,
                 {
                     backgroundColor: colors.card,
                     borderColor: colors.border,
-                    opacity: pressed ? 0.88 : 1,
                 },
             ]}
         >
@@ -788,7 +776,7 @@ function ExploreTile({
             >
                 {label}
             </Text>
-        </Pressable>
+        </PressableScale>
     );
 }
 

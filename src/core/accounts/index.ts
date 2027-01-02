@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
-import { getDeezerStatus } from './deezer';
+import {
+    disconnectDeezer as disconnectDeezerAccount,
+    getDeezerStatus,
+    startDeezerLogin as startDeezerLoginRequest,
+} from './deezer';
 import { createPkcePair } from './pkce';
 import {
     buildSpotifyAuthorizeUrl,
@@ -416,6 +420,20 @@ export class Accounts {
         }
     }
 
+    /**
+     * Connexion Deezer : pas encore disponible (portail fermé). Lève une
+     * erreur honnête sans jamais simuler de connexion ni demander de mot de
+     * passe. Prête à fonctionner dès qu'un connecteur réel est enregistré.
+     */
+    async startDeezerLogin(): Promise<void> {
+        await startDeezerLoginRequest();
+    }
+
+    /** Déconnexion Deezer : délègue au connecteur s'il existe, sinon no-op. */
+    async disconnectDeezer(): Promise<void> {
+        await disconnectDeezerAccount();
+    }
+
     /** Déconnexion locale : jetons et profil effacés du stockage sécurisé. */
     async disconnectSpotify(): Promise<void> {
         await this.#clearTokens();
@@ -708,7 +726,17 @@ function provideAccounts(instance: Accounts): void {
 }
 
 export { accounts, provideAccounts };
-export { DEEZER_STATUS, getDeezerStatus } from './deezer';
+export {
+    DEEZER_STATUS,
+    DeezerUnavailableError,
+    disconnectDeezer,
+    getDeezerConnector,
+    getDeezerStatus,
+    isDeezerLoginAvailable,
+    registerDeezerConnector,
+    startDeezerLogin,
+} from './deezer';
+export type { DeezerConnector } from './deezer';
 export {
     SPOTIFY_DASHBOARD_URL,
     SPOTIFY_SCOPES,

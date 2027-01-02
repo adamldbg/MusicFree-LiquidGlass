@@ -4,19 +4,37 @@ import { Easing } from 'react-native-reanimated';
 
 /** 动画时长（ms） */
 export const duration = {
+    /** 按压反馈：100–150 ms（animate-expo） */
+    press: 120,
     fast: 150,
     base: 250,
     slow: 400,
 } as const;
 
-/** 缓动曲线 */
+/**
+ * 缓动曲线（animate-expo / emil-design-eng）
+ * - out : 入场、退出（强 ease-out）
+ * - inOut : 屏幕上的移动 / 变形
+ * - sheet : panneaux et feuilles (iOS-like)
+ * - standard : courbe historique, conservée pour ne rien casser
+ */
 export const easing = {
-    /** 通用进出 */
+    out: Easing.bezier(0.23, 1, 0.32, 1),
+    inOut: Easing.bezier(0.77, 0, 0.175, 1),
+    sheet: Easing.bezier(0.32, 0.72, 0, 1),
     standard: Easing.bezier(0.2, 0, 0, 1),
-    /** 进入（减速） */
     decelerate: Easing.out(Easing.cubic),
-    /** 退出（加速） */
     accelerate: Easing.in(Easing.cubic),
+} as const;
+
+/** Ressorts Reanimated 4 (durée + ratio d'amortissement) */
+export const spring = {
+    /** État final sans dépassement (style Apple) */
+    settle: { duration: 380, dampingRatio: 1 },
+    /** Retour après glissement / pression relâchée */
+    snap: { duration: 320, dampingRatio: 0.8 },
+    /** Feuille / tiroir */
+    sheet: { duration: 300, dampingRatio: 0.8 },
 } as const;
 
 /** 按压缩放幅度 */

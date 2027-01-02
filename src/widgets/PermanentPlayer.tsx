@@ -21,6 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MorphPlayPause } from '@/components/motion/MorphPlayPause';
 import { showToast } from '@/components/overlay';
 import { AnimatedArtwork } from '@/components/ui/AnimatedArtwork';
 import { GlassDecor } from '@/components/ui/GlassSurface';
@@ -172,22 +173,17 @@ function PlayButton({
     const colors = useColors();
     const budget = useMotionBudget();
     const scale = useSharedValue(1);
-    const progress = useSharedValue(inPlayback ? 1 : 0);
     const halo = useSharedValue(0);
 
     useEffect(() => {
         if (!budget.micro) {
-            progress.value = inPlayback ? 1 : 0;
             return;
         }
-        progress.value = withTiming(inPlayback ? 1 : 0, {
-            duration: budgetDuration(170, budget, 60),
-        });
         halo.value = 0.45;
         halo.value = withTiming(0, {
             duration: budgetDuration(380, budget, 100),
         });
-    }, [inPlayback, budget, progress, halo]);
+    }, [inPlayback, budget, halo]);
 
     const rootStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],
@@ -195,14 +191,6 @@ function PlayButton({
     const haloStyle = useAnimatedStyle(() => ({
         opacity: halo.value,
         transform: [{ scale: 1 + (1 - halo.value) * 0.35 }],
-    }));
-    const playIconStyle = useAnimatedStyle(() => ({
-        opacity: 1 - progress.value,
-        transform: [{ scale: 0.65 + 0.35 * (1 - progress.value) }],
-    }));
-    const pauseIconStyle = useAnimatedStyle(() => ({
-        opacity: progress.value,
-        transform: [{ scale: 0.65 + 0.35 * progress.value }],
     }));
 
     return (
@@ -253,14 +241,11 @@ function PlayButton({
                     ]}
                 />
             ) : null}
-            <View style={styles.playIconStack}>
-                <Animated.View style={[styles.playIcon, playIconStyle]}>
-                    <Icon name="play" size={size * 0.5} color="onPrimary" />
-                </Animated.View>
-                <Animated.View style={[styles.playIcon, pauseIconStyle]}>
-                    <Icon name="pause" size={size * 0.5} color="onPrimary" />
-                </Animated.View>
-            </View>
+            <MorphPlayPause
+                playing={inPlayback}
+                size={size * 0.5}
+                color={colors.onPrimary}
+            />
         </AnimatedPressable>
     );
 }
@@ -770,15 +755,6 @@ const styles = StyleSheet.create({
     playHalo: {
         position: 'absolute',
         borderWidth: 2,
-    },
-    playIconStack: {
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    playIcon: {
-        position: 'absolute',
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     titleRow: {
         flexDirection: 'row',

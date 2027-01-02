@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0A0514"/><stop offset="1" stop-color="#08040F"/>
+  </linearGradient>
+  <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5B1FCB"/><stop offset="1" stop-color="#8B2BF0"/>
+  </linearGradient>
+  <linearGradient id="waveB" x1="1" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#5B1FCB"/><stop offset="1" stop-color="#8B2BF0"/>
+  </linearGradient>
+  <linearGradient id="aGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.58" stop-color="#D6A8F5"/><stop offset="1" stop-color="#C79BF2"/>
+  </linearGradient>
+  <linearGradient id="playGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7B2BE8"/><stop offset="1" stop-color="#FF4FD8"/>
+  </linearGradient>
+  <linearGradient id="barsGrad" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#8B2BF0"/><stop offset="1" stop-color="#FF5FC8"/>
+  </linearGradient>
+  <filter id="soft" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="22"/>
+  </filter>
+  <clipPath id="squircle"><rect width="1024" height="1024" rx="228" ry="228"/></clipPath>
+  <clipPath id="circle"><circle cx="512" cy="512" r="512"/></clipPath>
+</defs>
+  <g clip-path="url(#squircle)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    
+  <g filter="url(#soft)">
+    <path d="M -140 -160 H 650 C 530 0 410 125 230 170 C 120 198 20 255 -140 410 Z" fill="url(#waveA)"/>
+    <path d="M -140 -160 H 500 C 400 -5 310 75 160 112 C 70 135 0 190 -140 270 Z" fill="#9A3BFF" opacity="0.38"/>
+    <path d="M 1164 1184 H 364 C 484 1024 604 899 794 852 C 904 824 1004 767 1164 614 Z" fill="url(#waveB)"/>
+    <path d="M 1164 1184 H 524 C 624 1019 714 939 864 902 C 954 879 1024 824 1164 734 Z" fill="#9A3BFF" opacity="0.38"/>
+  </g>
+
+    
+  <g fill="url(#barsGrad)">
+    <rect x="112" y="610" width="56" height="150" rx="28"/>
+    <rect x="194" y="525" width="56" height="235" rx="28"/>
+    <rect x="276" y="435" width="56" height="325" rx="28"/>
+  </g>
+
+    
+  <circle cx="558" cy="510" r="86" fill="#07030F"/>
+  <circle cx="558" cy="510" r="140" fill="none" stroke="url(#aGrad)" stroke-width="108"/>
+  <line x1="800" y1="286" x2="800" y2="704" stroke="url(#aGrad)" stroke-width="108" stroke-linecap="round"/>
+  <path d="M 546 472 L 622 510 L 546 548 Z" fill="url(#playGrad)" stroke="url(#playGrad)" stroke-width="20" stroke-linejoin="round"/>
+
+  </g>
+</svg>

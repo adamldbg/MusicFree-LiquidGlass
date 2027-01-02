@@ -12,6 +12,7 @@ import SkiaListSpikeScreen from '@/dev/SkiaListSpikeScreen';
 import SkiaMediaListProbeScreen from '@/dev/SkiaMediaListProbeScreen';
 import SkiaRowCompareScreen from '@/dev/SkiaRowCompareScreen';
 import TagProbeScreen from '@/dev/TagProbeScreen';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import AboutScreen from '@/pages/about';
 import AccountsScreen from '@/pages/accounts';
 import AppearanceScreen from '@/pages/appearance';
@@ -67,6 +68,7 @@ const Stack = createNativeStackNavigator<DevStackParamList>();
 /** 根导航：生产屏 + __DEV__ 诊断路由 */
 export function RootNavigator() {
     const accountsState = useAccounts();
+    const budget = useMotionBudget();
     return (
         <AppShell>
             <Stack.Navigator
@@ -75,7 +77,8 @@ export function RootNavigator() {
                 }
                 screenOptions={{
                     headerShown: false,
-                    animation: 'slide_from_right',
+                    // Transitions natives de la pile ; coupées si « réduire les animations ».
+                    animation: budget.transitions ? 'slide_from_right' : 'none',
                     // 被压在栈下的页不再响应状态变化重渲（每页都有播放条，进度一拍就是一整栈重渲）；
                     // 转场开始即解冻，回到该页时一次补齐。没有页面依赖失焦期间的渲染
                     // 约束：解冻会重跑 layout effect，其中有副作用的（如复位滚动）须自行判断依赖是否真变；
@@ -86,7 +89,9 @@ export function RootNavigator() {
                 <Stack.Screen
                     name="Welcome"
                     component={WelcomeScreen}
-                    options={{ animation: 'fade' }}
+                    options={{
+                        animation: budget.transitions ? 'fade' : 'none',
+                    }}
                 />
                 <Stack.Screen name="Accounts" component={AccountsScreen} />
                 <Stack.Screen

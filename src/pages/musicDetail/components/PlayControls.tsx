@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
-import { Icon } from '@/components/ui/Icon';
+import { MorphPlayPause } from '@/components/motion/MorphPlayPause';
 import { IconButton } from '@/components/ui/IconButton';
 import { Spinner } from '@/components/ui/Spinner';
 import {
@@ -118,10 +118,10 @@ function PlayButton({
                         color="onCoverAccentStrong"
                     />
                 ) : (
-                    <Icon
-                        name={inPlayback ? 'pause' : 'play'}
+                    <MorphPlayPause
+                        playing={inPlayback}
                         size={PLAY_ICON_SIZE[scale]}
-                        color="onCoverAccentStrong"
+                        color={colors.onCoverAccentStrong}
                     />
                 )}
             </Animated.View>

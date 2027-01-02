@@ -3,7 +3,7 @@
  * accent = 非默认态，图标与标签转 accentColor 强调（缺省跟随封面取色）
  */
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
+import { FavoriteBurst } from '@/components/motion/FavoriteBurst';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { budgetDuration, layout, opacity, pressScale, space } from '@/design';
@@ -40,6 +41,10 @@ interface ToolButtonProps {
     selected?: boolean;
     /** Clé qui change quand l'état bascule (ex. favori) : déclenche un pop */
     pulseKey?: string | number | boolean;
+    /** Petite explosion lumineuse quand pulseKey devient vrai (favori ajouté) */
+    burst?: boolean;
+    /** Couleur de l'explosion (défaut : couleur d'accent du bouton) */
+    burstColor?: string;
     accessibilityLabel: string;
 }
 
@@ -54,6 +59,8 @@ export function ToolButton({
     selected,
     singleLine = false,
     pulseKey,
+    burst = false,
+    burstColor,
     accessibilityLabel,
 }: ToolButtonProps) {
     const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(
@@ -101,13 +108,23 @@ export function ToolButton({
             style={[styles.tool, disabled && styles.toolDisabled]}
         >
             <Animated.View style={[styles.toolInner, animatedStyle]}>
-                <Animated.View style={iconPulseStyle}>
-                    <Icon
-                        name={icon}
-                        size="md"
-                        color={showAccent ? accentColor : 'coverText'}
-                    />
-                </Animated.View>
+                <View style={styles.iconWrap}>
+                    <Animated.View style={iconPulseStyle}>
+                        <Icon
+                            name={icon}
+                            size="md"
+                            color={showAccent ? accentColor : 'coverText'}
+                        />
+                    </Animated.View>
+                    {burst ? (
+                        <FavoriteBurst
+                            trigger={Boolean(pulseKey)}
+                            color={burstColor ?? '#FF4FD8'}
+                            size={32}
+                            radius={20}
+                        />
+                    ) : null}
+                </View>
                 <Text
                     size="xs"
                     color={showAccent ? accentColor : 'coverTextSecondary'}
@@ -138,6 +155,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: space.xs,
         paddingHorizontal: 2,
+    },
+    iconWrap: {
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     label: {
         textAlign: 'center',

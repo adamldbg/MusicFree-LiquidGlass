@@ -17,11 +17,12 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 
+import { FavoriteBurst } from '@/components/motion/FavoriteBurst';
 import { IconButton } from '@/components/ui/IconButton';
 import { config, useConfig } from '@/core/config';
 import { useLyric } from '@/core/lyric';
 import { player } from '@/core/player';
-import { budgetDuration, space } from '@/design';
+import { budgetDuration, space, useColors } from '@/design';
 import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useT } from '@/i18n';
 import { os } from '@/infra/device';
@@ -73,6 +74,7 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
         supportsComment,
     } = useNowPlayingSongTools();
     const { hasTranslation, timed } = useLyric();
+    const colors = useColors();
     const budget = useMotionBudget();
     const heartPulse = useSharedValue(1);
     const firstHeart = useRef(true);
@@ -250,15 +252,23 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
     return (
         <View style={styles.row}>
             {/* checked 才有 toggle 语义：读屏据此报「已选中」，与竖屏工具行口径一致 */}
-            <Animated.View style={heartStyle}>
-                <IconButton
-                    icon={isFavorited ? 'heart-filled' : 'heart'}
-                    tone={isFavorited ? 'coverAccent' : 'coverText'}
-                    checked={isFavorited}
-                    accessibilityLabel={t('musicDetail.tools.favorite')}
-                    onPress={toggleFavorite}
+            <View style={styles.heartWrap}>
+                <Animated.View style={heartStyle}>
+                    <IconButton
+                        icon={isFavorited ? 'heart-filled' : 'heart'}
+                        tone={isFavorited ? 'coverAccent' : 'coverText'}
+                        checked={isFavorited}
+                        accessibilityLabel={t('musicDetail.tools.favorite')}
+                        onPress={toggleFavorite}
+                    />
+                </Animated.View>
+                <FavoriteBurst
+                    trigger={isFavorited}
+                    color={colors.coverAccent}
+                    size={44}
+                    radius={24}
                 />
-            </Animated.View>
+            </View>
             {/* 不加 edgeAlign：顶栏容器已按贴边图标收过内距，两处补偿会叠成 8dp 越界 */}
             <IconButton
                 icon="ellipsis-vertical"
@@ -279,5 +289,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'flex-end',
         gap: space.xs,
+    },
+    heartWrap: {
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 });
