@@ -1,0 +1,30 @@
+name: Upload assets v1.6.1
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build assets and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/apk assets
+          gh run download 53295258522 -R adamldbg/MusicFree-LiquidGlass -n MusicFree-APK -D /tmp/apk
+          cp /tmp/apk/MusicFree-universal-release.apk assets/MusicFree-universal-release-v1.6.1.apk
+          git archive --format=zip --prefix=MusicFree-LiquidGlass-v1.6.1/ f3496256835d56db3fa38d98da21dac24e7de9db -o assets/MusicFree-LiquidGlass-v1.6.1-src.zip
+          ls -la assets
+          gh release upload v1.6.1 assets/MusicFree-universal-release-v1.6.1.apk assets/MusicFree-LiquidGlass-v1.6.1-src.zip --clobber
+      - name: Remove temporary workflow
+        run: |
+          set -e
+          git pull --rebase origin main
+          git rm .github/workflows/upload-v161.yml
+          git commit -m "chore: retirer le workflow temporaire upload v1.6.1"
+          git push origin HEAD:main
