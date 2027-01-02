@@ -2247,7 +2247,7 @@
         "spotify": "使用 Spotify 继续",
         "deezer": "使用 Deezer 继续",
         "continueWithout": "不登录，继续使用",
-        "footer": "在线搜索和播放音乐仍需安装源插件。",
+        "footer": "搜索无需账户即可使用 Deezer 和 Apple Music（30 秒试听）；完整在线播放仍需要源插件。",
         "points": {
             "library": {
                 "title": "所有音乐集中在一处",
@@ -2315,7 +2315,7 @@
     },
     "spotifyImport": {
         "title": "导入 Spotify 歌单",
-        "hint": "选择一个或多个歌单。每首歌曲都会通过已安装的源插件搜索：优先按 ISRC 匹配，其次按歌名和歌手匹配。需要启用源插件。",
+        "hint": "选择一个或多个歌单。每首曲目通过源插件匹配（先 ISRC，再标题与艺人）；没有插件时使用 Deezer 公共目录的真实 30 秒试听。",
         "loading": "正在加载 Spotify 歌单…",
         "retry": "重试",
         "empty": "此 Spotify 账号没有歌单。",

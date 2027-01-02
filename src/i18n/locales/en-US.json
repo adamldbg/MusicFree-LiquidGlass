@@ -2314,7 +2314,7 @@
         "spotify": "Continue with Spotify",
         "deezer": "Continue with Deezer",
         "continueWithout": "Continue without an account",
-        "footer": "A source plugin is still required to search and play music online.",
+        "footer": "Search works without an account on Deezer and Apple Music (30 s previews); a source plugin is still required for full online playback.",
         "points": {
             "library": {
                 "title": "All your music in one place",
@@ -2382,7 +2382,7 @@
     },
     "spotifyImport": {
         "title": "Import Spotify playlists",
-        "hint": "Select one or more playlists. Each track is searched through your source plugins: ISRC match first, then title and artist. An active source plugin is required.",
+        "hint": "Select one or more playlists. Each track is matched through your source plugins (ISRC, then title and artist); without a plugin, real 30 s previews from the public Deezer catalog are used.",
         "loading": "Loading your Spotify playlists…",
         "retry": "Retry",
         "empty": "No playlists found on this Spotify account.",

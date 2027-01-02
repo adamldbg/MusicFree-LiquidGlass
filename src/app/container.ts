@@ -42,6 +42,7 @@ import {
     os,
     osVersion,
 } from '@/infra/device';
+import { xhrFetch } from '@/infra/httpFetch';
 import { getOrCreateMMKV } from '@/infra/storage';
 
 /** 同步装配 core 单例（按拓扑序：被依赖的在前） */
@@ -96,6 +97,7 @@ export function assembleContainer(): void {
             getInitialUrl: getInitialAuthUrl,
             platform: Platform.OS,
             webOrigin: getWebOrigin,
+            fetchImpl: xhrFetch as unknown as typeof fetch,
         }),
     );
 
@@ -103,6 +105,7 @@ export function assembleContainer(): void {
     provideCatalogSearch(
         new CatalogSearchService({
             getSpotifyToken: () => accounts.getSpotifyAccessToken(),
+            fetchImpl: xhrFetch as unknown as typeof fetch,
         }),
     );
 

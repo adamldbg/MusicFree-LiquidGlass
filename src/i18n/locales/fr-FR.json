@@ -2314,7 +2314,7 @@
         "spotify": "Continuer avec Spotify",
         "deezer": "Continuer avec Deezer",
         "continueWithout": "Continuer sans compte",
-        "footer": "Un plugin source reste nécessaire pour rechercher et lire la musique en ligne.",
+        "footer": "La recherche fonctionne sans compte sur Deezer et Apple Music (extraits 30 s) ; un plugin source reste nécessaire pour la lecture complète en ligne.",
         "points": {
             "library": {
                 "title": "Toute votre musique au même endroit",
@@ -2382,7 +2382,7 @@
     },
     "spotifyImport": {
         "title": "Importer des playlists Spotify",
-        "hint": "Sélectionnez une ou plusieurs playlists. Chaque morceau est recherché via vos plugins source : correspondance par ISRC, puis par titre et artiste. Un plugin source actif est nécessaire.",
+        "hint": "Sélectionnez une ou plusieurs playlists. Chaque morceau est recherché via vos plugins source (correspondance ISRC, puis titre et artiste) ; sans plugin, des extraits réels de 30 s du catalogue public Deezer sont utilisés.",
         "loading": "Chargement de vos playlists Spotify…",
         "retry": "Réessayer",
         "empty": "Aucune playlist trouvée sur ce compte Spotify.",
