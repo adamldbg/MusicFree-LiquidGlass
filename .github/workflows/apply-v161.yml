@@ -1,0 +1,29 @@
+name: Apply v1.6.1 patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch, backup branch, push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git branch backup/v1.6.0-base HEAD
+          git push origin backup/v1.6.0-base
+          curl -fsSL https://paste.rs/jldGe -o /tmp/patch.b64
+          base64 -d /tmp/patch.b64 > /tmp/v161.patch
+          git apply --binary /tmp/v161.patch
+          git add -A
+          git commit -m "feat(v1.6.1): playlists plus accessibles (accueil, album, lecture, bibliothèque)"
+          git rm .github/workflows/apply-v161.yml
+          git commit -m "chore: retirer le workflow temporaire v1.6.1"
+          git push
