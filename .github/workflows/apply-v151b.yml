@@ -1,0 +1,29 @@
+name: apply-v151b
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Apply verified patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://paste.rs/KWiBU -o /tmp/v151b.patch
+          echo "860d0996229aaf5ac81b716ec64e68c4c049c976e4991be2a0edd818a2aab7b0  /tmp/v151b.patch" | sha256sum -c -
+          git apply --index /tmp/v151b.patch
+          git rm -q .github/workflows/apply-v151b.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix(v1.5.1): transport XHR natif (fetch Expo ReadableStream) et textes accueil/import exacts"
+          git push origin HEAD:main
