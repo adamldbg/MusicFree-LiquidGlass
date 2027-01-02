@@ -1,0 +1,22 @@
+name: Diag v1.7.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch failed log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run view 53330304246 -R adamldbg/MusicFree-LiquidGlass --log-failed > /tmp/log.txt 2>&1 || true
+          wc -c /tmp/log.txt
+          tail -c 50000 /tmp/log.txt > /tmp/tail.txt
+          gh release create diag-v170 --title diag --notes-file /tmp/tail.txt --prerelease --target main
