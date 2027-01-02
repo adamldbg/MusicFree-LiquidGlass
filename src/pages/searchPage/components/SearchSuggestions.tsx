@@ -10,6 +10,7 @@ import {
 
 import { showToast } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
+import { IconButton } from '@/components/ui/IconButton';
 import { ListItem } from '@/components/ui/ListItem';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
@@ -22,6 +23,7 @@ import { radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { firstNonBlank } from '@/utils/text';
 import { useLocalMusicCover } from '@/widgets/hooks/useLocalMusicCover';
+import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
 import { SearchSourcesStatus } from '@/widgets/SearchSourcesStatus';
 
 import { useSearchHistory } from '../lib/history';
@@ -96,6 +98,21 @@ function LocalTrackSuggestion({
                 <Text size="sm" color="textSecondary" numberOfLines={1}>
                     {artist}
                 </Text>
+            }
+            trailing={
+                <IconButton
+                    icon="ellipsis-vertical"
+                    edgeAlign="end"
+                    accessibilityLabel={t('musicRow.a11y.more', {
+                        title,
+                    })}
+                    onPress={() =>
+                        showMusicItemOptionsPanel({
+                            item,
+                            source: { kind: 'generic' },
+                        })
+                    }
+                />
             }
         />
     );
@@ -586,6 +603,24 @@ export function SearchSuggestions({
                                 >
                                     {subtitle}
                                 </Text>
+                            }
+                            trailing={
+                                group.type === 'music' ? (
+                                    <IconButton
+                                        icon="ellipsis-vertical"
+                                        edgeAlign="end"
+                                        accessibilityLabel={t(
+                                            'musicRow.a11y.more',
+                                            { title },
+                                        )}
+                                        onPress={() =>
+                                            showMusicItemOptionsPanel({
+                                                item: music,
+                                                source: { kind: 'generic' },
+                                            })
+                                        }
+                                    />
+                                ) : undefined
                             }
                         />
                     );
