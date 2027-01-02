@@ -1,0 +1,104 @@
+name: release-v151
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download final APK artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh run download 53227066558 -n MusicFree-APK -D dist
+          ls -lh dist
+          mv dist/MusicFree-universal-release.apk MusicFree-universal-release-v1.5.1.apk
+          sha256sum MusicFree-universal-release-v1.5.1.apk
+
+      - name: Build sources archive
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix=MusicFree-v1.5.1/ HEAD -o MusicFree-LiquidGlass-v1.5.1-src.zip
+          zip -q -d MusicFree-LiquidGlass-v1.5.1-src.zip '.github/workflows/release-v151.yml' || true
+          ls -lh MusicFree-LiquidGlass-v1.5.1-src.zip
+          sha256sum MusicFree-LiquidGlass-v1.5.1-src.zip
+
+      - name: Write release notes
+        run: |
+          set -euo pipefail
+          cat > NOTES.md <<'EOF'
+          # Adtify v1.5.1 — Correctif recherche musicale et import des playlists
+
+          Release corrective prioritaire (versionName 1.5.1, versionCode 520300), sans backend, sans compte simulé, sans résultat fictif.
+
+          ## Diagnostic
+          - La barre de recherche n'était pas accessible depuis l'accueil et ne reposait que sur les plugins source installés ; aucun catalogue n'était intégré.
+          - Le `fetch` global d'Expo plantait sur Hermes Android (`Property 'ReadableStream' doesn't exist`), ce qui cassait la recherche et l'OAuth Spotify. Remplacé par un adaptateur XHR natif.
+          - L'import Spotify ne récupérait pas le profil ni les playlists réelles, et les morceaux sans pochette n'étaient pas enrichis.
+          - Deezer n'a plus d'inscriptions API : l'état est désormais affiché clairement, sans simulation.
+
+          ## Corrigé
+          - **Recherche multi-catalogues réelle** : Deezer (API publique), Apple Music (iTunes Search API), Spotify (compte connecté via OAuth) et plugins locaux séparés. Morceaux, albums, artistes, playlists ; recherche automatique pendant la saisie, suggestions en direct, historique, pochettes, titres, artistes, albums, plateforme d'origine, détail réel et lecture des extraits disponibles (30 s).
+          - **États honnêtes** : YouTube Music, TIDAL et SoundCloud affichent « clé API requise » ; Spotify sans compte affiche « compte requis » ; Deezer public fonctionne sans compte.
+          - **Import Spotify** : OAuth 2.0 Authorization Code + PKCE sans secret client ; identifiant client saisissable dans Paramètres → Comptes ; profil (photo, nom), playlists réelles avec pochettes, noms et compteurs, sélection, progression, import dans la bibliothèque en conservant l'ordre ; enrichissement des pochettes et identifiants Spotify/ISRC ; si aucun plugin source n'est installé, repli annoncé sur des extraits réels de 30 s du catalogue public Deezer ; aucune playlist créée si aucun morceau n'est trouvé.
+          - **Page Importer mes playlists** : états clairs pour Spotify, Deezer (inscriptions API suspendues) et les autres plateformes, jamais de fausse importation.
+          - **Accueil** : entrée de recherche visible, textes corrigés.
+          - Aucune fonctionnalité existante supprimée ; thème Liquid Glass inchangé.
+
+          ## Vérifications
+          - `npx tsc --noEmit` : OK.
+          - `npx jest --ci` : 128 suites, 2493 tests passés.
+          - ESLint, Prettier, dependency-cruiser : OK.
+          - Émulateur Android 15 (API 35) : tests 3, 4, 5 et 6 validés avec captures (recherche réelle Deezer/Apple, pochettes, détail artiste/album/playlist, lecture réelle d'un extrait 30 s, erreur réseau en mode avion, états des sources, écrans Comptes et import non connecté).
+          - **Non testé en réel** : tests 1 et 2 (connexion Spotify et import d'une playlist Spotify réelle) faute d'identifiant client Spotify et de compte Spotify de test. Ils sont couverts par les tests unitaires (PKCE, API, moteur d'import) et les états UI vérifiés à l'émulateur.
+
+          ## Configuration Spotify demandée
+          1. Créer une application sur https://developer.spotify.com/dashboard (type Web API).
+          2. Dans Redirect URIs, ajouter exactement `musicfree://auth/spotify`.
+          3. Copier le **Client ID** (aucun secret client n'est utilisé dans l'application).
+          4. Dans Adtify : Paramètres → Comptes → Configuration développeur Spotify, saisir le Client ID, enregistrer, puis « Se connecter avec Spotify ».
+          5. Scopes demandés : `playlist-read-private`, `playlist-read-collaborative`, `user-read-private`. En mode développement, ajouter le compte Spotify utilisé dans User Management.
+
+          ## Limites et reste
+          - Deezer : nouvelles inscriptions API fermées depuis fin novembre 2026 ; seul le catalogue public est utilisé.
+          - YouTube Music, TIDAL, SoundCloud : nécessitent une clé API non fournie ; état affiché, aucun faux résultat.
+          - La lecture complète des morceaux dépend d'un plugin source installé ; sans plugin, seuls les extraits réels de 30 s sont lus (annoncé dans l'interface).
+          - Le web n'a pas été testé (pas d'environnement web ici).
+
+          ## Fichiers
+          - `MusicFree-universal-release-v1.5.1.apk` — APK universel 4 ABI (arm64-v8a, armeabi-v7a, x86, x86_64), versionName 1.5.1, versionCode 520300, signature APK v2.
+          - `MusicFree-LiquidGlass-v1.5.1-src.zip` — sources complètes.
+          EOF
+
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.5.1 >/dev/null 2>&1; then
+            echo "Release v1.5.1 exists already" >&2
+            exit 1
+          fi
+          gh release create v1.5.1 \
+            --target main \
+            --title "Adtify v1.5.1 — Correctif recherche musicale et import des playlists" \
+            --notes-file NOTES.md \
+            MusicFree-universal-release-v1.5.1.apk \
+            MusicFree-LiquidGlass-v1.5.1-src.zip
+          git rm -q .github/workflows/release-v151.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(release): retirer le workflow temporaire v1.5.1"
+          git push origin HEAD:main
