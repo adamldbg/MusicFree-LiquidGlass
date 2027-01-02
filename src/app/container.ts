@@ -15,6 +15,7 @@ import { Download, provideDownload } from '@/core/download';
 import { ErrorLog, provideErrorLog } from '@/core/errorLog';
 import { FloatingLyric, provideFloatingLyric } from '@/core/floatingLyric';
 import { History, provideHistory } from '@/core/history';
+import { HomeFeedService, provideHomeFeed } from '@/core/homeFeed';
 import { LiquidGlass, provideLiquidGlass } from '@/core/liquidGlass';
 import { LocalMusic, provideLocalMusic } from '@/core/localMusic';
 import { Lyric, provideLyric } from '@/core/lyric';
@@ -109,6 +110,13 @@ export function assembleContainer(): void {
     provideCatalogSearch(
         new CatalogSearchService({
             getSpotifyToken: () => accounts.getSpotifyAccessToken(),
+            fetchImpl: xhrFetch as unknown as typeof fetch,
+        }),
+    );
+
+    // —— flux réel de l’accueil : classements Apple Music + Deezer public ——
+    provideHomeFeed(
+        new HomeFeedService({
             fetchImpl: xhrFetch as unknown as typeof fetch,
         }),
     );

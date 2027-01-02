@@ -710,6 +710,23 @@
             "mix": "為你推薦",
             "playlists": "你的歌單"
         },
+        "feed": {
+            "trending": "熱門趨勢",
+            "weekly": "本週精選",
+            "discover": "發現新音樂",
+            "pop": "流行",
+            "rap": "饒舌 / Hip-Hop",
+            "electro": "電子 / Dance",
+            "recommended": "為你推薦",
+            "recommendedPersonalized": "根據你的歷史紀錄和收藏",
+            "recommendedGeneral": "綜合精選 · 尚未個人化",
+            "unavailable": "內容暫不可用，請重試。",
+            "unavailableHint": "暫時無法載入此欄目。",
+            "retry": "重試",
+            "loadingA11y": "正在載入 {title}",
+            "a11yPlay": "播放 {title}，{artist}",
+            "a11yOpenAlbum": "開啟專輯 {title}，{artist}"
+        },
         "recentEmptyHint": "聽過的歌曲會顯示在這裡",
         "mix": {
             "local": "本機 Mix",

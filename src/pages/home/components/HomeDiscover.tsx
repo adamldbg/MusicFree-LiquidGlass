@@ -34,6 +34,7 @@ import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
 import { promptImportMediaFromPlugins } from '@/widgets/overlays/importMedia';
 import { showProfilePanel } from '@/widgets/overlays/ProfilePanel';
 
+import { HomeFeed } from './HomeFeed';
 import { SearchEntry } from './SearchEntry';
 
 import type { IconName } from '@/components/ui/icons.generated';
@@ -490,6 +491,9 @@ export function HomeDiscover() {
                     />
                 </Pressable>
             </View>
+
+            {/* Sections musicales réelles (Tendances, sélection, genres, recommandations) */}
+            <HomeFeed />
 
             {/* Raccourcis circulaires */}
             <View style={styles.section}>

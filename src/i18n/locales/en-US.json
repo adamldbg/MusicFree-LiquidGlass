@@ -735,6 +735,23 @@
             "mix": "Made for you",
             "playlists": "Your playlists"
         },
+        "feed": {
+            "trending": "Trending",
+            "weekly": "Weekly picks",
+            "discover": "Discover",
+            "pop": "Pop",
+            "rap": "Rap & Hip-Hop",
+            "electro": "Electronic & Dance",
+            "recommended": "Recommended for you",
+            "recommendedPersonalized": "Based on your history and favorites",
+            "recommendedGeneral": "General selection · not personalized yet",
+            "unavailable": "Content unavailable, try again.",
+            "unavailableHint": "This section could not be loaded right now.",
+            "retry": "Retry",
+            "loadingA11y": "Loading {title}",
+            "a11yPlay": "Play {title} by {artist}",
+            "a11yOpenAlbum": "Open album {title} by {artist}"
+        },
         "recentEmptyHint": "Tracks you play will appear here",
         "mix": {
             "local": "Local Mix",

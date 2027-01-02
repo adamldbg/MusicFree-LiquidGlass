@@ -710,6 +710,23 @@
             "mix": "为你推荐",
             "playlists": "你的歌单"
         },
+        "feed": {
+            "trending": "热门趋势",
+            "weekly": "本周精选",
+            "discover": "发现新音乐",
+            "pop": "流行",
+            "rap": "说唱 / Hip-Hop",
+            "electro": "电子 / Dance",
+            "recommended": "为你推荐",
+            "recommendedPersonalized": "根据你的历史记录和收藏",
+            "recommendedGeneral": "综合精选 · 尚未个性化",
+            "unavailable": "内容暂不可用，请重试。",
+            "unavailableHint": "暂时无法加载此栏目。",
+            "retry": "重试",
+            "loadingA11y": "正在加载 {title}",
+            "a11yPlay": "播放 {title}，{artist}",
+            "a11yOpenAlbum": "打开专辑 {title}，{artist}"
+        },
         "recentEmptyHint": "听过的歌曲会显示在这里",
         "mix": {
             "local": "本地 Mix",

@@ -735,6 +735,23 @@
             "mix": "Mix pour vous",
             "playlists": "Vos playlists"
         },
+        "feed": {
+            "trending": "Tendances",
+            "weekly": "Sélection de la semaine",
+            "discover": "Pour découvrir",
+            "pop": "Pop",
+            "rap": "Rap & Hip-Hop",
+            "electro": "Électro & Dance",
+            "recommended": "Recommandé pour toi",
+            "recommendedPersonalized": "D’après ton historique et tes favoris",
+            "recommendedGeneral": "Sélection générale · pas encore personnalisée",
+            "unavailable": "Contenu indisponible, réessaie.",
+            "unavailableHint": "Cette section n’a pas pu être chargée pour le moment.",
+            "retry": "Réessayer",
+            "loadingA11y": "Chargement de {title}",
+            "a11yPlay": "Lire {title} de {artist}",
+            "a11yOpenAlbum": "Ouvrir l’album {title} de {artist}"
+        },
         "recentEmptyHint": "Les morceaux écoutés apparaîtront ici",
         "mix": {
             "local": "Mix local",
