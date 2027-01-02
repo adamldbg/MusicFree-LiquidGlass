@@ -18,4 +18,4 @@ jobs:
           mkdir -p /tmp/apk
           gh run download 53307133114 -R adamldbg/MusicFree-LiquidGlass -n MusicFree-APK -D /tmp/apk
           cp /tmp/apk/MusicFree-universal-release.apk /tmp/apk/MusicFree-universal-release-v1.6.2.apk
-          gh release upload v1.6.2-rc /tmp/apk/MusicFree-universal-release-v1.6.2.apk --clobber
+          gh release upload v1.6.2-rc /tmp/apk/MusicFree-universal-release-v1.6.2.apk --clobber -R adamldbg/MusicFree-LiquidGlass
