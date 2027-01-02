@@ -11,6 +11,7 @@ import { PressableScale } from '@/components/motion/PressableScale';
 import { Reveal } from '@/components/motion/Reveal';
 import { Shimmer } from '@/components/motion/Shimmer';
 import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
+import { IconButton } from '@/components/ui/IconButton';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
 import { useHistory } from '@/core/history';
@@ -19,6 +20,7 @@ import { player } from '@/core/player';
 import { useFavoriteMusic } from '@/core/playlist';
 import { layout, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
+import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
 
 import type {
     HomeFeedEntry,
@@ -150,6 +152,12 @@ export function HomeFeed() {
         lastSignature.current = profileSignature;
         loadSection('recommended');
     }, [loadSection, profileSignature]);
+
+    // Menu d'un morceau de l'accueil : même panneau que les autres listes
+    // (favori, « Ajouter à une playlist », suite, partage…).
+    const openEntryMenu = useCallback((item: MusicItem) => {
+        showMusicItemOptionsPanel({ item, source: { kind: 'generic' } });
+    }, []);
 
     const openEntry = useCallback(
         (entry: HomeFeedEntry, queue: MusicItem[]) => {
@@ -319,6 +327,14 @@ export function HomeFeed() {
                                         onPress={() =>
                                             openEntry(entry, musicQueue)
                                         }
+                                        onLongPress={
+                                            entry.mediaType === 'music'
+                                                ? () =>
+                                                      openEntryMenu(
+                                                          entry.item as MusicItem,
+                                                      )
+                                                : undefined
+                                        }
                                         pressedScale={0.95}
                                         accessibilityLabel={
                                             entry.mediaType === 'album'
@@ -336,12 +352,53 @@ export function HomeFeed() {
                                             { width: cardWidth },
                                         ]}
                                     >
-                                        <MediaCover
-                                            source={entry.artwork}
-                                            fallbackIcon="disc-3"
-                                            size={cardWidth}
-                                            radius={radius.lg}
-                                        />
+                                        <View
+                                            style={[
+                                                styles.coverWrap,
+                                                {
+                                                    width: cardWidth,
+                                                    height: cardWidth,
+                                                },
+                                            ]}
+                                        >
+                                            <MediaCover
+                                                source={entry.artwork}
+                                                fallbackIcon="disc-3"
+                                                size={cardWidth}
+                                                radius={radius.lg}
+                                            />
+                                            {entry.mediaType === 'music' ? (
+                                                <View
+                                                    style={[
+                                                        styles.cardMenu,
+                                                        {
+                                                            backgroundColor:
+                                                                colors.card,
+                                                            borderColor:
+                                                                colors.border,
+                                                        },
+                                                    ]}
+                                                >
+                                                    <IconButton
+                                                        icon="ellipsis-vertical"
+                                                        size="sm"
+                                                        compact
+                                                        tone="text"
+                                                        accessibilityLabel={t(
+                                                            'musicRow.a11y.more',
+                                                            {
+                                                                title: entry.title,
+                                                            },
+                                                        )}
+                                                        onPress={() =>
+                                                            openEntryMenu(
+                                                                entry.item as MusicItem,
+                                                            )
+                                                        }
+                                                    />
+                                                </View>
+                                            ) : null}
+                                        </View>
                                         <Text
                                             size="md"
                                             weight="bold"
@@ -395,6 +452,17 @@ const styles = StyleSheet.create({
     },
     cardTitle: {
         marginTop: space.xs,
+    },
+    coverWrap: {
+        position: 'relative',
+    },
+    cardMenu: {
+        position: 'absolute',
+        top: space.xs,
+        right: space.xs,
+        borderRadius: radius.full,
+        borderWidth: StyleSheet.hairlineWidth,
+        overflow: 'hidden',
     },
     skeletonCover: {
         borderRadius: radius.lg,

@@ -374,6 +374,10 @@
         "addedPartial": {
             "other": "已加入 {count} 首，已跳过信息不完整的歌曲"
         },
+        "addedWithDuplicates": {
+            "one": "已添加 {count} 首歌曲；{duplicates} 首已存在于歌单中",
+            "other": "已添加 {count} 首歌曲；{duplicates} 首已存在于歌单中"
+        },
         "allExist": "所选歌曲已全部在歌单中",
         "createdAddFailed": "歌单已创建，但歌曲加入失败"
     },
@@ -1874,7 +1878,8 @@
         },
         "empty": {
             "playlistsTitle": "还没有歌单",
-            "playlistsDescription": "在首页新建歌单后会显示在这里。",
+            "playlistsDescription": "新建歌单来整理你的音乐。",
+            "createPlaylist": "新建歌单",
             "albumsTitle": "还没有专辑",
             "albumsDescription": "扫描本地音乐后即可查看专辑。",
             "artistsTitle": "还没有艺术家",

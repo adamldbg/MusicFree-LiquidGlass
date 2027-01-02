@@ -26,6 +26,8 @@ import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { MusicRow } from '@/widgets/MusicRow';
+import { showAddToPlaylistPanel } from '@/widgets/overlays/AddToPlaylistPanel';
+import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
 
 import type { CatalogCollection } from '@/core/search';
 import type { MusicItem } from '@/types';
@@ -96,11 +98,27 @@ export default function CatalogDetailPage() {
         },
         [t, tracks],
     );
+    const openItemMenu = useCallback((item: MusicItem) => {
+        showMusicItemOptionsPanel({ item, source: { kind: 'generic' } });
+    }, []);
+    const addAllToPlaylist = useCallback(() => {
+        if (tracks.length > 0) {
+            showAddToPlaylistPanel({
+                items: tracks,
+                suggestedPlaylistName: collection?.title || title,
+            });
+        }
+    }, [tracks, collection?.title, title]);
     const renderItem = useCallback(
         ({ item }: { item: MusicItem }) => (
-            <MusicRow item={item} onPress={handlePlay} showCover />
+            <MusicRow
+                item={item}
+                onPress={handlePlay}
+                onMore={openItemMenu}
+                showCover
+            />
         ),
-        [handlePlay],
+        [handlePlay, openItemMenu],
     );
 
     const header = (
@@ -139,6 +157,19 @@ export default function CatalogDetailPage() {
                     <Text size="lg" weight="bold" numberOfLines={1}>
                         {title}
                     </Text>
+                }
+                actions={
+                    tracks.length > 0
+                        ? [
+                              {
+                                  icon: 'folder-plus',
+                                  label: t(
+                                      'musicCollectionDetail.addToPlaylist',
+                                  ),
+                                  onPress: addAllToPlaylist,
+                              },
+                          ]
+                        : undefined
                 }
             />
             {loading ? (

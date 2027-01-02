@@ -44,6 +44,7 @@ import { stash } from '@/infra/stash';
 import { localizedPlatform, mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 import { CollectionCover } from '@/widgets/CollectionCover';
+import { usePlaylistActions } from '@/widgets/hooks/usePlaylistActions';
 import { MusicRow } from '@/widgets/MusicRow';
 import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
 
@@ -400,6 +401,7 @@ export default function LibraryScreen() {
     const colors = useColors();
     const navigation = useNavigation();
     const back = useBackAction();
+    const { createPlaylist } = usePlaylistActions();
     const route = useRoute<RouteProp<{ Library: LibraryParams }, 'Library'>>();
     const fromTab = route.params?.fromTab === true;
     const column = useContentColumn('list');
@@ -647,7 +649,14 @@ export default function LibraryScreen() {
                 icon: 'disc-3' as IconName,
                 title: t('library.empty.albumsTitle'),
                 description: t('library.empty.albumsDescription'),
-                action: Platform.OS === 'android' ? openLocalMusic : undefined,
+                action:
+                    Platform.OS === 'android'
+                        ? {
+                              label: t('library.openLocalMusic'),
+                              icon: 'folder-open' as IconName,
+                              onPress: openLocalMusic,
+                          }
+                        : undefined,
             };
         }
         if (filter === 'artists') {
@@ -655,7 +664,14 @@ export default function LibraryScreen() {
                 icon: 'user-round' as IconName,
                 title: t('library.empty.artistsTitle'),
                 description: t('library.empty.artistsDescription'),
-                action: Platform.OS === 'android' ? openLocalMusic : undefined,
+                action:
+                    Platform.OS === 'android'
+                        ? {
+                              label: t('library.openLocalMusic'),
+                              icon: 'folder-open' as IconName,
+                              onPress: openLocalMusic,
+                          }
+                        : undefined,
             };
         }
         if (filter === 'liked') {
@@ -670,7 +686,11 @@ export default function LibraryScreen() {
             icon: 'list-music' as IconName,
             title: t('library.empty.playlistsTitle'),
             description: t('library.empty.playlistsDescription'),
-            action: undefined,
+            action: {
+                label: t('library.empty.createPlaylist'),
+                icon: 'plus' as IconName,
+                onPress: createPlaylist,
+            },
         };
     })();
 
@@ -680,6 +700,15 @@ export default function LibraryScreen() {
                 title={t('library.title')}
                 leading={fromTab ? undefined : back}
                 actions={[
+                    ...(filter === 'playlists'
+                        ? [
+                              {
+                                  icon: 'plus' as const,
+                                  label: t('library.empty.createPlaylist'),
+                                  onPress: createPlaylist,
+                              },
+                          ]
+                        : []),
                     {
                         icon: 'folder-open',
                         label: t('library.openLocalMusic'),
@@ -764,9 +793,9 @@ export default function LibraryScreen() {
                         action={
                             emptyCopy.action
                                 ? {
-                                      label: t('library.openLocalMusic'),
-                                      icon: 'folder-open',
-                                      onPress: emptyCopy.action,
+                                      label: emptyCopy.action.label,
+                                      icon: emptyCopy.action.icon,
+                                      onPress: emptyCopy.action.onPress,
                                   }
                                 : undefined
                         }

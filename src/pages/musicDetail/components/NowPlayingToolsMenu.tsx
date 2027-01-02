@@ -28,6 +28,7 @@ import { useT } from '@/i18n';
 import { os } from '@/infra/device';
 import { stash } from '@/infra/stash';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
+import { showAddToPlaylistPanel } from '@/widgets/overlays/AddToPlaylistPanel';
 import { showEqualizerPanel } from '@/widgets/overlays/EqualizerPanel';
 import { showLyricFontSizePanel } from '@/widgets/overlays/LyricFontSizePanel';
 import { showLyricOffsetPanel } from '@/widgets/overlays/LyricOffsetPanel';
@@ -106,6 +107,18 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
      */
     const openMenu = useCallback(() => {
         const items: ActionSheetItem[] = [
+            // 直接打开「Ajouter à une playlist »（liste des playlists + Nouvelle playlist）
+            {
+                icon: 'folder-plus',
+                label: t('musicItemOptionsPanel.actions.addToPlaylist'),
+                disabled: currentMusic == null,
+                onPress: () => {
+                    const live = player.getCurrentMusic();
+                    if (live) {
+                        showAddToPlaylistPanel({ items: [live] });
+                    }
+                },
+            },
             // 当前值走 value 而非并进标签：竖屏工具行是「用值当标签」，那里只有一格宽；
             // 这里是「标签 + 行尾值」，读屏也经 accessibilityValue 报出来，不必点进 picker 才知道
             {

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { Reveal } from '@/components/motion/Reveal';
 import { definePanel, showToast } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
 import { ListItem } from '@/components/ui/ListItem';
@@ -45,11 +46,17 @@ function AddToPlaylistPanelView({
             const { added, duplicates, invalid } =
                 await playlist.addMusicToLocalPlaylist(id, items);
             if (added > 0) {
-                // 有新增即成功；同时有无效项则 warning 提示部分未加入
+                // 有新增即成功；同时有无效项 / 已有重复项时给出明确回执
                 const partial = invalid > 0;
+                const hasDuplicates = duplicates > 0;
                 showToast(
                     partial
                         ? t('addToPlaylistPanel.addedPartial', { count: added })
+                        : hasDuplicates
+                        ? t('addToPlaylistPanel.addedWithDuplicates', {
+                              count: added,
+                              duplicates,
+                          })
                         : t('addToPlaylistPanel.added', { count: added }),
                     { type: partial ? 'warning' : 'success' },
                 );
@@ -140,32 +147,41 @@ function AddToPlaylistPanelView({
                 {t('addToPlaylistPanel.title')}
             </Text>
             <ScrollView style={styles.body}>
-                <ListItem
-                    leading={
-                        <View
-                            style={[
-                                styles.thumb,
-                                styles.thumbFallback,
-                                { backgroundColor: colors.surfaceVariant },
-                            ]}
-                        >
-                            <Icon name="plus" size="md" color="text" />
-                        </View>
-                    }
-                    title={
-                        <Text size="md">
-                            {t('addToPlaylistPanel.createNew')}
-                        </Text>
-                    }
-                    onPress={createAndAdd}
-                    accessibilityLabel={t('addToPlaylistPanel.createNew')}
-                />
-                {playlists.map(p => (
-                    <LocalPlaylistRow
-                        key={p.id}
-                        item={p}
-                        onPress={() => addTo(p.id)}
+                <Reveal delay={0} distance={8}>
+                    <ListItem
+                        leading={
+                            <View
+                                style={[
+                                    styles.thumb,
+                                    styles.thumbFallback,
+                                    {
+                                        backgroundColor: colors.surfaceVariant,
+                                    },
+                                ]}
+                            >
+                                <Icon name="plus" size="md" color="text" />
+                            </View>
+                        }
+                        title={
+                            <Text size="md">
+                                {t('addToPlaylistPanel.createNew')}
+                            </Text>
+                        }
+                        onPress={createAndAdd}
+                        accessibilityLabel={t('addToPlaylistPanel.createNew')}
                     />
+                </Reveal>
+                {playlists.map((p, index) => (
+                    <Reveal
+                        key={p.id}
+                        delay={Math.min(40 + index * 28, 320)}
+                        distance={8}
+                    >
+                        <LocalPlaylistRow
+                            item={p}
+                            onPress={() => addTo(p.id)}
+                        />
+                    </Reveal>
                 ))}
             </ScrollView>
         </View>

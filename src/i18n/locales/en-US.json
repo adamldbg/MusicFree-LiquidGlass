@@ -385,6 +385,10 @@
             "one": "Added {count} song; songs with incomplete information were skipped",
             "other": "Added {count} songs; songs with incomplete information were skipped"
         },
+        "addedWithDuplicates": {
+            "one": "{count} song added; {duplicates} already in the playlist",
+            "other": "{count} songs added; {duplicates} already in the playlist"
+        },
         "allExist": "All selected songs are already in the playlist",
         "createdAddFailed": "Playlist created, but adding songs failed"
     },
@@ -1941,7 +1945,8 @@
         },
         "empty": {
             "playlistsTitle": "No playlists yet",
-            "playlistsDescription": "Create a playlist from Home to find it here.",
+            "playlistsDescription": "Create a playlist to organize your music.",
+            "createPlaylist": "Create a playlist",
             "albumsTitle": "No albums yet",
             "albumsDescription": "Scan your local music to show your albums.",
             "artistsTitle": "No artists yet",

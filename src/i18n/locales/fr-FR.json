@@ -385,6 +385,10 @@
             "one": "{count} morceau ajouté ; les morceaux aux informations incomplètes ont été ignorés",
             "other": "{count} morceaux ajoutés ; les morceaux aux informations incomplètes ont été ignorés"
         },
+        "addedWithDuplicates": {
+            "one": "{count} morceau ajouté ; {duplicates} déjà présent dans la playlist",
+            "other": "{count} morceaux ajoutés ; {duplicates} déjà présents dans la playlist"
+        },
         "allExist": "Tous les morceaux sélectionnés sont déjà dans la playlist",
         "createdAddFailed": "Playlist créée, mais l’ajout des morceaux a échoué"
     },
@@ -1941,7 +1945,8 @@
         },
         "empty": {
             "playlistsTitle": "Aucune playlist",
-            "playlistsDescription": "Créez une playlist depuis l’accueil pour la retrouver ici.",
+            "playlistsDescription": "Créez une playlist pour ranger votre musique.",
+            "createPlaylist": "Créer une playlist",
             "albumsTitle": "Aucun album",
             "albumsDescription": "Analysez votre musique locale pour afficher vos albums.",
             "artistsTitle": "Aucun artiste",
