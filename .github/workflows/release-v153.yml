@@ -1,0 +1,60 @@
+name: release-v153
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/adamldbg/MusicFree-LiquidGlass/actions/artifacts/18445563743/zip" -o /tmp/apk.zip
+          unzip -q -o /tmp/apk.zip -d /tmp/apk
+          ls -la /tmp/apk
+          cp /tmp/apk/MusicFree-universal-release.apk MusicFree-universal-release-v1.5.3.apk
+          echo "e34b6c24bc544bba67933a159a7ab92ec56fd89c3ab13d44dc9340fa9fe90e5e  MusicFree-universal-release-v1.5.3.apk" | sha256sum -c -
+          git archive --format=zip --prefix=MusicFree-LiquidGlass-v1.5.3/ ff62eaa9dc9c69f5170f9a24bd6517d785a22888 -o MusicFree-LiquidGlass-v1.5.3-src.zip
+          sha256sum MusicFree-universal-release-v1.5.3.apk MusicFree-LiquidGlass-v1.5.3-src.zip
+          stat -c '%n %s' MusicFree-universal-release-v1.5.3.apk MusicFree-LiquidGlass-v1.5.3-src.zip
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/notes.md <<'EOF'
+          ## Adtify v1.5.3 — Accueil musical réel
+
+          ### Ajouté
+          - Nouvelles sections musicales réelles sur l'accueil : Tendances, Sélection de la semaine, Pour découvrir, Pop, Rap & Hip-Hop, Électro & Dance, Recommandé pour toi.
+          - Pochettes, titres, artistes et extraits 30 s issus des catalogues publics Apple Music/iTunes et Deezer ; squelettes de cartes pendant le chargement.
+          - Tap sur un morceau : lecture de l'extrait réel 30 s (ou via le plugin source s'il est installé) ; tap sur un album : page de détail catalogue.
+          - État vide honnête par section (« Contenu indisponible, réessaie. ») avec bouton Réessayer, sans bloquer le reste de l'accueil.
+          - « Recommandé pour toi » : recherche réelle à partir de l'historique et des favoris locaux s'ils existent, sinon sélection générale explicitement marquée « pas encore personnalisée ».
+          - Résilience Deezer : si Deezer disparaît, les sections basculent sur Apple Music ou affichent un état vide honnête.
+
+          ### Vérifications
+          - npx tsc --noEmit, ESLint, dependency-cruiser : OK
+          - npx jest --ci : 130 suites / 2513 tests OK
+          - Émulateur Android 15 : accueil rempli, extrait 30 s joué, détail album, panne réseau simulée + réessai par section, recherche et sections existantes conservées.
+
+          ### Assets
+          - MusicFree-universal-release-v1.5.3.apk — 4 ABI (arm64-v8a, armeabi-v7a, x86, x86_64), versionName 1.5.3, versionCode 520500
+          - MusicFree-LiquidGlass-v1.5.3-src.zip — sources (commit ff62eaa)
+          EOF
+          gh release create v1.5.3 --title "Adtify v1.5.3 — Accueil musical réel" --notes-file /tmp/notes.md MusicFree-universal-release-v1.5.3.apk MusicFree-LiquidGlass-v1.5.3-src.zip
+      - name: Remove temp workflow
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/release-v153.yml
+          git commit -m "chore(release): publier v1.5.3 (APK 4 ABI + sources)"
+          git push origin HEAD:main
