@@ -2339,6 +2339,18 @@
         "platformTitle": "Spotify",
         "connectedAs": "已登入為 {name}",
         "previewFallbackNote": "未啟用來源外掛：符合的曲目將以 Deezer 公共目錄的真實 30 秒試聽匯入（保留原平台）。安裝來源外掛以完整播放。",
-        "notCreated": "未找到曲目——未建立歌單。"
+        "notCreated": "未找到曲目——未建立歌單。",
+        "publicTitle": "無需 Spotify 帳號匯入",
+        "publicBody": "貼上 Spotify 公開的播放清單、專輯或單曲連結。曲目從 Spotify 公開網頁讀取，無需帳號、用戶端 ID 或 API 金鑰，不繞過 DRM。",
+        "publicPlaceholder": "https://open.spotify.com/playlist/…",
+        "publicButton": "匯入此連結",
+        "publicFound": "{name}：已從 Spotify 讀取 {count} 首曲目。",
+        "previewLine": "找到 {found} 首曲目 · {withPreview} 首有 30 秒試聽",
+        "publicNotePlugins": "每首曲目透過已安裝的音源外掛配對（先 ISRC，再標題與藝人），無外掛時回退到 Deezer 和 Apple Music 公開目錄。",
+        "errorInvalidLink": "Spotify 連結無效。請貼上 open.spotify.com 的播放清單、專輯或單曲連結。",
+        "errorNotFound": "Spotify 上找不到該播放清單、專輯或單曲（連結已刪除或不正確）。",
+        "errorPrivate": "該播放清單為私密：未登入 Spotify 無法讀取。",
+        "errorNetwork": "無法連線 Spotify：請檢查網路連線。",
+        "errorUnavailable": "Spotify 未正確回應，或公開頁面格式已更改。"
     }
 }

@@ -26,6 +26,10 @@ import { PluginManager, providePluginManager } from '@/core/plugin';
 import { CatalogSearchService, provideCatalogSearch } from '@/core/search';
 import { provideSessionLyric, SessionLyric } from '@/core/sessionLyric';
 import { SleepTimer, provideSleepTimer } from '@/core/sleepTimer';
+import {
+    provideSpotifyPublic,
+    SpotifyPublicClient,
+} from '@/core/spotifyPublic';
 import { provideTheme, Theme } from '@/core/theme';
 import { getLocale } from '@/i18n';
 import {
@@ -105,6 +109,13 @@ export function assembleContainer(): void {
     provideCatalogSearch(
         new CatalogSearchService({
             getSpotifyToken: () => accounts.getSpotifyAccessToken(),
+            fetchImpl: xhrFetch as unknown as typeof fetch,
+        }),
+    );
+
+    // —— lecture publique Spotify (lien de playlist, sans compte) ——
+    provideSpotifyPublic(
+        new SpotifyPublicClient({
             fetchImpl: xhrFetch as unknown as typeof fetch,
         }),
     );

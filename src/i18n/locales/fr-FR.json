@@ -2406,6 +2406,18 @@
         "platformTitle": "Spotify",
         "connectedAs": "Connecté en tant que {name}",
         "previewFallbackNote": "Aucun plugin source actif : les morceaux trouvés seront importés comme extraits réels de 30 s du catalogue public Deezer (plateforme d’origine conservée). Installez un plugin source pour la lecture complète.",
-        "notCreated": "Aucun morceau trouvé — playlist non créée."
+        "notCreated": "Aucun morceau trouvé — playlist non créée.",
+        "publicTitle": "Importer sans compte Spotify",
+        "publicBody": "Collez le lien public d’une playlist, d’un album ou d’une piste Spotify. Les morceaux sont lus depuis la page publique Spotify, sans compte, sans identifiant client et sans clé API. Aucun contournement de DRM.",
+        "publicPlaceholder": "https://open.spotify.com/playlist/…",
+        "publicButton": "Importer ce lien",
+        "publicFound": "{name} : {count} morceaux lus depuis Spotify.",
+        "previewLine": "{found} morceaux trouvés · {withPreview} avec un extrait de 30 s",
+        "publicNotePlugins": "Chaque morceau est recherché via vos plugins source (correspondance ISRC, puis titre et artiste), avec repli sur les catalogues publics Deezer et Apple Music.",
+        "errorInvalidLink": "Lien Spotify invalide. Collez un lien open.spotify.com de playlist, d’album ou de piste.",
+        "errorNotFound": "Playlist, album ou piste introuvable sur Spotify (lien supprimé ou incorrect).",
+        "errorPrivate": "Cette playlist est privée : impossible à lire sans connexion Spotify.",
+        "errorNetwork": "Impossible de joindre Spotify : vérifiez la connexion Internet.",
+        "errorUnavailable": "Spotify n’a pas répondu correctement ou la page publique a changé de format."
     }
 }

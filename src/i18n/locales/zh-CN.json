@@ -2339,6 +2339,18 @@
         "platformTitle": "Spotify",
         "connectedAs": "已登录为 {name}",
         "previewFallbackNote": "未启用源插件：匹配的曲目将以 Deezer 公共目录的真实 30 秒试听导入（保留原平台）。安装源插件以完整播放。",
-        "notCreated": "未找到曲目——未创建歌单。"
+        "notCreated": "未找到曲目——未创建歌单。",
+        "publicTitle": "无需 Spotify 账号导入",
+        "publicBody": "粘贴 Spotify 公开的歌单、专辑或单曲链接。曲目从 Spotify 公开网页读取，无需账号、客户端 ID 或 API 密钥，不绕过 DRM。",
+        "publicPlaceholder": "https://open.spotify.com/playlist/…",
+        "publicButton": "导入此链接",
+        "publicFound": "{name}：已从 Spotify 读取 {count} 首曲目。",
+        "previewLine": "找到 {found} 首曲目 · {withPreview} 首有 30 秒试听",
+        "publicNotePlugins": "每首曲目通过已安装的音源插件匹配（先 ISRC，再标题与艺人），无插件时回退到 Deezer 和 Apple Music 公开目录。",
+        "errorInvalidLink": "Spotify 链接无效。请粘贴 open.spotify.com 的歌单、专辑或单曲链接。",
+        "errorNotFound": "Spotify 上找不到该歌单、专辑或单曲（链接已删除或不正确）。",
+        "errorPrivate": "该歌单为私密：未登录 Spotify 无法读取。",
+        "errorNetwork": "无法连接 Spotify：请检查网络连接。",
+        "errorUnavailable": "Spotify 未正确响应，或公开页面格式已更改。"
     }
 }

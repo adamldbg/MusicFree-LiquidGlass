@@ -2406,6 +2406,18 @@
         "platformTitle": "Spotify",
         "connectedAs": "Connected as {name}",
         "previewFallbackNote": "No source plugin active: matched tracks will be imported as real 30 s previews from the public Deezer catalog (original platform kept). Install a source plugin for full playback.",
-        "notCreated": "No track found — playlist not created."
+        "notCreated": "No track found — playlist not created.",
+        "publicTitle": "Import without a Spotify account",
+        "publicBody": "Paste the public link of a Spotify playlist, album or track. Tracks are read from the public Spotify page, with no account, no client ID and no API key. No DRM bypass.",
+        "publicPlaceholder": "https://open.spotify.com/playlist/…",
+        "publicButton": "Import this link",
+        "publicFound": "{name}: {count} tracks read from Spotify.",
+        "previewLine": "{found} tracks found · {withPreview} with a 30 s preview",
+        "publicNotePlugins": "Each track is matched through your source plugins (ISRC, then title and artist), with fallback to the public Deezer and Apple Music catalogs.",
+        "errorInvalidLink": "Invalid Spotify link. Paste an open.spotify.com link to a playlist, album or track.",
+        "errorNotFound": "Playlist, album or track not found on Spotify (link deleted or wrong).",
+        "errorPrivate": "This playlist is private: it cannot be read without signing in to Spotify.",
+        "errorNetwork": "Cannot reach Spotify: check your Internet connection.",
+        "errorUnavailable": "Spotify did not respond correctly or the public page format changed."
     }
 }
