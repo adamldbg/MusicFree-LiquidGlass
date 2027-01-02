@@ -127,6 +127,12 @@ export function RootNavigator() {
                 <Stack.Screen
                     name="MusicDetail"
                     component={MusicDetailScreen}
+                    options={{
+                        // Le lecteur monte depuis le bas puis redescend à la fermeture
+                        animation: budget.transitions
+                            ? 'slide_from_bottom'
+                            : 'none',
+                    }}
                 />
                 <Stack.Screen
                     name="MusicComments"

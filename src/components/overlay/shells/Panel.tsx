@@ -28,6 +28,7 @@ import {
     easing,
     elevation,
     layout,
+    planGlassMotion,
     radius,
     space,
     useColors,
@@ -36,6 +37,7 @@ import {
 } from '@/design';
 import { useBlurTarget } from '@/design/blurTarget';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useOrientation } from '@/hooks/useOrientation';
 
 import { removePanel } from '../kernel/controller';
@@ -65,6 +67,8 @@ export const Panel = memo(function PanelShell({
 }) {
     const colors = useColors();
     const tokens = useGlassTokens();
+    const budget = useMotionBudget();
+    const plan = planGlassMotion(tokens, budget);
     const blurTarget = useBlurTarget();
     const insets = useSafeAreaInsets();
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -208,9 +212,18 @@ export const Panel = memo(function PanelShell({
                 landscape
                     ? { translateX: (1 - enter) * offscreen }
                     : { translateY: (1 - enter) * offscreen },
+                // Morphing doux à l'ouverture : la feuille grandit légèrement
+                { scale: 1 - (1 - enter) * plan.sheetScaleDelta },
             ],
         };
-    }, [insets.top, landscape, windowHeight, windowWidth, avoidsKeyboard]);
+    }, [
+        insets.top,
+        landscape,
+        windowHeight,
+        windowWidth,
+        avoidsKeyboard,
+        plan.sheetScaleDelta,
+    ]);
     // 动态样式（主题色/安全区）抽成变量：必要的运行时值，非 inline 字面量
     // 水平内距交给内容（滚动条贴边），壳只补自己**真的挨着**的那条屏幕边的安全区；
     // 底部保留安全区 + space.xl 呼吸区
@@ -298,7 +311,7 @@ export const Panel = memo(function PanelShell({
                                 blurTarget={blurTarget}
                                 tokens={tokens}
                             />
-                            <GlassDecor tokens={tokens} />
+                            <GlassDecor tokens={tokens} animated />
                         </>
                     ) : null}
                     <OverlayStatusProvider value={status}>

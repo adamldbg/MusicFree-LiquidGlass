@@ -106,7 +106,7 @@ export const Dialog = memo(function DialogShell({
                             blurTarget={blurTarget}
                             tokens={tokens}
                         />
-                        <GlassDecor tokens={tokens} />
+                        <GlassDecor tokens={tokens} animated />
                     </>
                 ) : null}
                 <Component payload={instance.payload} close={instance.close} />

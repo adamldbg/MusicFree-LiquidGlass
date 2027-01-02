@@ -26,11 +26,13 @@ import Animated, {
 
 import {
     borderWidth,
+    planGlassMotion,
     radius,
     useColors,
     useGlassTokens,
     type GlassTokens,
 } from '@/design';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 
 type GlassVariant = 'card' | 'panel' | 'control' | 'none';
 
@@ -67,7 +69,40 @@ export const GlassSurface = memo(function GlassSurface({
 }: GlassSurfaceProps) {
     const colors = useColors();
     const tokens = useGlassTokens();
+    const budget = useMotionBudget();
+    const plan = planGlassMotion(tokens, budget);
     const [active, setActive] = useState(false);
+    // Lueur d'appui (teinte accent) pilotée sur le thread UI
+    const press = useSharedValue(0);
+    const pressGlowStyle = useAnimatedStyle(() => ({
+        opacity: press.value,
+    }));
+    const pressDuration = Math.max(
+        60,
+        Math.round(220 * tokens.motion.durationFactor),
+    );
+    const handlePressIn = () => {
+        setActive(true);
+        if (!plan.pressGlow) {
+            press.value = 0;
+            return;
+        }
+        press.value = withTiming(1, {
+            duration: pressDuration,
+            easing: Easing.out(Easing.cubic),
+        });
+    };
+    const handlePressOut = () => {
+        setActive(false);
+        if (!plan.pressGlow) {
+            press.value = 0;
+            return;
+        }
+        press.value = withTiming(0, {
+            duration: pressDuration,
+            easing: Easing.out(Easing.cubic),
+        });
+    };
 
     const base = classicBaseColor(variant, colors);
     const dynamic: ViewStyle = tokens.enabled
@@ -117,6 +152,16 @@ export const GlassSurface = memo(function GlassSurface({
             {tokens.enabled && variant !== 'none' ? (
                 <GlassDecor tokens={tokens} animated={animatedShimmer} />
             ) : null}
+            {tokens.enabled && plan.pressGlow && variant !== 'none' ? (
+                <Animated.View
+                    pointerEvents="none"
+                    style={[
+                        StyleSheet.absoluteFill,
+                        { backgroundColor: tokens.glow },
+                        pressGlowStyle,
+                    ]}
+                />
+            ) : null}
             {children}
         </>
     );
@@ -126,8 +171,8 @@ export const GlassSurface = memo(function GlassSurface({
             <Pressable
                 onHoverIn={() => tokens.motion.hoverGlow && setActive(true)}
                 onHoverOut={() => setActive(false)}
-                onPressIn={() => setActive(true)}
-                onPressOut={() => setActive(false)}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
                 accessibilityRole="button"
                 accessibilityLabel={accessibilityLabel}
                 style={[styles.surface, dynamic, style]}
@@ -169,8 +214,12 @@ export const GlassDecor = memo(function GlassDecor({
     animated?: boolean;
     style?: StyleProp<ViewStyle>;
 }) {
+    const budget = useMotionBudget();
+    const plan = planGlassMotion(tokens, budget);
     const progress = useSharedValue(0);
-    const shimmerOn = tokens.motion.animatedReflections && animated;
+    const breathe = useSharedValue(0);
+    const shimmerOn = plan.shimmer && animated;
+    const breatheOn = plan.ambient && animated;
 
     useEffect(() => {
         if (!shimmerOn) {
@@ -181,17 +230,33 @@ export const GlassDecor = memo(function GlassDecor({
         progress.value = 0;
         progress.value = withRepeat(
             withTiming(1, {
-                duration: Math.max(
-                    700,
-                    Math.round(2800 * tokens.motion.durationFactor),
-                ),
+                duration: plan.shimmerDurationMs,
                 easing: Easing.linear,
             }),
             -1,
             false,
         );
         return () => cancelAnimation(progress);
-    }, [shimmerOn, progress, tokens.motion.durationFactor]);
+    }, [shimmerOn, progress, plan.shimmerDurationMs]);
+
+    // Liseré supérieur qui respire doucement (surfaces vitrées animées)
+    useEffect(() => {
+        if (!breatheOn) {
+            cancelAnimation(breathe);
+            breathe.value = 0;
+            return;
+        }
+        breathe.value = 0;
+        breathe.value = withRepeat(
+            withTiming(1, {
+                duration: plan.ambientDurationMs,
+                easing: Easing.inOut(Easing.sin),
+            }),
+            -1,
+            true,
+        );
+        return () => cancelAnimation(breathe);
+    }, [breatheOn, breathe, plan.ambientDurationMs]);
 
     const shimmerStyle = useAnimatedStyle(() => ({
         opacity: tokens.sheenOpacity * (shimmerOn ? 1 : 0.55),
@@ -199,6 +264,9 @@ export const GlassDecor = memo(function GlassDecor({
             { translateX: -140 + progress.value * 520 },
             { rotate: '-18deg' },
         ],
+    }));
+    const topEdgeStyle = useAnimatedStyle(() => ({
+        opacity: breatheOn ? 0.6 + 0.4 * breathe.value : 1,
     }));
 
     if (!tokens.enabled) {
@@ -229,8 +297,12 @@ export const GlassDecor = memo(function GlassDecor({
                     />
                 </Animated.View>
             ) : null}
-            <View
-                style={[styles.topEdge, { backgroundColor: tokens.highlight }]}
+            <Animated.View
+                style={[
+                    styles.topEdge,
+                    { backgroundColor: tokens.highlight },
+                    topEdgeStyle,
+                ]}
             />
         </View>
     );

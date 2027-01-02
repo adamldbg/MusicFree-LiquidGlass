@@ -10,6 +10,7 @@ export {
     type MotionBudgetInput,
     type MotionBudgetLevel,
 } from './motionBudget';
+export { planGlassMotion, type GlassMotionPlan } from './glassMotion';
 export { useTextShadow } from './useTextShadow';
 export {
     activeLiquidGlassSettingsAtom,

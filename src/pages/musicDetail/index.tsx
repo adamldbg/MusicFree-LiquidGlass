@@ -1,18 +1,37 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    type ReactElement,
+    type ReactNode,
+} from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import PagerView, {
     type PagerViewOnPageScrollEvent,
     type PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
-import { useSharedValue } from 'react-native-reanimated';
+import Animated, {
+    cancelAnimation,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '@/components/layout/Screen';
 import { config } from '@/core/config';
 import { useCurrentMusic } from '@/core/player';
-import { layout, space } from '@/design';
+import {
+    budgetDuration,
+    easing,
+    layout,
+    planGlassMotion,
+    space,
+    useGlassTokens,
+} from '@/design';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
+import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
@@ -40,6 +59,39 @@ import {
 import { type NowPlayingMode } from './lib/mode';
 
 const modeToIndex = (m: NowPlayingMode) => (m === 'cover' ? 0 : 1);
+
+/**
+ * Morphing d'ouverture du lecteur : la page grandit (scale + fondu + léger
+ * glissement) depuis la barre de lecture. Coupé par « Réduire les animations ».
+ */
+function PlayerMorph({ children }: { children: ReactNode }) {
+    const budget = useMotionBudget();
+    const tokens = useGlassTokens();
+    const plan = planGlassMotion(tokens, budget);
+    const progress = useSharedValue(budget.transitions ? 0 : 1);
+    useEffect(() => {
+        if (!budget.transitions) {
+            cancelAnimation(progress);
+            progress.value = 1;
+            return;
+        }
+        progress.value = withTiming(1, {
+            duration: budgetDuration(340, budget, 120),
+            easing: easing.out,
+        });
+        return () => cancelAnimation(progress);
+    }, [budget, progress]);
+    const style = useAnimatedStyle(() => ({
+        opacity: 0.55 + 0.45 * progress.value,
+        transform: [
+            { translateY: (1 - progress.value) * 26 },
+            { scale: 1 - (1 - progress.value) * plan.playerScaleDelta },
+        ],
+    }));
+    return (
+        <Animated.View style={[styles.morph, style]}>{children}</Animated.View>
+    );
+}
 
 /**
  * 与顶栏尾部两键配对的首部占位：左端只有一个返回键，右端是两键，
@@ -88,12 +140,24 @@ export default function MusicDetailScreen() {
             'cover',
     );
     if (layoutClass === 'tabletLandscape') {
-        return <NowPlayingWide />;
+        return (
+            <PlayerMorph>
+                <NowPlayingWide />
+            </PlayerMorph>
+        );
     }
     if (layoutClass === 'tabletPortrait') {
-        return <NowPlayingPortraitTablet mode={mode} onModeChange={setMode} />;
+        return (
+            <PlayerMorph>
+                <NowPlayingPortraitTablet mode={mode} onModeChange={setMode} />
+            </PlayerMorph>
+        );
     }
-    return <NowPlayingPhone mode={mode} onModeChange={setMode} />;
+    return (
+        <PlayerMorph>
+            <NowPlayingPhone mode={mode} onModeChange={setMode} />
+        </PlayerMorph>
+    );
 }
 
 /**
@@ -262,6 +326,9 @@ function NowPlayingPager({
 }
 
 const styles = StyleSheet.create({
+    morph: {
+        flex: 1,
+    },
     content: {
         flex: 1,
     },
