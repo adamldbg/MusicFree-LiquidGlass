@@ -4,11 +4,12 @@ import { Box } from '@/components/ui/Box';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListItem } from '@/components/ui/ListItem';
+import { MediaCover } from '@/components/ui/MediaCover';
 import { Tag } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
 import { useHasLocalFile } from '@/core/mediaMeta';
 import { player, useIsCurrentMusic } from '@/core/player';
-import { space } from '@/design';
+import { radius, space } from '@/design';
 import { useT } from '@/i18n';
 import { isLocalPlatform, localizedPlatform } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
@@ -23,13 +24,21 @@ interface MusicRowProps {
     onPress?: (item: MusicItem) => void;
     /** 尾部「更多」处理器；提供则渲染 ellipsis-vertical，由调用方打开条目级 ActionSheet */
     onMore?: (item: MusicItem) => void;
+    /** Affiche la pochette en tête de ligne (résultats de recherche, détail catalogue) */
+    showCover?: boolean;
 }
 
 /**
  * player-aware 的单曲行：包裹 ListItem，按 useIsCurrentMusic 把当前曲标为 selected
  * 平台走 Tag，无封面；尾部「更多」委托 onMore，点按缺省播放该曲
  */
-export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
+export function MusicRow({
+    item,
+    position,
+    onPress,
+    onMore,
+    showCover = false,
+}: MusicRowProps) {
     const t = useT();
     const platformLabel = (value?: string) =>
         localizedPlatform(value, t('media.localPlatform'));
@@ -87,6 +96,13 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
                             {position}
                         </Text>
                     </View>
+                ) : showCover ? (
+                    <MediaCover
+                        source={firstNonBlank(item.artwork)}
+                        fallbackIcon="disc-3"
+                        size={48}
+                        radius={radius.md}
+                    />
                 ) : undefined
             }
             title={

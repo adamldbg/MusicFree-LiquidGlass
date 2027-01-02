@@ -158,6 +158,7 @@ export const SearchResults = memo(function SearchResultsView({
                             item={item as MusicItem}
                             onPress={handlePlay}
                             onMore={openItemMenu}
+                            showCover
                         />
                     );
                 case 'album':

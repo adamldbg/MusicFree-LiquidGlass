@@ -98,7 +98,7 @@ export default function CatalogDetailPage() {
     );
     const renderItem = useCallback(
         ({ item }: { item: MusicItem }) => (
-            <MusicRow item={item} onPress={handlePlay} />
+            <MusicRow item={item} onPress={handlePlay} showCover />
         ),
         [handlePlay],
     );

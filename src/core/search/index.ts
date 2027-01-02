@@ -586,7 +586,6 @@ export class CatalogSearchService {
             const rawTracks = isRecord(topBody) ? list(topBody.data) : [];
             return {
                 title: str(artist.name, id),
-                subtitle: 'Deezer',
                 artwork: str(artist.picture_big) || str(artist.picture_medium),
                 tracks: rawTracks
                     .map(item => deezerTrack(item))
@@ -796,7 +795,6 @@ export class CatalogSearchService {
                 .filter((item): item is MusicItem => item !== null);
             return {
                 title: str(artist.name, id),
-                subtitle: 'Spotify',
                 artwork: spotifyImages(artist.images),
                 tracks,
             };
