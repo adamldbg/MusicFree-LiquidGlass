@@ -31,9 +31,7 @@ describe('planGlassMotion', () => {
         expect(plan.ambientDurationMs).toBeGreaterThanOrEqual(1800);
         expect(plan.shimmerDurationMs).toBeGreaterThanOrEqual(900);
         expect(plan.driftPx).toBeGreaterThan(0);
-        expect(plan.pageScaleDelta).toBeGreaterThan(0);
-        expect(plan.sheetScaleDelta).toBeGreaterThan(plan.pageScaleDelta);
-        expect(plan.playerScaleDelta).toBeGreaterThan(plan.sheetScaleDelta);
+        expect(plan.sheetScaleDelta).toBeGreaterThan(0);
     });
 
     it('coupe tout avec « Réduire les animations »', () => {
@@ -46,9 +44,7 @@ describe('planGlassMotion', () => {
             ambientDurationMs: 0,
             shimmerDurationMs: 0,
             driftPx: 0,
-            pageScaleDelta: 0,
             sheetScaleDelta: 0,
-            playerScaleDelta: 0,
         });
     });
 
@@ -61,7 +57,6 @@ describe('planGlassMotion', () => {
         expect(plan.shimmer).toBe(false);
         expect(plan.pressGlow).toBe(false);
         expect(plan.sheetScaleDelta).toBe(0);
-        expect(plan.playerScaleDelta).toBe(0);
     });
 
     it('coupe tout en Classic Adtify (verre désactivé)', () => {
@@ -71,7 +66,7 @@ describe('planGlassMotion', () => {
         );
         expect(plan.ambient).toBe(false);
         expect(plan.shimmer).toBe(false);
-        expect(plan.pageScaleDelta).toBe(0);
+        expect(plan.sheetScaleDelta).toBe(0);
     });
 
     it('coupe les boucles et le parallaxe sur appareil faible (lite)', () => {
@@ -83,7 +78,7 @@ describe('planGlassMotion', () => {
         expect(plan.shimmer).toBe(false);
         // les micro-interactions et transitions restent autorisées en lite
         expect(plan.pressGlow).toBe(true);
-        expect(plan.playerScaleDelta).toBeGreaterThan(0);
+        expect(plan.sheetScaleDelta).toBeGreaterThan(0);
     });
 
     it('respecte le choix « reflets animés » désactivé', () => {
@@ -104,7 +99,7 @@ describe('planGlassMotion', () => {
         expect(plan.ambient).toBe(false);
         expect(plan.shimmer).toBe(false);
         expect(plan.pressGlow).toBe(false);
-        expect(plan.pageScaleDelta).toBe(0);
+        expect(plan.sheetScaleDelta).toBe(0);
     });
 
     it('la vitesse des transitions règle la durée des boucles', () => {
