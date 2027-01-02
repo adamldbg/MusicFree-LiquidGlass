@@ -12,9 +12,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import {
     budgetDuration,
     chromeIsDarkAtom,
-    planGlassMotion,
     useColors,
-    useGlassTokens,
     useHasBackgroundLayer,
     type Colors,
 } from '@/design';
@@ -68,8 +66,6 @@ export function Screen({
     const colors = useColors();
     const hasThemedBackground = useHasBackgroundLayer();
     const budget = useMotionBudget();
-    const tokens = useGlassTokens();
-    const plan = planGlassMotion(tokens, budget);
     const entrance = useSharedValue(budget.transitions ? 0 : 1);
     useEffect(() => {
         if (!budget.transitions) {
@@ -83,12 +79,7 @@ export function Screen({
     }, [budget, entrance]);
     const entranceStyle = useAnimatedStyle(() => ({
         opacity: 0.82 + 0.18 * entrance.value,
-        transform: [
-            { translateY: (1 - entrance.value) * 10 },
-            {
-                scale: 1 - (1 - entrance.value) * plan.pageScaleDelta,
-            },
-        ],
+        transform: [{ translateY: (1 - entrance.value) * 10 }],
     }));
     // 状态栏后方铺的是顶栏的 surface（必要时再压在壁纸上），既不是裸壁纸也不是底色 token。
     // 用默认底色的页面全都带 AppBar——唯一没有 AppBar 的沉浸播放页用的是 coverVeil，走下面那支
