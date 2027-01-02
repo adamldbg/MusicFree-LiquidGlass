@@ -51,19 +51,19 @@ export function LiquidGlassAmbient({
     }, [plan.ambient, plan.ambientDurationMs, drift]);
 
     const topStyle = useAnimatedStyle(() => ({
-        opacity: 1 - 0.28 * drift.value,
+        opacity: plan.ambient ? 1 - 0.28 * drift.value : 1,
         transform: [
             { translateX: -plan.driftPx * drift.value },
             { translateY: plan.driftPx * 0.6 * drift.value },
-            { scale: 1 + 0.07 * drift.value },
+            { scale: 1 + (plan.ambient ? 0.07 : 0) * drift.value },
         ],
     }));
     const bottomStyle = useAnimatedStyle(() => ({
-        opacity: 0.78 + 0.22 * drift.value,
+        opacity: plan.ambient ? 0.78 + 0.22 * drift.value : 1,
         transform: [
             { translateX: plan.driftPx * 0.8 * drift.value },
             { translateY: -plan.driftPx * 0.5 * drift.value },
-            { scale: 1 + 0.08 * (1 - drift.value) },
+            { scale: 1 + (plan.ambient ? 0.08 : 0) * drift.value },
         ],
     }));
 
