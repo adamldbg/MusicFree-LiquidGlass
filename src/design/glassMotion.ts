@@ -1,8 +1,8 @@
 /**
  * Plan de mouvement du Liquid Glass : traduit les tokens du verre et le budget
  * de mouvement (réglages, accessibilité, appareil) en valeurs prêtes à l'emploi
- * pour les animations (halos, reflets, lueur d'appui, morphing des feuilles et
- * du lecteur). Fonction pure, sans accès natif : testable isolément.
+ * pour les animations (halos, reflets, lueur d'appui, morphing des feuilles).
+ * Fonction pure, sans accès natif : testable isolément.
  *
  * Règle unique : « Réduire les animations », la préférence système, l'intensité
  * nulle, le verre désactivé ou « effets de mouvement » coupé → tout est coupé.
@@ -23,12 +23,8 @@ export interface GlassMotionPlan {
     readonly shimmerDurationMs: number;
     /** Amplitude de dérive des halos (px) */
     readonly driftPx: number;
-    /** Écart de scale à l'ouverture d'une page (0 = aucun) */
-    readonly pageScaleDelta: number;
     /** Écart de scale à l'ouverture d'une feuille / panneau (0 = aucun) */
     readonly sheetScaleDelta: number;
-    /** Écart de scale à l'ouverture du lecteur plein écran (0 = aucun) */
-    readonly playerScaleDelta: number;
 }
 
 const OFF_PLAN: GlassMotionPlan = Object.freeze({
@@ -38,9 +34,7 @@ const OFF_PLAN: GlassMotionPlan = Object.freeze({
     ambientDurationMs: 0,
     shimmerDurationMs: 0,
     driftPx: 0,
-    pageScaleDelta: 0,
     sheetScaleDelta: 0,
-    playerScaleDelta: 0,
 });
 
 export function planGlassMotion(
@@ -61,10 +55,7 @@ export function planGlassMotion(
         ambientDurationMs: Math.max(1800, Math.round(5200 * speed)),
         shimmerDurationMs: Math.max(900, Math.round(2800 * speed)),
         driftPx: Math.round(16 * budget.intensityFactor),
-        pageScaleDelta:
-            budget.transitions && tokens.motion.windowAnimations ? 0.02 : 0,
         sheetScaleDelta:
             budget.transitions && tokens.motion.windowAnimations ? 0.04 : 0,
-        playerScaleDelta: budget.transitions ? 0.06 : 0,
     };
 }
