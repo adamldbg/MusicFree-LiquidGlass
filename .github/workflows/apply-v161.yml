@@ -19,7 +19,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git branch -f backup/v1.6.0-base 9d70874c4b66ae2264dfda93771413eb82ad9e73
           git push --force origin backup/v1.6.0-base
-          curl -fsSL https://paste.rs/jldGe -o /tmp/v161.patch
+          curl -fsSL --retry 3 --max-time 90 https://envs.sh/HuUMpmcF.patch -o /tmp/v161.patch
           git apply --binary /tmp/v161.patch
           git add -A
           git commit -m "feat(v1.6.1): playlists plus accessibles (accueil, album, lecture, bibliothèque)"
