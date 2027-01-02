@@ -23,6 +23,8 @@ import type { TopListDetailParams } from '@/pages/topListDetail';
 type RootStackParamList = {
     Welcome: undefined;
     Accounts: undefined;
+    /** Mon compte Adtify : comptes cloud, appareils, synchronisation, données */
+    Account: undefined;
     SpotifyImport: undefined;
     Home: undefined;
     SearchPage: { fromTab?: boolean } | undefined;

@@ -47,6 +47,7 @@ import { showToast } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
 import { Spinner } from '@/components/ui/Spinner';
 import { accounts, DeezerUnavailableError, useAccounts } from '@/core/accounts';
+import { useCloud } from '@/core/cloud';
 import { budgetDuration, easing, spring } from '@/design';
 import { useMotionBudget } from '@/hooks/useMotionBudget';
 import { useT } from '@/i18n';
@@ -581,6 +582,7 @@ export default function WelcomeScreen() {
     const t = useT();
     const navigation = useNavigation();
     const state = useAccounts();
+    const cloud = useCloud();
     const { width } = useWindowDimensions();
     const wide = width >= WIDE_BREAKPOINT;
     const [notice, setNotice] = useState<'spotify' | 'deezer' | null>(null);
@@ -665,6 +667,10 @@ export default function WelcomeScreen() {
         setNotice('spotify');
         scrollToEnd();
     }, [scrollToEnd]);
+
+    const openAccount = useCallback(() => {
+        navigation.navigate('Account');
+    }, [navigation]);
 
     const openDeezerPortal = useCallback(() => {
         Linking.openURL(state.deezer.dashboardUrl).catch(() => {
@@ -770,6 +776,37 @@ export default function WelcomeScreen() {
                             </BrandText>
 
                             <View style={styles.actions}>
+                                <BrandButton
+                                    label={
+                                        cloud.user
+                                            ? t('welcome.accountConnected', {
+                                                  name:
+                                                      cloud.user.displayName ||
+                                                      cloud.user.email,
+                                              })
+                                            : t('welcome.accountButton')
+                                    }
+                                    icon={
+                                        <Icon
+                                            name="user-round"
+                                            size="md"
+                                            color={BRAND.white}
+                                        />
+                                    }
+                                    backgroundColor="#181818"
+                                    borderColor="rgba(250,99,38,0.75)"
+                                    textColor={BRAND.white}
+                                    glowColor="#fa6326"
+                                    accessibilityLabel={t(
+                                        'welcome.accountButton',
+                                    )}
+                                    onPress={openAccount}
+                                />
+                                {!cloud.configured ? (
+                                    <BrandText style={styles.accountNote}>
+                                        {t('welcome.accountLocalNote')}
+                                    </BrandText>
+                                ) : null}
                                 <BrandButton
                                     label={
                                         state.spotifyBusy
@@ -1180,6 +1217,13 @@ const styles = StyleSheet.create({
     },
     actions: {
         gap: 10,
+    },
+    accountNote: {
+        color: BRAND.muted,
+        fontSize: 11.5,
+        lineHeight: 16,
+        textAlign: 'center',
+        paddingHorizontal: 4,
     },
     brandButton: {
         minHeight: 56,

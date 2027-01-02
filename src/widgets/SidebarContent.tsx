@@ -61,6 +61,7 @@ type SidebarRoute =
     | 'PluginManager'
     | 'Appearance'
     | 'BackupRestore'
+    | 'Account'
     | 'About';
 
 interface NavEntry {
@@ -459,6 +460,13 @@ export function SidebarContent({
                         </Text>
                     </View>
                 </Pressable>
+                <IconButton
+                    icon="user-round"
+                    size="md"
+                    tone="textSecondary"
+                    accessibilityLabel={t('profile.accountA11y')}
+                    onPress={() => go('Account')}
+                />
                 <IconButton
                     icon="settings"
                     size="md"

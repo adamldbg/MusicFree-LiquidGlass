@@ -6,6 +6,7 @@ import { showToast } from '@/components/overlay';
 import { accounts } from '@/core/accounts';
 import { appWidget } from '@/core/appWidget';
 import { audioEffect } from '@/core/audioEffect';
+import { cloud } from '@/core/cloud';
 import { download } from '@/core/download';
 import { floatingLyric } from '@/core/floatingLyric';
 import { history } from '@/core/history';
@@ -52,6 +53,8 @@ export async function bootstrap(): Promise<void> {
     captureDeepLinks();
     // Comptes : charge les jetons sécurisés / le retour OAuth sans bloquer le premier rendu
     accounts.setup().catch(() => undefined);
+    // Comptes Adtify (cloud) : session persistée + liens de retour, sans bloquer le rendu
+    cloud.setup().catch(() => undefined);
     // 定时关闭：只注册内存订阅（不依赖 player.setup），故紧跟装配——
     // 首个 await 后用户已可能触发定时，此时订阅必须已建立，否则等待态无人收口
     sleepTimer.setup();

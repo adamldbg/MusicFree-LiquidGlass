@@ -14,6 +14,7 @@ import SkiaRowCompareScreen from '@/dev/SkiaRowCompareScreen';
 import TagProbeScreen from '@/dev/TagProbeScreen';
 import { useMotionBudget } from '@/hooks/useMotionBudget';
 import AboutScreen from '@/pages/about';
+import AccountScreen from '@/pages/account';
 import AccountsScreen from '@/pages/accounts';
 import AppearanceScreen from '@/pages/appearance';
 import ArtistDetailScreen from '@/pages/artistDetail';
@@ -94,6 +95,7 @@ export function RootNavigator() {
                     }}
                 />
                 <Stack.Screen name="Accounts" component={AccountsScreen} />
+                <Stack.Screen name="Account" component={AccountScreen} />
                 <Stack.Screen
                     name="SpotifyImport"
                     component={SpotifyImportScreen}

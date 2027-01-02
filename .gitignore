@@ -90,3 +90,7 @@ cpp/**/.build-*/
 # 项目内部文档与视觉稿（仅本地保留，不上传远端）
 /docs/
 
+
+# Configuration cloud locale (jamais commitée)
+.env
+.env.local

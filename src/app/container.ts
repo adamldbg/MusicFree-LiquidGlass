@@ -10,6 +10,13 @@ import { AppUpdate, provideAppUpdate } from '@/core/appUpdate';
 import { AppWidget, provideAppWidget } from '@/core/appWidget';
 import { AudioEffect, provideAudioEffect } from '@/core/audioEffect';
 import { Backup, provideBackup } from '@/core/backup';
+import {
+    CloudAccount,
+    provideCloud,
+    readExpoEnv,
+    type CloudSupabaseClient,
+    type StoredCloudConfig,
+} from '@/core/cloud';
 import { Config, provideConfig } from '@/core/config';
 import { Download, provideDownload } from '@/core/download';
 import { ErrorLog, provideErrorLog } from '@/core/errorLog';
@@ -48,7 +55,10 @@ import {
     osVersion,
 } from '@/infra/device';
 import { xhrFetch } from '@/infra/httpFetch';
-import { getOrCreateMMKV } from '@/infra/storage';
+import { getInstallationId } from '@/infra/installationId';
+import { createCloudSessionStore } from '@/infra/secureCloudStore';
+import { getObject, getOrCreateMMKV, setObject } from '@/infra/storage';
+import { createSupabaseClient } from '@/infra/supabaseClient';
 
 /** 同步装配 core 单例（按拓扑序：被依赖的在前） */
 export function assembleContainer(): void {
@@ -103,6 +113,46 @@ export function assembleContainer(): void {
             platform: Platform.OS,
             webOrigin: getWebOrigin,
             fetchImpl: xhrFetch as unknown as typeof fetch,
+        }),
+    );
+
+    // —— Comptes Adtify (Supabase) : configuration runtime dans MMKV 'App.cloud',
+    //    session sécurisée découpée, appareil courant enregistré à la connexion ——
+    const cloudPrefs = getOrCreateMMKV('App.cloud');
+    provideCloud(
+        new CloudAccount({
+            readStoredConfig: () =>
+                getObject<StoredCloudConfig>(cloudPrefs, 'runtimeConfig'),
+            saveStoredConfig: value => {
+                setObject(cloudPrefs, 'runtimeConfig', value);
+            },
+            clearStoredConfig: () => {
+                cloudPrefs.remove('runtimeConfig');
+            },
+            // « Rester connecté » est actif par défaut
+            readStaySignedIn: () =>
+                getObject<boolean>(cloudPrefs, 'staySignedIn') !== false,
+            saveStaySignedIn: value => {
+                setObject(cloudPrefs, 'staySignedIn', value);
+            },
+            readEnv: readExpoEnv,
+            createClient: (config, options) =>
+                createSupabaseClient(
+                    config,
+                    options,
+                ) as unknown as CloudSupabaseClient,
+            createStorage: persist => createCloudSessionStore(persist),
+            device: {
+                name: deviceModel,
+                platform: Platform.OS,
+                osVersion,
+                appVersion,
+                installationId: getInstallationId(),
+            },
+            addUrlListener: addAuthUrlListener,
+            getInitialUrl: getInitialAuthUrl,
+            openUrl: openAuthUrl,
+            getWebOrigin,
         }),
     );
 

@@ -315,6 +315,12 @@ export function HomeDiscover() {
                         </Text>
                     </View>
                     <IconButton
+                        icon="user-round"
+                        tone="textSecondary"
+                        accessibilityLabel={t('profile.accountA11y')}
+                        onPress={() => navigation.navigate('Account')}
+                    />
+                    <IconButton
                         icon="users"
                         tone="textSecondary"
                         accessibilityLabel={t('home.friendsA11y')}

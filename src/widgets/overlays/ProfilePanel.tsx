@@ -2,6 +2,7 @@
  * Panneau « Profil » : modifier le pseudo local (config `profile.nickname`).
  * Enregistrement réel dans la config MMKV ; vide = nom neutre par défaut.
  */
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -20,6 +21,7 @@ const NICKNAME_MAX_LENGTH = 40;
 
 function ProfilePanelView({ close }: OverlayProps<void, void>) {
     const t = useT();
+    const navigation = useNavigation();
     const [value, setValue] = useState(
         () => config.get('profile.nickname') ?? '',
     );
@@ -39,6 +41,19 @@ function ProfilePanelView({ close }: OverlayProps<void, void>) {
             <Text color="textSecondary" style={styles.message}>
                 {t('profile.editMessage')}
             </Text>
+            <Button
+                size="sm"
+                variant="outline"
+                tone="neutral"
+                icon="user-round"
+                style={styles.accountButton}
+                onPress={() => {
+                    close();
+                    navigation.navigate('Account');
+                }}
+            >
+                {t('profile.account')}
+            </Button>
             <Input
                 value={value}
                 onChangeText={setValue}
@@ -80,6 +95,9 @@ const styles = StyleSheet.create({
     },
     message: {
         marginTop: space.xs,
+    },
+    accountButton: {
+        marginTop: space.md,
     },
     input: {
         marginTop: space.lg,

@@ -66,6 +66,8 @@
             <data android:scheme="musicfree" android:host="install" />
             <!-- Retour OAuth Spotify : musicfree://auth/spotify -->
             <data android:scheme="musicfree" android:host="auth" android:pathPrefix="/spotify" />
+            <!-- Retour compte Adtify : musicfree://auth/account[/recovery] -->
+            <data android:scheme="musicfree" android:host="auth" android:pathPrefix="/account" />
         </intent-filter>
         <!-- 处理音频文件
              只按 MIME 匹配：filter 未声明 host 时 Android 会忽略全部 path 属性，
