@@ -1,0 +1,73 @@
+name: Release v1.6.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 53281591168 -R adamldbg/MusicFree-LiquidGlass -n MusicFree-APK -D /tmp/apk
+          mkdir -p assets
+          cp /tmp/apk/MusicFree-universal-release.apk assets/MusicFree-universal-release-v1.6.0.apk
+          ls -la assets
+      - name: Build source archive
+        run: |
+          git archive --format=zip --prefix=MusicFree-LiquidGlass-v1.6.0/ dd9115293b6cc61a7e2798da970301931aaafdeb -o assets/MusicFree-LiquidGlass-v1.6.0-src.zip
+          ls -la assets
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/notes.md <<'MD'
+          ## Adtify v1.6.0 — Écran de bienvenue premium & motion design
+
+          ### Écran de bienvenue et connexion
+          - Nouvel écran d'accueil sombre Liquid Glass : fond aurore animé (halos violet / magenta), logo Adtify animé (apparition ressort, halo qui respire, anneau, flottement doux), phrase d'accueil et points clés.
+          - Connexion Spotify réelle (OAuth 2.0 PKCE, aucun secret client) : bouton « Se connecter avec Spotify » avec état de chargement. Sans Client ID configuré : notice honnête et carte de configuration (Client ID, URL de redirection `musicfree://auth/spotify` avec copie, lien tableau de bord Spotify).
+          - Bouton Deezer aux couleurs Deezer : message français honnête, aucune simulation, aucun mot de passe demandé ; connecteur Deezer prêt pour une future intégration réelle, portail développeur Deezer.
+          - « Continuer sans compte » : accès direct à l'application ; l'écran de bienvenue ne revient plus aux lancements suivants (sauf déconnexion).
+          - Transition immersive de succès après connexion, puis retour à l'accueil. Connexion / déconnexion toujours disponibles dans Réglages → Comptes.
+          - Responsive téléphone et grande largeur (≥ 860 px), défilement, respect de « Réduire les animations ».
+
+          ### Motion design (Reanimated 4 déjà présent, aucune lib d'animation ajoutée)
+          - Kit motion : `Reveal`, `PressableScale`, `Shimmer`, `AudioVisualizer`, `FavoriteBurst`, `MorphPlayPause`.
+          - Transitions de navigation : glissement selon le budget de mouvement, fondu pour le bienvenue, coupées si « Réduire les animations ».
+          - Accueil : apparition progressive des sections (délais en cascade), pression sur les cartes, squelettes animés.
+          - Lecture : bouton lecture/pause avec morphing (fond, play/pause en fondu croisé, ressort au toucher, halo bref), visualiseur 5 barres pendant la lecture, halo lumineux qui respire autour de la pochette, barre de progression lissée (480 ms), transition entre morceaux (titre / artiste rejoués en fondu), explosion au favori (particules + cœur), pression sur les outils.
+          - Notification de succès animée, ergonomie sobre et fluide sur appareils modestes.
+
+          ### Vérifications
+          - `npx tsc --noEmit`, ESLint (0 erreur), dependency-cruiser (0 violation), Jest : 131 suites / 2517 tests OK.
+          - Émulateur Android 15 (x86_64) : installation sur la 1.5.3 avec données conservées → accueil direct ; réinitialisation → bienvenue, message Deezer, notice + configuration Spotify, « Continuer sans compte », relance → accueil (bienvenue non revu) ; lecture, visualiseur, halo, barre lissée, morphing lecture/pause, favori ; Réglages → Comptes ; aucun crash dans logcat.
+
+          ### Limites
+          - OAuth Spotify réel non testé de bout en bout : aucun Client ID Spotify disponible dans l'environnement. La notice sans configuration, la carte de configuration et le flux sont en place ; le retour deep link `musicfree://auth/spotify` reste à valider avec un vrai identifiant.
+          - Deezer : aucune API de compte publique utilisable ici ; le bouton affiche un message honnête, sans simulation.
+          - Web non testé (vérifications et build Android uniquement).
+          - Blender non intégrable (pas de bureau dans l'environnement) ; aucune animation 3D.
+          - Fluidité non mesurée sur appareil physique (émulateur logiciel uniquement).
+
+          ### Assets
+          - `MusicFree-universal-release-v1.6.0.apk` — 4 ABI (arm64-v8a, armeabi-v7a, x86, x86_64), versionName 1.6.0, versionCode 530000
+          - `MusicFree-LiquidGlass-v1.6.0-src.zip` — sources (commit dd91152)
+          MD
+          gh release create v1.6.0 --target dd9115293b6cc61a7e2798da970301931aaafdeb --title "Adtify v1.6.0 — Écran de bienvenue premium & motion design" --notes-file /tmp/notes.md assets/MusicFree-universal-release-v1.6.0.apk assets/MusicFree-LiquidGlass-v1.6.0-src.zip
+      - name: Remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/release-v160.yml
+          git commit -m "chore: retirer le workflow temporaire v1.6.0"
+          git push
