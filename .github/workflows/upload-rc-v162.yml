@@ -15,7 +15,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          RUN=$(gh run list -R adamldbg/MusicFree-LiquidGlass --workflow=build-apk.yml --limit=1 --json databaseId,status,conclusion --jq '.[0].databaseId')
+          echo "BUILD_RUN=$RUN"
           mkdir -p /tmp/apk
-          gh run download 53307133114 -R adamldbg/MusicFree-LiquidGlass -n MusicFree-APK -D /tmp/apk
+          gh run download "$RUN" -R adamldbg/MusicFree-LiquidGlass -n MusicFree-APK -D /tmp/apk
           cp /tmp/apk/MusicFree-universal-release.apk /tmp/apk/MusicFree-universal-release-v1.6.2.apk
+          sha256sum /tmp/apk/MusicFree-universal-release-v1.6.2.apk
           gh release upload v1.6.2-rc /tmp/apk/MusicFree-universal-release-v1.6.2.apk --clobber -R adamldbg/MusicFree-LiquidGlass
