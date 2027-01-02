@@ -45,11 +45,17 @@ const PLUGIN_RESULTS_PER_QUERY = 8;
 
 async function searchMusicEverywhere(query: string): Promise<MusicItem[]> {
     const plugins = pluginManager.getSearchablePlugins('music');
-    const settled = await Promise.allSettled(
-        plugins.map(plugin => plugin.methods.search(query, 1, 'music')),
-    );
     const seen = new Set<string>();
     const items: MusicItem[] = [];
+    // Chaque plugin est isolé : une erreur (même synchrone) d'un plugin ne doit
+    // jamais bloquer la recherche dans les catalogues publics.
+    const settled = await Promise.allSettled(
+        plugins.map(plugin =>
+            Promise.resolve().then(() =>
+                plugin.methods.search(query, 1, 'music'),
+            ),
+        ),
+    );
     for (const result of settled) {
         if (result.status !== 'fulfilled') {
             continue;
@@ -65,11 +71,8 @@ async function searchMusicEverywhere(query: string): Promise<MusicItem[]> {
             }
         }
     }
-    if (items.length > 0) {
-        return items;
-    }
-    // Aucun plugin source : repli honnête sur les catalogues publics
-    // Deezer et Apple Music (extraits 30 s réels, plateforme d'origine gardée).
+    // Catalogues publics réels en complément (ou repli sans plugin) :
+    // Deezer et Apple Music, extraits 30 s, plateforme d'origine gardée.
     const catalogs = await Promise.allSettled([
         catalogSearch.search('deezer', 'music', query, 1),
         catalogSearch.search('apple', 'music', query, 1),
@@ -96,7 +99,7 @@ async function searchMusicEverywhere(query: string): Promise<MusicItem[]> {
             }
         }
     }
-    if (items.length === 0 && plugins.length === 0 && firstError) {
+    if (items.length === 0 && firstError) {
         throw firstError instanceof Error
             ? firstError
             : new Error(String(firstError));
