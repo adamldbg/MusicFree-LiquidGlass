@@ -1,0 +1,53 @@
+name: apply-v151e
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Apply test patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v151e.patch <<'PATCH'
+          diff --git a/src/widgets/MusicRow.test.tsx b/src/widgets/MusicRow.test.tsx
+          index e6ef8d8..904b861 100644
+          --- a/src/widgets/MusicRow.test.tsx
+          +++ b/src/widgets/MusicRow.test.tsx
+          @@ -11,6 +11,7 @@ import type { MusicItem } from '@/types';
+           jest.mock('@/components/ui/Box', () => ({ Box: 'Box' }));
+           jest.mock('@/components/ui/Icon', () => ({ Icon: 'Icon' }));
+           jest.mock('@/components/ui/IconButton', () => ({ IconButton: 'IconButton' }));
+          +jest.mock('@/components/ui/MediaCover', () => ({ MediaCover: 'MediaCover' }));
+           // 行容器把各槽位原样渲染出来，才能核到槽位里的宿主
+           jest.mock('@/components/ui/ListItem', () => {
+               const { createElement } = jest.requireActual('react');
+          @@ -33,7 +34,10 @@ jest.mock('@/core/player', () => ({
+               player: { play: jest.fn(() => Promise.resolve()) },
+               useIsCurrentMusic: () => false,
+           }));
+          -jest.mock('@/design', () => ({ space: { xl: 24, lg: 16 } }));
+          +jest.mock('@/design', () => ({
+          +    radius: { md: 12 },
+          +    space: { xl: 24, lg: 16 },
+          +}));
+           jest.mock('@/i18n', () => ({
+               useT: () => (key: string, params?: Record<string, unknown>) =>
+                   `${key}${params ? JSON.stringify(params) : ''}`,
+          PATCH
+          git apply --index /tmp/v151e.patch
+          git rm -q .github/workflows/apply-v151e.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test(v1.5.1): mock MediaCover et radius pour MusicRow"
+          git push origin HEAD:main
