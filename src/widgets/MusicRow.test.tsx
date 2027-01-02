@@ -11,6 +11,7 @@ import type { MusicItem } from '@/types';
 jest.mock('@/components/ui/Box', () => ({ Box: 'Box' }));
 jest.mock('@/components/ui/Icon', () => ({ Icon: 'Icon' }));
 jest.mock('@/components/ui/IconButton', () => ({ IconButton: 'IconButton' }));
+jest.mock('@/components/ui/MediaCover', () => ({ MediaCover: 'MediaCover' }));
 // 行容器把各槽位原样渲染出来，才能核到槽位里的宿主
 jest.mock('@/components/ui/ListItem', () => {
     const { createElement } = jest.requireActual('react');
@@ -33,7 +34,10 @@ jest.mock('@/core/player', () => ({
     player: { play: jest.fn(() => Promise.resolve()) },
     useIsCurrentMusic: () => false,
 }));
-jest.mock('@/design', () => ({ space: { xl: 24, lg: 16 } }));
+jest.mock('@/design', () => ({
+    radius: { md: 12 },
+    space: { xl: 24, lg: 16 },
+}));
 jest.mock('@/i18n', () => ({
     useT: () => (key: string, params?: Record<string, unknown>) =>
         `${key}${params ? JSON.stringify(params) : ''}`,
