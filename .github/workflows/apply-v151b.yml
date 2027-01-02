@@ -19,9 +19,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL https://paste.rs/KWiBU -o /tmp/v151b.patch
-          echo "860d0996229aaf5ac81b716ec64e68c4c049c976e4991be2a0edd818a2aab7b0  /tmp/v151b.patch" | sha256sum -c -
-          git apply --index /tmp/v151b.patch
+          curl -fsSL https://paste.rs/AN1mQ -o /tmp/v151c.patch
+          echo "b34c478c8bcb69439815b5aeec60b0e0d97de5be42f4dff4dea9567ae1a4abc9  /tmp/v151c.patch" | sha256sum -c -
+          git apply --index /tmp/v151c.patch
           git rm -q .github/workflows/apply-v151b.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
